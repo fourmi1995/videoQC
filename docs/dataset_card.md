@@ -1,6 +1,6 @@
 # VideoQC 数据集卡片（Dataset Card）
 
-> 状态：P1 60 条子集已就绪 · 更新：2026-12-19
+> 状态：P1 60 条子集已就绪；P0 人工初判 10 条已完成 · 更新：2026-12-19
 
 ## 1. 当前数据集：`videofeedback-p1-subset-v0`
 
@@ -18,6 +18,7 @@
 | 拉取方式 | `python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8`（hf-mirror + 远程 ZIP 按需读取 + 并发 8 线程；59 条约 27s） |
 | 获取时间 | 2026-12-19 |
 | 用途 | P1 指标链路验证 / 方向 sanity check；**不用于训练**（60 条仍偏少） |
+| 人工初判子集 | 10 条（低 3 / 中 4 / 高 3，含 5 条 auto frozen 复核），见 `data/processed/p0_human_init.jsonl`、`results/reports/p0_human_init_summary.md`；verdict usable 4 / fixable 2 / bad 4 |
 
 ## 2. 已知局限
 
@@ -26,7 +27,7 @@
 - 人工分是 5 维 1–4 分，不是 pairwise 偏好；P2 需另构造偏好对；
 - 元数据中的原始外链（tigerai.ca）在当前网络不可达，实际视频取自 HF 镜像中的 `test/videos_annotated.zip`；
 - T2/T3/T5 指标在本地 CPU 档不可用，报告里标 `unavailable`；
-- `frozen_ratio > 0.10` 在 60 条上触发 21 条（fastsvd/ms 等低运动视频多），阈值偏敏感，待校准（见 `docs/metric_definitions.md` §9）。
+- `frozen_ratio > 0.10` 在 60 条上触发 21 条（fastsvd/ms 等低运动视频多）；P0 人工初判 5/5 全误报后暂调至 `0.50`，`exposure` 暗场阈值也按 4003452 放宽（见 `docs/metric_definitions.md` v0.4 变更记录）。
 
 ## 3. 后续规划（P2/P4）
 

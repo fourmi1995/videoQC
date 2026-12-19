@@ -40,12 +40,17 @@ def exposure_stats(frames) -> dict:
 
 
 def exposure_flag(stats: dict) -> str | None:
-    """按 metric_definitions T4.3 的规则返回 low_quality 或 None。"""
+    """按 metric_definitions T4.3 的规则返回 low_quality 或 None。
+
+    P0 人工初判（n=10）临时校准：4003452（mean_luma=9.88, dark_ratio=0.87）人工判 usable，
+    深色风格化画面（宇宙/夜景）不应被当作低质量；放宽为接近全黑才判失败
+    （mean_luma<5 或 dark_ratio>0.95）。待标注扩到 30+ 条后再定。
+    """
     if (
-        stats.get("mean_luma", 128) < 20
+        stats.get("mean_luma", 128) < 5
         or stats.get("mean_luma", 128) > 235
         or stats.get("bright_ratio", 0) > 0.25
-        or stats.get("dark_ratio", 0) > 0.50
+        or stats.get("dark_ratio", 0) > 0.95
     ):
         return "low_quality"
     return None

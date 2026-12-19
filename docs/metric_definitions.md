@@ -1,6 +1,6 @@
 # VideoQC 指标定义表（Metric Definitions）
 
-> **版本**：v0.3 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2/T3/T5 待 GPU/模型）· **日期**：2026-12-19
+> **版本**：v0.4 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2/T3/T5 待 GPU/模型；P0 人工初判 10 条已完成并用于阈值初校准）· **日期**：2026-12-19
 > **适用范围**：VideoQC 的 P1–P4 全部指标、标注、reward 与报告口径以本文为准；修改需升版本号并在 §10 留痕。
 > **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`VideoQC_项目执行方案.md`（阶段计划）。
 
@@ -35,8 +35,8 @@
 | T3.1 | 语义对齐 | `clip_i` | `metrics/semantic.py` | 越高越好 | [0.15, 0.35] | 低于阈值→`semantic_mismatch`（TBD） | TODO（需 CLIP，待 GPU） |
 | T3.2 | 语义对齐 | `vlm_rubric` | `judge/vlm_judge.py` | 越高越好 | 1–5 线性到 0–1 | 低分→对应失败标签 | TODO（需 Qwen-VL，待 GPU） |
 | T4.1 | 画质/伪影 | `sharpness` | `metrics/quality.py` | 越高越好 | [20, 300] | 过低→`low_quality`（TBD） | ✅ P1 已实现（CPU） |
-| T4.2 | 画质/伪影 | `frozen_ratio` | `metrics/quality.py` | 越低越好 | [0.0, 0.10] | >0.10→`frozen` | ✅ P1 已实现（CPU） |
-| T4.3 | 画质/伪影 | `exposure` | `metrics/quality.py` | 复合 | 不归一化（flag 判定） | 过曝/欠曝→`low_quality` | ✅ P1 已实现（CPU） |
+| T4.2 | 画质/伪影 | `frozen_ratio` | `metrics/quality.py` | 越低越好 | [0.0, 0.50] | >0.50→`frozen`（P0 校准） | ✅ P1 已实现（CPU） |
+| T4.3 | 画质/伪影 | `exposure` | `metrics/quality.py` | 复合 | 不归一化（flag 判定） | 过曝/欠曝→`low_quality`（P0 校准阈值） | ✅ P1 已实现（CPU） |
 | T5.1 | 文字渲染 | `ocr_cer` | `metrics/text.py` | 越低越好 | [0.0, 0.20] | >0.05→`text_error` | TODO（需 OCR，待 GPU） |
 | T6.1 | 运动统计（辅助） | `flow_magnitude` | `metrics/motion.py` | 仅特征 | 不归一化 | 不作为门禁 | ✅ P1 已实现（CPU） |
 | T7.x | 音画同步 | —— | —— | —— | —— | MVP 不适用（静音 Wan） | 不做 |
@@ -120,11 +120,13 @@
 
 **T4.2 `frozen_ratio`**
 - 公式：相邻帧平均绝对差 `< pixel_diff_threshold`（默认 `1.0`，0–255 尺度）的帧对占比。
-- 方向：越低越好；`normalized = norm(r, 0.0, 0.10, lower_is_better)`；`flag="frozen"` 当 `r > 0.10`。
+- 方向：越低越好；`normalized = norm(r, 0.0, 0.50, lower_is_better)`；`flag="frozen"` 当 `r > 0.50`。
+- **P0 校准（n=10 人工初判）**：原阈值 `0.10` 触发 5 条（2/3/6/7/10 号），人工无一标 `frozen`（0/5 命中），其中 1 条 0.333 仍判 `usable`；暂提至 `0.50`（仅抓严重冻结），并记下「需结合 T6 `flow_magnitude` 判断是否该动而未动」。
 
 **T4.3 `exposure`**
 - 统计：`mean_luma`（0–255）、`dark_ratio`（亮度 <16 像素占比）、`bright_ratio`（亮度 >240 像素占比）。
-- 判定：`flag="low_quality"` 当 `mean_luma < 20` 或 `mean_luma > 235` 或 `bright_ratio > 0.25` 或 `dark_ratio > 0.50`（初值 TBD）。
+- 判定：`flag="low_quality"` 当 `mean_luma < 5` 或 `mean_luma > 235` 或 `bright_ratio > 0.25` 或 `dark_ratio > 0.95`（P0 校准，初值原为 20 / 0.50）。
+- **P0 校准（n=10）**：`vf_test_4003452`（宇宙题材，mean_luma 9.88 / dark_ratio 0.87）人工判 `usable`、数据集 visual_quality=3 → 深色风格化画面不算低质量，故放宽「很暗」判定；过曝阈值无新证据暂不变。
 - 该维度输出 `details` 字典，不直接归一化（在聚合层可选派生 `exposure_ok` 0/1 特征）。
 
 ### 3.5 T5 文字渲染（text，可选）
@@ -251,3 +253,4 @@
 | v0.1 | 2026-12-19 | 初版：定义 T1–T7 维度、归一化、迁移映射、验证协议；阈值标 TBD，待 P1 校准 |
 | v0.2 | 2026-12-19 | P1 实现状态更新：T1/T4/T6 的 CPU 像素域指标已实现并跑通 12 条 VideoFeedback；光流分辨率/帧对数配置化（flow_max_side=240，flow_max_pairs=8）；补充 sharpness 负相关观察；T2/T3/T5 待 GPU/模型 |
 | v0.3 | 2026-12-19 | 扩到 60 条重跑：时序指标与人工 `temporal_consistency` 方向全部符合且显著（flow_err −0.56、jitter −0.53、flicker −0.45、ssim +0.44，p<0.001）；`temporal_jitter` 与 `dynamic_degree` 正相关（+0.44）；sharpness 仍负相关（−0.47）；`frozen_ratio>0.10` 触发 21/60，阈值偏敏感待校准 |
+| v0.4 | 2026-12-19 | P0 人工初判 10 条完成（`results/reports/p0_human_init_summary.md`）：verdict usable 4 / fixable 2 / bad 4；人工失败标签 subject_drift 4、flicker 1（1 条 note 同时提到闪烁）、semantic_mismatch 1。自动规则对照：`frozen` 5/5 误报 → `frozen_ratio` 阈值 0.10→0.50（区间 [0, 0.50]）；`exposure` 1/1 误报（4003452 暗场宇宙视频判 usable）→ 放宽为 `mean_luma<5` 或 `dark_ratio>0.95`；`flicker` 阈值 6.0 保留；subject_drift/semantic_mismatch 无自动规则覆盖（FN 4/1）→ T2/T3 列为 GPU 补齐最高优先；当前 T1/T4 flag 仅作参考，不作门禁。重跑 60 条新 flag 分布：flicker 9（不变）、frozen 21→1、low_quality 2→0 |

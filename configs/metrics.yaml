@@ -1,7 +1,7 @@
-# VideoQC 指标配置（v0.1 · P0 定义）
+# VideoQC 指标配置（v0.2 · P0 人工初判 n=10 临时校准）
 # 说明：normalization 区间与阈值均为初始建议值，待 P1 用样本分布、P3 用人工标注校准后更新；
 # 任何改动都要同步 docs/metric_definitions.md 的变更记录。
-version: "0.1"
+version: "0.2"
 
 frame_sampling:
   num_frames: 16          # 均匀抽帧；帧数不足则全取
@@ -53,13 +53,13 @@ metrics:
   T4.2_frozen_ratio:
     module: quality
     direction: lower_is_better
-    norm: [0.0, 0.10]
-    flag_above: 0.10
+    norm: [0.0, 0.50]      # P0 n=10：0.10 触发 5/5 全为误报（最高 0.333 人工判 usable）
+    flag_above: 0.50       # 暂提至 0.50（仅抓 0.5+ 的严重冻结），待 30+ 条标注/结合 flow_magnitude 再定
   T4.3_exposure:
     module: quality
     direction: higher_is_better
     norm: null             # 复合统计，不直接归一化；用 flag 判定
-    flag_below: null
+    flag_below: null       # 规则在 metrics/quality.py::exposure_flag：mean_luma<5 或 >235，bright_ratio>0.25，dark_ratio>0.95（P0 校准）
   T5.1_ocr_cer:
     module: text
     direction: lower_is_better

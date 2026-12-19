@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-19 20:11:06",
+  "generated_at": "2026-12-19 22:14:02",
   "manifest": "data/processed/clips.jsonl",
   "n_clips": 60,
-  "elapsed_s": 281.06,
+  "elapsed_s": 298.49,
   "pipeline_note": "P1 本地 CPU 档：仅 T1/T4/T6 像素域指标；T2/T3/T5 unavailable（需 GPU/模型）",
   "summary": {
     "T1.1_frame_ssim": {
@@ -50,8 +50,7 @@
   },
   "flag_counts": {
     "flicker": 9,
-    "frozen": 21,
-    "low_quality": 2
+    "frozen": 1
   },
   "correlations_exploratory": {
     "human_temporal_consistency_vs_T1.1_frame_ssim": {
@@ -261,8 +260,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 6.202,
-          "config_version": "0.1",
+          "elapsed_s": 6.831,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3003801.mp4",
             "width": 256,
@@ -470,8 +469,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.438,
-          "config_version": "0.1",
+          "elapsed_s": 5.462,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3005701.mp4",
             "width": 256,
@@ -681,8 +680,8 @@
           "换 sampler / 提高步数 / 换模型重生成"
         ],
         "meta": {
-          "elapsed_s": 5.279,
-          "config_version": "0.1",
+          "elapsed_s": 5.449,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/6004924.mp4",
             "width": 256,
@@ -828,7 +827,7 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.0667,
-            "normalized": 0.333,
+            "normalized": 0.8666,
             "flag": null,
             "direction": "lower_is_better",
             "details": {}
@@ -890,8 +889,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.809,
-          "config_version": "0.1",
+          "elapsed_s": 5.025,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1001356.mp4",
             "width": 256,
@@ -1037,7 +1036,7 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.0667,
-            "normalized": 0.333,
+            "normalized": 0.8666,
             "flag": null,
             "direction": "lower_is_better",
             "details": {}
@@ -1099,8 +1098,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.202,
-          "config_version": "0.1",
+          "elapsed_s": 5.254,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1001916.mp4",
             "width": 256,
@@ -1246,8 +1245,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.1333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.7334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -1307,12 +1306,11 @@
         "decision": "unknown",
         "score": null,
         "suggested_actions": [
-          "换 sampler / 提高步数 / 换模型重生成",
-          "换模型 / 换 seed"
+          "换 sampler / 提高步数 / 换模型重生成"
         ],
         "meta": {
-          "elapsed_s": 4.691,
-          "config_version": "0.1",
+          "elapsed_s": 5.059,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1002899.mp4",
             "width": 256,
@@ -1520,8 +1518,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.645,
-          "config_version": "0.1",
+          "elapsed_s": 5.793,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3000397.mp4",
             "width": 256,
@@ -1729,8 +1727,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.383,
-          "config_version": "0.1",
+          "elapsed_s": 5.67,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3002204.mp4",
             "width": 256,
@@ -1940,8 +1938,8 @@
           "换 sampler / 提高步数 / 换模型重生成"
         ],
         "meta": {
-          "elapsed_s": 5.257,
-          "config_version": "0.1",
+          "elapsed_s": 5.616,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/6000890.mp4",
             "width": 256,
@@ -2095,8 +2093,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2667,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.4666,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -2155,12 +2153,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.382,
-          "config_version": "0.1",
+          "elapsed_s": 5.374,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/8000234.mp4",
             "width": 256,
@@ -2314,8 +2310,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.3333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.3334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -2374,12 +2370,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.408,
-          "config_version": "0.1",
+          "elapsed_s": 4.8,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/8000454.mp4",
             "width": 256,
@@ -2525,8 +2519,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.6,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -2585,12 +2579,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.645,
-          "config_version": "0.1",
+          "elapsed_s": 4.778,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1000858.mp4",
             "width": 256,
@@ -2736,7 +2728,7 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.0667,
-            "normalized": 0.333,
+            "normalized": 0.8666,
             "flag": null,
             "direction": "lower_is_better",
             "details": {}
@@ -2798,8 +2790,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.231,
-          "config_version": "0.1",
+          "elapsed_s": 6.097,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1003660.mp4",
             "width": 256,
@@ -2945,7 +2937,7 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.0667,
-            "normalized": 0.333,
+            "normalized": 0.8666,
             "flag": null,
             "direction": "lower_is_better",
             "details": {}
@@ -3007,8 +2999,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.518,
-          "config_version": "0.1",
+          "elapsed_s": 6.837,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1004653.mp4",
             "width": 256,
@@ -3216,8 +3208,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.71,
-          "config_version": "0.1",
+          "elapsed_s": 6.964,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3002312.mp4",
             "width": 256,
@@ -3425,8 +3417,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.18,
-          "config_version": "0.1",
+          "elapsed_s": 5.028,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4003301.mp4",
             "width": 512,
@@ -3634,8 +3626,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.391,
-          "config_version": "0.1",
+          "elapsed_s": 6.178,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/6001604.mp4",
             "width": 256,
@@ -3843,8 +3835,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.487,
-          "config_version": "0.1",
+          "elapsed_s": 6.437,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/6004601.mp4",
             "width": 256,
@@ -3998,8 +3990,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.1333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.7334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -4058,12 +4050,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.367,
-          "config_version": "0.1",
+          "elapsed_s": 4.038,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/9000281.mp4",
             "width": 768,
@@ -4271,8 +4261,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.925,
-          "config_version": "0.1",
+          "elapsed_s": 5.747,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3000229.mp4",
             "width": 256,
@@ -4480,8 +4470,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.308,
-          "config_version": "0.1",
+          "elapsed_s": 5.871,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3000530.mp4",
             "width": 256,
@@ -4627,7 +4617,7 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.0667,
-            "normalized": 0.333,
+            "normalized": 0.8666,
             "flag": null,
             "direction": "lower_is_better",
             "details": {}
@@ -4689,8 +4679,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 6.327,
-          "config_version": "0.1",
+          "elapsed_s": 6.759,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/5000831.mp4",
             "width": 512,
@@ -4900,8 +4890,8 @@
           "换 sampler / 提高步数 / 换模型重生成"
         ],
         "meta": {
-          "elapsed_s": 5.514,
-          "config_version": "0.1",
+          "elapsed_s": 5.789,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/6000388.mp4",
             "width": 256,
@@ -5101,8 +5091,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.815,
-          "config_version": "0.1",
+          "elapsed_s": 5.019,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7000837.mp4",
             "width": 512,
@@ -5318,8 +5308,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.374,
-          "config_version": "0.1",
+          "elapsed_s": 5.465,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0000145.mp4",
             "width": 768,
@@ -5465,8 +5455,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.6,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -5525,12 +5515,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.434,
-          "config_version": "0.1",
+          "elapsed_s": 3.826,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/2000623.mp4",
             "width": 512,
@@ -5740,8 +5728,8 @@
           "换 sampler / 提高步数 / 换模型重生成"
         ],
         "meta": {
-          "elapsed_s": 5.26,
-          "config_version": "0.1",
+          "elapsed_s": 5.683,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3000532.mp4",
             "width": 256,
@@ -5949,8 +5937,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.571,
-          "config_version": "0.1",
+          "elapsed_s": 3.842,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4000159.mp4",
             "width": 256,
@@ -6158,8 +6146,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.253,
-          "config_version": "0.1",
+          "elapsed_s": 5.452,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/6001069.mp4",
             "width": 256,
@@ -6359,8 +6347,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.908,
-          "config_version": "0.1",
+          "elapsed_s": 5.004,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7002235.mp4",
             "width": 512,
@@ -6514,8 +6502,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.3333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.3334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -6574,12 +6562,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.061,
-          "config_version": "0.1",
+          "elapsed_s": 5.133,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0000037.mp4",
             "width": 768,
@@ -6733,8 +6719,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.4667,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.0666,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -6742,7 +6728,7 @@
             "name": "T4.3_exposure",
             "raw": 7.78,
             "normalized": null,
-            "flag": "low_quality",
+            "flag": null,
             "direction": "higher_is_better",
             "details": {
               "mean_luma": 7.78,
@@ -6793,13 +6779,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed",
-          "换模型 / 重试 / 调采样参数"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.108,
-          "config_version": "0.1",
+          "elapsed_s": 5.274,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0002196.mp4",
             "width": 768,
@@ -6945,8 +6928,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.6,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -7005,12 +6988,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.909,
-          "config_version": "0.1",
+          "elapsed_s": 4.047,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/2001594.mp4",
             "width": 512,
@@ -7218,8 +7199,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.4,
-          "config_version": "0.1",
+          "elapsed_s": 5.638,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3000295.mp4",
             "width": 256,
@@ -7427,8 +7408,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.673,
-          "config_version": "0.1",
+          "elapsed_s": 5.718,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3002539.mp4",
             "width": 256,
@@ -7636,8 +7617,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.129,
-          "config_version": "0.1",
+          "elapsed_s": 4.198,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4001412.mp4",
             "width": 512,
@@ -7845,8 +7826,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.803,
-          "config_version": "0.1",
+          "elapsed_s": 5.747,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/6001115.mp4",
             "width": 256,
@@ -8046,8 +8027,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.918,
-          "config_version": "0.1",
+          "elapsed_s": 5.127,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7003310.mp4",
             "width": 512,
@@ -8265,8 +8246,8 @@
           "换模型 / 换 seed"
         ],
         "meta": {
-          "elapsed_s": 5.185,
-          "config_version": "0.1",
+          "elapsed_s": 5.221,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0001386.mp4",
             "width": 768,
@@ -8420,8 +8401,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2667,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.4666,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -8480,12 +8461,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.393,
-          "config_version": "0.1",
+          "elapsed_s": 5.272,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0002612.mp4",
             "width": 768,
@@ -8631,8 +8610,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.6,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -8691,12 +8670,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.554,
-          "config_version": "0.1",
+          "elapsed_s": 3.614,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/2002231.mp4",
             "width": 512,
@@ -8842,8 +8819,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.1333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.7334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -8903,12 +8880,11 @@
         "decision": "unknown",
         "score": null,
         "suggested_actions": [
-          "换 sampler / 提高步数 / 换模型重生成",
-          "换模型 / 换 seed"
+          "换 sampler / 提高步数 / 换模型重生成"
         ],
         "meta": {
-          "elapsed_s": 3.464,
-          "config_version": "0.1",
+          "elapsed_s": 3.453,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4000066.mp4",
             "width": 256,
@@ -9054,7 +9030,7 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.0667,
-            "normalized": 0.333,
+            "normalized": 0.8666,
             "flag": null,
             "direction": "lower_is_better",
             "details": {}
@@ -9116,8 +9092,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.438,
-          "config_version": "0.1",
+          "elapsed_s": 3.495,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4000507.mp4",
             "width": 256,
@@ -9325,8 +9301,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.982,
-          "config_version": "0.1",
+          "elapsed_s": 4.374,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4002910.mp4",
             "width": 512,
@@ -9526,8 +9502,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.997,
-          "config_version": "0.1",
+          "elapsed_s": 5.638,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7000492.mp4",
             "width": 512,
@@ -9727,8 +9703,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.876,
-          "config_version": "0.1",
+          "elapsed_s": 5.285,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7003885.mp4",
             "width": 512,
@@ -9944,8 +9920,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.294,
-          "config_version": "0.1",
+          "elapsed_s": 5.467,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0000203.mp4",
             "width": 768,
@@ -10161,8 +10137,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 5.205,
-          "config_version": "0.1",
+          "elapsed_s": 5.512,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0001608.mp4",
             "width": 768,
@@ -10308,8 +10284,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.6,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -10368,12 +10344,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.761,
-          "config_version": "0.1",
+          "elapsed_s": 3.698,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/2000558.mp4",
             "width": 512,
@@ -10519,8 +10493,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.6,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -10579,12 +10553,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.403,
-          "config_version": "0.1",
+          "elapsed_s": 3.321,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/2002330.mp4",
             "width": 512,
@@ -10730,8 +10702,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.6,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -10790,12 +10762,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.668,
-          "config_version": "0.1",
+          "elapsed_s": 3.62,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/2002540.mp4",
             "width": 512,
@@ -10941,7 +10911,7 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.0667,
-            "normalized": 0.333,
+            "normalized": 0.8666,
             "flag": null,
             "direction": "lower_is_better",
             "details": {}
@@ -11005,8 +10975,8 @@
           "换 sampler / 提高步数 / 换模型重生成"
         ],
         "meta": {
-          "elapsed_s": 3.378,
-          "config_version": "0.1",
+          "elapsed_s": 3.427,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4000393.mp4",
             "width": 256,
@@ -11214,8 +11184,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 4.052,
-          "config_version": "0.1",
+          "elapsed_s": 4.22,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4003317.mp4",
             "width": 512,
@@ -11369,8 +11339,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.1333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.7334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -11429,12 +11399,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.585,
-          "config_version": "0.1",
+          "elapsed_s": 3.653,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/9000432.mp4",
             "width": 768,
@@ -11580,8 +11548,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.2,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.6,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -11640,12 +11608,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.66,
-          "config_version": "0.1",
+          "elapsed_s": 3.568,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/2000098.mp4",
             "width": 512,
@@ -11853,8 +11819,8 @@
         "score": null,
         "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.646,
-          "config_version": "0.1",
+          "elapsed_s": 3.709,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4000524.mp4",
             "width": 256,
@@ -12000,7 +11966,7 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.0667,
-            "normalized": 0.333,
+            "normalized": 0.8666,
             "flag": null,
             "direction": "lower_is_better",
             "details": {}
@@ -12009,7 +11975,7 @@
             "name": "T4.3_exposure",
             "raw": 9.88,
             "normalized": null,
-            "flag": "low_quality",
+            "flag": null,
             "direction": "higher_is_better",
             "details": {
               "mean_luma": 9.88,
@@ -12060,12 +12026,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 重试 / 调采样参数"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.997,
-          "config_version": "0.1",
+          "elapsed_s": 4.241,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/4003452.mp4",
             "width": 512,
@@ -12219,8 +12183,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.1333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.7334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -12279,12 +12243,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.679,
-          "config_version": "0.1",
+          "elapsed_s": 3.738,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/9000758.mp4",
             "width": 768,
@@ -12438,8 +12400,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.1333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.7334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -12498,12 +12460,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.411,
-          "config_version": "0.1",
+          "elapsed_s": 3.474,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/9000025.mp4",
             "width": 768,
@@ -12657,8 +12617,8 @@
           "T4.2_frozen_ratio": {
             "name": "T4.2_frozen_ratio",
             "raw": 0.1333,
-            "normalized": 0.0,
-            "flag": "frozen",
+            "normalized": 0.7334,
+            "flag": null,
             "direction": "lower_is_better",
             "details": {}
           },
@@ -12717,12 +12677,10 @@
         },
         "decision": "unknown",
         "score": null,
-        "suggested_actions": [
-          "换模型 / 换 seed"
-        ],
+        "suggested_actions": [],
         "meta": {
-          "elapsed_s": 3.7,
-          "config_version": "0.1",
+          "elapsed_s": 3.651,
+          "config_version": "0.2",
           "video": {
             "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/9000913.mp4",
             "width": 768,

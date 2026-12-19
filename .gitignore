@@ -23,6 +23,7 @@ results/reports/*
 !results/reports/p1_report.md
 !results/reports/p1_scores.json
 !results/reports/p0_human_init_sheet.md
+!results/reports/p0_human_init_summary.md
 results/figures/*
 !results/figures/.gitkeep
 *.mp4

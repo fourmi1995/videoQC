@@ -2,9 +2,10 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P1 链路已跑通，样本扩到 60 条（2026-12-19）**
-> 已从开源数据集 **VideoFeedback**（Apache-2.0）拉取 **60 条**视频 → 写 manifest → CPU 指标打分（281s）→ 自动报告；
-> T1/T4/T6 像素域指标已实现；T2/T3/T5（CLIP/DINO/VLM/OCR）待 3090 机器补齐。详见 [`results/reports/p1_report.md`](results/reports/p1_report.md)。
+> **当前状态：P1 链路已跑通，样本 60 条；P0 人工初判 10 条完成（2026-12-19）**
+> 已从开源数据集 **VideoFeedback**（Apache-2.0）拉取 **60 条**视频 → 写 manifest → CPU 指标打分 → 自动报告；
+> T1/T4/T6 像素域指标已实现；T2/T3/T5（CLIP/DINO/VLM/OCR）待 GPU 机器补齐。
+> P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值，见 [`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)。
 
 ## 这是什么
 
@@ -13,8 +14,8 @@
 
 ## 硬件假设
 
-- 主力：**RTX 3090 12G**（sm_86，可用约 11.5GB），峰值 ≤ 10GB；
-- 辅助：Mac（CPU/MPS）跑数据处理、像素域指标、报告；重模型（CLIP/DINO/VLM/OCR）放 3090；
+- 主力：**RTX 3080 Ti / 3090 12G**（sm_86，可用约 11.5GB），峰值 ≤ 10GB；
+- 辅助：Mac（CPU/MPS）跑数据处理、像素域指标、报告；重模型（CLIP/DINO/VLM/OCR）放 GPU 机器；
 - API 费用：$0（可选闭源对比另计）。
 
 ## 快速开始
@@ -68,8 +69,18 @@ python -m videoqc --list-metrics   # 列出 T1.1–T6.1 与实现状态
 1. 时序指标与人工 `temporal_consistency` 方向全部符合且显著（p<0.001）：`flow_warp_error` ρ=−0.556、`temporal_jitter` ρ=−0.527、`flicker` ρ=−0.452、`frame_ssim` ρ=+0.444；
 2. `temporal_jitter` 与人工 `dynamic_degree` 正相关（ρ=+0.439，p<0.001）——说明它同时反映"运动多少"，解读时需结合 T6 光流模长；
 3. **`sharpness` 与人工 `visual_quality` 仍负相关（ρ=−0.466，p<0.001）**：噪声/压缩伪影会抬高 Laplacian 方差 → 不能单独当质量分，只能作特征；
-4. **flag 阈值偏敏感**：`flicker`=9、`frozen`=21、`low_quality`=2（共 60 条）；`frozen_ratio > 0.10` 抓到大量 fastsvd/ms 的低运动视频，而人工 `visual_quality` 并不因此扣分（ρ=+0.196, p=0.134）→ 阈值/规则需在 P2/P3 用标注校准（例如 0.25+ 或结合 `dynamic_degree`）；
-5. T2/T3/T5 在报告中标 `unavailable`，待 3090 补齐；60 条仍不足以定阈值，扩到 100–200 条后再定。
+4. **flag 阈值偏敏感（旧 v0.1）**：`flicker`=9、`frozen`=21、`low_quality`=2（共 60 条）；`frozen_ratio > 0.10` 抓到大量 fastsvd/ms 的低运动视频，而人工 `visual_quality` 并不因此扣分（ρ=+0.196, p=0.134）→ P0 人工初判后校准（v0.2）：`frozen_ratio` 阈值 0.10→0.50、`exposure` 暗场规则放宽（`mean_luma<5` / `dark_ratio>0.95`），重跑 60 条后 flags 变为 `flicker`=9、`frozen`=1、`low_quality`=0；
+5. T2/T3/T5 在报告中标 `unavailable`，待 GPU 机器补齐；60 条仍不足以定阈值，扩到 100–200 条后再定。
+
+### P0 人工初判（10 条，2026-12-19）
+
+对 10 条分层子集做了三档初判（usable 4 / fixable 2 / bad 4）并填写失败标签，自动 flags 对照（旧阈值）结果：
+
+- 人工失败标签集中在 **subject_drift 4 条**、flicker 1 条（1 条 note 同时提到闪烁）、semantic_mismatch 1 条；**无一条标 frozen / low_quality**；
+- 自动规则：`frozen`（5 条）与 `low_quality`（1 条）**全部误报**；4 条 usable 中 3 条被误标；subject_drift / semantic_mismatch 因 T2/T3 未实现全部漏检；
+- 据此临时校准（v0.2，n=10）：`frozen_ratio` 阈值 `0.10→0.50`；`exposure` 暗场规则放宽为 `mean_luma<5` 或 `dark_ratio>0.95`；`flicker≈6.0` 保留；
+- 当前 T1/T4 flag 仅作参考，不做门禁；待 GPU 就绪后优先补 T2/T3，再扩标 15–20 条收敛阈值。
+- 详情：[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)
 
 ## 目录结构
 
@@ -100,8 +111,8 @@ videoqc/
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| P0 | 仓库骨架 + 指标定义 + 阅读笔记骨架 | ✅ 完成（笔记待填） |
-| P1 | 指标层 + CLI + 报告 | 🟡 进行中：CPU 指标（T1/T4/T6）+ 12 条 VideoFeedback 已跑通；待补 T2/T3/T5（GPU/模型）与 ≥100 条样本 |
+| P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`reading_notes.md` 笔记待填） |
+| P1 | 指标层 + CLI + 报告 | 🟡 进行中：CPU 指标（T1/T4/T6）+ 60 条 VideoFeedback 已跑通，P0 初判完成阈值初校准；待补 T2/T3/T5（GPU/模型）与 ≥100 条样本 |
 | P2 | 偏好数据 + 标注规范 + teacher 标注 | ⬜ 未开始 |
 | P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ⬜ 未开始 |
 | P4 | Best-of-N + reward hacking 实验 | ⬜ 未开始 |
