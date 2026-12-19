@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "videoqc"
+version = "0.1.0"
+description = "Video generation quality assessment and preference reward toolkit (local, low-API)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "fourmi" }]
+keywords = ["video-generation", "evaluation", "reward-model", "vlm", "quality"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+]
+
+dependencies = [
+  "numpy>=1.24",
+  "pillow>=10.0",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+metrics = [
+  "scikit-image>=0.22",
+  "scipy>=1.10",
+  "imageio>=2.31",
+  "imageio-ffmpeg>=0.4",
+  "transformers>=4.40",
+  "torch>=2.1",
+]
+vlm = [
+  "torch>=2.1",
+  "transformers>=4.40",
+  "accelerate>=0.30",
+  "bitsandbytes>=0.43",
+  "peft>=0.10",
+]
+serve = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+videoqc = "videoqc.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["videoqc*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

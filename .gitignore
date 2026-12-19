@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data & outputs (keep .gitkeep, never commit heavy artifacts)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+results/reports/*
+!results/reports/.gitkeep
+results/figures/*
+!results/figures/.gitkeep
+*.mp4
+*.mov
+*.wav
+*.onnx
+*.plan
+
+# Models / caches
+models/
+.cache/
+hf_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets (never commit)
+.env
+*.token

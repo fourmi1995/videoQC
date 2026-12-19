@@ -1,0 +1,250 @@
+# VideoQC 指标定义表（Metric Definitions）
+
+> **版本**：v0.1 · **状态**：P0 定义完成（P1 实现待办）· **日期**：2026-12-19
+> **适用范围**：VideoQC 的 P1–P4 全部指标、标注、reward 与报告口径以本文为准；修改需升版本号并在 §10 留痕。
+> **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`VideoQC_项目执行方案.md`（阶段计划）。
+
+---
+
+## 1. 口径约定
+
+1. **输入**：一段视频被解码为 RGB 帧序列 `f_0 … f_{T-1}`（`uint8`，形状 `(H, W, 3)`），附可选 `prompt`、`ref_image`、生成参数（`model / steps / seed / cfg`）。
+2. **默认抽帧**：均匀抽取 `K = 16` 帧（`configs/metrics.yaml::frame_sampling.num_frames`）；`T < K` 时全取。帧索引 `i_j = floor(j * (T-1) / (K-1))`，`j = 0..K-1`。
+3. **像素域缩放**：SSIM、光流、闪烁、清晰度、冻结帧等像素域指标统一先把帧等比缩放到**最长边 ≤ 480** 再计算（保证跨分辨率可比）；CLIP / DINO 使用各自 processor；OCR 保持原始分辨率。
+4. **评分记录**：每个维度输出 `{raw, normalized, flag, details}`：
+   - `raw`：原始测量值（可能为 `None`）；
+   - `normalized`：映射到 `0–1` 且**统一「越大越好」**（`lower_is_better` 做反转）；`None` 表示不适用/不可用；
+   - `flag`：失败标签（见 §4.3），无失败为 `None`；
+   - `details`：子统计量（如均值/最小/方差、模型版本）。
+5. **缺失值**：模型缺失、输入不适用（如无文字、无参考图、无音轨）时 `raw = None`、`normalized = None`，`flag = "not_applicable"` 或 `"unavailable"`，**不参与聚合**；`require_all` 场景下出现即视为缺失。
+6. **防自欺规则**：任何结论必须基于同一 evaluator、同一抽帧/缩放配置、同一数据划分；test 集只用于最终报告一次；加速/筛选带来的收益必须同时报告质量（沿用 EdgeDiff 口径）。
+7. **模型版本固定**：CLIP / DINO / RAFT / OCR / VLM 的模型名与权重版本写入 `report.meta.models`，换模型即视为换口径，需要重跑并升版本号。
+
+---
+
+## 2. 维度总览
+
+| ID | 维度 | 指标名 | 实现位置 | 方向 | 归一化区间（初值） | 默认 flag | 状态 |
+|---|---|---|---|---|---|---|---|
+| T1.1 | 时序一致性 | `frame_ssim` | `metrics/temporal.py` | 越高越好 | [0.60, 0.99] | 低于阈值→`flicker`（TBD） | TODO(P1-1) |
+| T1.2 | 时序一致性 | `flow_warp_error` | `metrics/temporal.py` | 越低越好 | [0.00, 0.08] | >0.08→`flicker` | TODO(P1-1) |
+| T1.3 | 时序一致性 | `temporal_jitter` | `metrics/temporal.py` | 越低越好 | [0.00, 12.0] | 仅特征/监控（TBD） | 已迁移 |
+| T1.4 | 时序一致性 | `flicker` | `metrics/temporal.py` | 越低越好 | [0.00, 6.0] | >6.0→`flicker` | TODO(P1-1) |
+| T2.1 | 主体一致性 | `frame_frame_similarity` | `metrics/identity.py` | 越高越好 | [0.65, 0.95] | 低于阈值→`subject_drift`（TBD） | TODO(P1-2) |
+| T2.2 | 主体一致性 | `reference_similarity` | `metrics/identity.py` | 越高越好 | [0.55, 0.90] | 低于阈值→`subject_drift`（TBD） | TODO(P1-2) |
+| T3.1 | 语义对齐 | `clip_i` | `metrics/semantic.py` | 越高越好 | [0.15, 0.35] | 低于阈值→`semantic_mismatch`（TBD） | TODO(P1-3) |
+| T3.2 | 语义对齐 | `vlm_rubric` | `judge/vlm_judge.py` | 越高越好 | 1–5 线性到 0–1 | 低分→对应失败标签 | TODO(P2-3) |
+| T4.1 | 画质/伪影 | `sharpness` | `metrics/quality.py` | 越高越好 | [20, 300] | 过低→`low_quality`（TBD） | TODO(P1-3) |
+| T4.2 | 画质/伪影 | `frozen_ratio` | `metrics/quality.py` | 越低越好 | [0.0, 0.10] | >0.10→`frozen` | TODO(P1-3) |
+| T4.3 | 画质/伪影 | `exposure` | `metrics/quality.py` | 复合 | 不归一化（flag 判定） | 过曝/欠曝→`low_quality` | TODO(P1-3) |
+| T5.1 | 文字渲染 | `ocr_cer` | `metrics/text.py` | 越低越好 | [0.0, 0.20] | >0.05→`text_error` | TODO(P1-4) |
+| T6.1 | 运动统计（辅助） | `flow_magnitude` | `metrics/motion.py` | 仅特征 | 不归一化 | 不作为门禁 | TODO(P1-4) |
+| T7.x | 音画同步 | —— | —— | —— | —— | MVP 不适用（静音 Wan） | 不做 |
+
+> 标（TBD）的阈值/区间是**初始建议值**，必须用 P1 的样本分布与 P2/P3 的人工标注校准后写入 `configs/metrics.yaml`，并在 §10 记变更。
+
+---
+
+## 3. 各维度详细定义
+
+### 3.1 T1 时序一致性（temporal）
+
+**T1.1 `frame_ssim`**
+- 含义：相邻帧结构相似度均值，反映画面稳定/结构不跳变。
+- 公式：对缩放后的抽帧 `f_0..f_{K-1}`，`M = mean_{i=0..K-2} SSIM(f_i, f_{i+1})`（RGB，`channel_axis=-1`，`data_range=1.0`）。
+- 方向：越高越好；`normalized = norm(M, 0.60, 0.99, higher_is_better)`。
+- 备注：静态视频会接近 1，需要结合 T6 运动统计/ T3 prompt 判断是否「该动没动」。
+
+**T1.2 `flow_warp_error`**
+- 含义：用光流把上一帧 warp 到下一帧后的像素误差，检测局部撕裂/闪烁/结构漂移。
+- 步骤：
+  1. 最长边缩放到 ≤ 480；
+  2. 用 **RAFT-small** 计算 `flow = RAFT(f_i, f_{i+1})`（从 `f_{i+1}` 到 `f_i` 的 backward flow）；
+  3. `warped = warp(f_i, flow)`（双线性采样）；
+  4. `e_i = mean(|warped - f_{i+1}|) / 255`；
+  5. `flow_warp_error = mean_i(e_i)`，范围 `[0, 1]`。
+- 方向：越低越好；`normalized = norm(e, 0.00, 0.08, lower_is_better)`；`flag = "flicker"` 当 `e > 0.08`（初值 TBD）。
+- 局限：快速运动/遮挡/镜头切换时光流估计本身不准，可能虚高——需在报告中与运动统计一起解读；镜头切换场景单独处理（如跳切检测后分开统计）。
+
+**T1.3 `temporal_jitter`**
+- 含义：相邻帧平均绝对像素差，最朴素的稳定性度量。
+- 公式：`J = mean_i mean(|f_{i+1} - f_i|)`（0–255 尺度）；不足 2 帧时为 `0.0`。
+- 方向：越低越好；`normalized = norm(J, 0.00, 12.0, lower_is_better)`（初值 TBD）。
+- 迁移：与 EdgeDiff `eval/metrics.py::temporal_jitter` 完全一致（已迁移到 `metrics/temporal.py`）。
+
+**T1.4 `flicker`**
+- 含义：整帧亮度闪烁。
+- 公式：`L_i = mean(0.299R + 0.587G + 0.114B)`；`flicker = mean_i |L_{i+1} - L_i|`（0–255 尺度）。
+- 方向：越低越好；`normalized = norm(f, 0.00, 6.0, lower_is_better)`；`flag = "flicker"` 当 `f > 6.0`（初值 TBD）。
+- 备注：镜头摇移/场景切换会造成亮度自然变化，需结合光流模长判断。
+
+### 3.2 T2 主体 / 身份一致性（identity）
+
+**T2.1 `frame_frame_similarity`**
+- 含义：帧间主体/外观是否稳定（不漂移、不换脸、不变形）。
+- 步骤：
+  1. 用 CLIP（默认）或 DINOv2-small 提取抽帧图像 embedding（`feature="clip"|"dino"`）；
+  2. 相邻帧余弦 `adj_i = cos(e_i, e_{i+1})`；
+  3. 另做全对抽样（最多 32 对）计算 `all_min / all_std`；
+  4. 输出 `details = {mean, adj_mean, all_min, std}`，主指标取 `adj_mean`（与 EdgeDiff `frame_consistency` 对齐）。
+- 方向：越高越好；`normalized = norm(adj_mean, 0.65, 0.95, higher_is_better)`（初值 TBD）；低于阈值标 `subject_drift`。
+- 迁移：`edgediff/eval/metrics.py::frame_consistency` → 本函数（`feature="clip"`）。
+- 局限：低运动/纯风景视频相似度天然高；需与 T6 结合；主体细粒度身份（人脸）不在 MVP 范围，可后续加 ArcFace。
+
+**T2.2 `reference_similarity`**
+- 含义：画面与参考图（提供的商品/角色/主体参考）的相似度。
+- 公式：`ref_emb = embed(ref_image)`；`r = mean_i cos(emb_i, ref_emb)`；无参考图返回 `None`（`flag="not_applicable"`）。
+- 方向：越高越好；`normalized = norm(r, 0.55, 0.90, higher_is_better)`（初值 TBD）。
+
+### 3.3 T3 语义对齐（semantic / judge）
+
+**T3.1 `clip_i`**
+- 含义：视频画面与 prompt 的语义相关度。
+- 公式：对每个抽帧 `i` 计算 `CLIP-I(f_i, prompt)`（`clip_text_image`），取均值（`details` 记 min/std/首帧值）。
+- 方向：越高越好；`normalized = norm(mean, 0.15, 0.35, higher_is_better)`（**依赖 CLIP 权重**，换模型必须重新校准区间）；低于阈值标 `semantic_mismatch`（初值 TBD）。
+- 迁移：`edgediff/eval/metrics.py::clip_text_image`。
+
+**T3.2 `vlm_rubric`**
+- 含义：本地 VLM（Qwen-VL 2B/3B 4-bit）按 rubric 对视频打分，补足 CLIP 的粗粒度与词袋偏差。
+- rubric 维度（见 `judge/rubric.py`）：`prompt_alignment`、`subject_consistency`、`temporal_quality`、`text_rendering`（无文字 N/A）、`artifact_level`（反向，1 无伪影～5 严重）。
+- 打分协议：1–5 分 → `normalized = (score - 1) / 4`；多 prompt / 多次采样取中位数；pairwise 时随机 A/B 顺序；抽稀到 8–16 帧；记录 `model` 与 `rationale`。
+- 失败标签：`flicker / subject_drift / text_error / semantic_mismatch / low_quality / frozen / other`。
+
+### 3.4 T4 画质 / 伪影（quality）
+
+**T4.1 `sharpness`**
+- 公式：缩放后灰度帧的 Laplacian 响应方差，帧均值 `S = mean_i Var(Laplacian(gray_i))`。
+- 方向：越高越好；`normalized = norm(S, 20, 300, higher_is_better)`（初值 TBD，P1 用样本分布校准）；过低→`low_quality`；异常过高（噪声）记 `details` 但不直接判失败。
+- 注意：sharpness 与分辨率强相关，已在 §1.3 统一缩放约定。
+
+**T4.2 `frozen_ratio`**
+- 公式：相邻帧平均绝对差 `< pixel_diff_threshold`（默认 `1.0`，0–255 尺度）的帧对占比。
+- 方向：越低越好；`normalized = norm(r, 0.0, 0.10, lower_is_better)`；`flag="frozen"` 当 `r > 0.10`。
+
+**T4.3 `exposure`**
+- 统计：`mean_luma`（0–255）、`dark_ratio`（亮度 <16 像素占比）、`bright_ratio`（亮度 >240 像素占比）。
+- 判定：`flag="low_quality"` 当 `mean_luma < 20` 或 `mean_luma > 235` 或 `bright_ratio > 0.25` 或 `dark_ratio > 0.50`（初值 TBD）。
+- 该维度输出 `details` 字典，不直接归一化（在聚合层可选派生 `exposure_ok` 0/1 特征）。
+
+### 3.5 T5 文字渲染（text，可选）
+
+**T5.1 `ocr_cer`**
+- 适用：仅当 prompt / 期望文案包含文字时启用；否则 `not_applicable`。
+- 步骤：
+  1. 在**原始分辨率**抽帧上跑 OCR（检测 + 识别）；
+  2. 取检出文字帧与期望文案做归一化编辑距离 `CER = edit_distance(pred, ref) / max(1, len(ref))`（中文按字符；英文另报 `WER`）；
+  3. 视频多帧：取所有检出帧中的**最小 CER**（`details` 记录各帧 CER 与检出帧索引）；若多帧均未检出文字，`CER = 1.0`、`flag="text_error"`（记 `text_missing` 子原因）。
+- 方向：越低越好；`normalized = norm(cer, 0.0, 0.20, lower_is_better)`；`flag="text_error"` 当 `cer > 0.05`。
+- 备注：MVP 的 OCR 模型沿用现有管线（PaddleOCR 或等价）。
+
+### 3.6 T6 运动统计（辅助特征，不单独门禁）
+
+**T6.1 `flow_magnitude`**
+- 从 T1.2 的同一光流计算：`mean|flow|`、`std|flow|`、`static_ratio = 占比(mean|flow| < 0.5px)`。
+- 用途：解释 T1/T2 分数（静止视频相似度天然高）；作为 reward 模型特征，不参与 accept/reject 硬阈值。
+
+### 3.7 T7 音画同步（MVP 不做）
+
+- 当前 Wan2.1-1.3B 输出为静音视频，T7 不适用；后续接入带音轨模型时另立 `T7.1 audio_visual_sync`（口型/节奏对齐）并升 `v0.2`。
+
+---
+
+## 4. 聚合、校准与三档决策（P3）
+
+### 4.1 总分 / reward 分
+- **P1 阶段不产出总分**（`score = None`），只出 `raw / normalized / flag / details`；
+- **P3 阶段**：以各维度 `normalized`（及少量 `details` 数值）为特征，用 LightGBM / 逻辑回归在标注数据上学习「可用概率 / 偏好分」；
+- `configs/metrics.yaml::heuristic_weights` **仅用于 P1 调试**，不可写进最终结论。
+
+### 4.2 三档决策
+| 决策 | 条件（阈值由 P3 校准，写入 `configs/metrics.yaml::decision`） |
+|---|---|
+| `accept` | `p_usable >= accept_threshold` 且无硬否决 flag |
+| `reject` | `p_usable <= retry_threshold` 或命中硬否决 flag（如 `frozen` 且 `frozen_ratio > 0.5`） |
+| `retry` | 其余情况：按 §4.3 给出建议动作后重试（受重试预算约束） |
+
+校准目标（P3 用标注数据确定）：误放率（accept 但人工判废）≤ 目标值、误拒率可控；`accept_threshold/retry_threshold` 初始为 `null`。
+
+### 4.3 失败标签 → 建议动作
+| 失败标签 | 常见原因 | 建议动作 |
+|---|---|---|
+| `flicker` | 采样不稳定 / 帧间漂移 / 模型能力 | 换 sampler / 提高步数 / 换模型重生成 |
+| `subject_drift` | 主体不一致 / 变形 / 换脸 | 锁定参考图、换 seed、prompt 补充主体描述 |
+| `semantic_mismatch` | prompt 未遵循 / 遗漏主体或动作 | 重写 prompt、换模型 |
+| `text_error` | 文字错字 / 乱码 / 缺失 | 换文字能力更强的模型、重写 prompt |
+| `low_quality` | 模糊 / 过曝 / 欠曝 / 伪影 | 换模型 / 重试 / 调采样参数 |
+| `frozen` | 帧冻结 / 几乎不动 | 换模型 / 换 seed |
+| `other` | 未归类 | 人工复核并回流标注 |
+
+---
+
+## 5. 抽帧与实现规范
+
+| 项 | 约定 |
+|---|---|
+| 解码 | `imageio.v3`（ffmpeg 后端）；解码失败 → 报错并记录 |
+| 抽帧 | 均匀 `K=16`（`frame_sampling.num_frames`）；`T<K` 全取 |
+| 像素域缩放 | 最长边 ≤ 480（`frame_sampling.max_side_for_flow`；SSIM/flow/flicker/sharpness/frozen 统一用缩放后帧） |
+| CLIP / DINO | 使用各自 `AutoImageProcessor`；embedding L2 归一化 |
+| OCR | 原始分辨率 |
+| 输出 | 每个维度 `DimensionScore`，整片 `ClipReport`（`videoqc/schema.py`） |
+| JSON schema 版本 | `SCHEMA_VERSION`（`videoqc/schema.py`，当前 `0.1`） |
+
+---
+
+## 6. 与 EdgeDiff 指标的迁移映射
+
+| EdgeDiff（`edgediff/eval/metrics.py`） | VideoQC 去向 | 说明 |
+|---|---|---|
+| `temporal_jitter(frames)` | `metrics/temporal.py::temporal_jitter`（T1.3） | 直接迁移，口径一致（0–255 相邻帧像素差均值） |
+| `frame_consistency(frames)` | `metrics/identity.py::frame_frame_similarity(feature="clip")`（T2.1） | 相邻帧 CLIP 余弦均值；扩展 min/std、支持 DINO |
+| `clip_text_image(image, text)` | `metrics/semantic.py::clip_i_frames(frames, text)`（T3.1） | 从单图扩展到抽帧均值/min/std；同时算首帧值 |
+| `clip_image_features(images)` | `metrics/identity.py` 内部复用 | 批量 CLIP 图像特征 |
+| `pair_quality / pair_video_quality` | 归为**离线对比工具**（E1/E2 等） | 与基线成对比较（LPIPS/SSIM/PSNR），不属于绝对质量门禁 |
+| `video_quality` | 拆分为 T1/T2/T3 维度 | 单视频绝对质量，不再依赖基线 |
+| 新增（EdgeDiff 无） | `flow_warp_error`、`flicker`、`sharpness`、`frozen_ratio`、`exposure`、`ocr_cer`、`flow_magnitude`、VLM rubric、`reference_similarity` | 门禁所需的新维度 |
+
+**注意**：EdgeDiff 的 `frame_consistency` 使用 `/model/HuggingFace/openai/clip-vit-large-patch14`；迁移时用 `LOCAL_CLIP_DIR` 环境变量或 config 指定模型路径，并写入 `report.meta.models.clip`，不同 CLIP 权重不可直接比值。
+
+---
+
+## 7. 指标验证协议
+
+1. **人工抽检**：对 benchmark 的 10%（且 ≥ 20 条）人工标注每维度 pass/fail 与总体三档；记录自动与人工一致率（目标一致率 ≥ 0.8 后才采信该阈值，TBD）。
+2. **与总体判断对齐**：自动 reward 分 vs 人工「可用」的 **AUC**、**pairwise 一致率**；与人工连续偏好的 **Spearman / Kendall**；概率校准度 **ECE**（P3）。
+3. **稳定性**：同一视频重复计算（不同抽帧起点 / 不同 judge 采样）的方差写入报告；VLM judge 至少多次采样取中位数。
+4. **slice 分析**：按 prompt 类别（人物/动作/文字/多主体）报告指标；避免单一均值掩盖短板。
+5. **报告必须注明**：数据集版本、样本量、模型版本、抽帧/缩放配置、是否 smoke。
+
+---
+
+## 8. 边界情况与已知局限
+
+- **光流**：快速运动、遮挡、镜头切换会导致 warp error 虚高；需结合运动统计与镜头切换检测解读。
+- **CLIP-I**：数值依赖 CLIP 权重与文本长度，跨模型权重不可直接比；只能在同一 evaluator 内比较。
+- **静态视频**：T2/T1 高分不代表好——必须结合 T6 运动统计与 prompt（是否要求运动）。
+- **清晰度**：受分辨率、压缩、噪声影响；已在 §1.3 统一缩放，但仍建议以分布/阈值判定。
+- **OCR**：仅适用于含文字 prompt；艺术字体/小字/遮挡识别会漏检，CER 需配合 `text_missing` 子原因。
+- **VLM judge**：存在位置偏差、长度偏差、评分漂移；用 rubric、随机顺序、多次采样、人工抽检缓解。
+- **不纳入在线门禁**：FID / VBench 全套 / 美学模型（CLIP aesthetic）/ 人脸身份（ArcFace）——可作离线评测或后续扩展。
+- **音画同步**：MVP 不做（静音视频）。
+
+---
+
+## 9. 待定项（TBD）与 P1 校准清单
+
+- [ ] T1.1 / T1.2 / T1.3 / T1.4 的归一化区间与 flag 阈值：用 ≥100 条样本（已有视频 + 公开数据）的 P5/P95 分布校准；
+- [ ] T2.1 / T2.2 区间与阈值：同上；区分静态/运动视频分布；
+- [ ] T3.1 CLIP-I 区间：绑定具体 CLIP 权重后校准；
+- [ ] T4.1 / T4.2 / T4.3 阈值：用样本分布 + 人工抽检校准；
+- [ ] T5.1 CER 阈值：含文字样本校准；
+- [ ] VLM rubric 的多次采样次数与温度；
+- [ ] P3：`decision.accept_threshold / retry_threshold` 与 `heuristic_weights` 替换为学习权重。
+
+---
+
+## 10. 变更记录
+
+| 版本 | 日期 | 变更 |
+|---|---|---|
+| v0.1 | 2026-12-19 | 初版：定义 T1–T7 维度、归一化、迁移映射、验证协议；阈值标 TBD，待 P1 校准 |

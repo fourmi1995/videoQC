@@ -1,0 +1,86 @@
+# VideoQC 指标配置（v0.1 · P0 定义）
+# 说明：normalization 区间与阈值均为初始建议值，待 P1 用样本分布、P3 用人工标注校准后更新；
+# 任何改动都要同步 docs/metric_definitions.md 的变更记录。
+version: "0.1"
+
+frame_sampling:
+  num_frames: 16          # 均匀抽帧；帧数不足则全取
+  max_side_for_flow: 480  # 光流计算时最长边缩放到不超过 480
+
+metrics:
+  T1.1_frame_ssim:
+    module: temporal
+    direction: higher_is_better
+    norm: [0.60, 0.99]
+    flag_below: null       # 待 P1 校准
+  T1.2_flow_warp_error:
+    module: temporal
+    direction: lower_is_better
+    norm: [0.00, 0.08]
+    flag_above: 0.08       # 建议初值，待校准
+  T1.3_temporal_jitter:
+    module: temporal
+    direction: lower_is_better
+    norm: [0.00, 12.0]
+    flag_above: null
+  T1.4_flicker:
+    module: temporal
+    direction: lower_is_better
+    norm: [0.00, 6.0]
+    flag_above: 6.0
+  T2.1_frame_frame_similarity:
+    module: identity
+    direction: higher_is_better
+    norm: [0.65, 0.95]
+    flag_below: null
+  T2.2_reference_similarity:
+    module: identity
+    direction: higher_is_better
+    norm: [0.55, 0.90]
+    flag_below: null
+  T3.1_clip_i:
+    module: semantic
+    direction: higher_is_better
+    norm: [0.15, 0.35]
+    flag_below: null
+  T4.1_sharpness:
+    module: quality
+    direction: higher_is_better
+    norm: [20.0, 300.0]
+    flag_below: null
+  T4.2_frozen_ratio:
+    module: quality
+    direction: lower_is_better
+    norm: [0.0, 0.10]
+    flag_above: 0.10
+  T4.3_exposure:
+    module: quality
+    direction: higher_is_better
+    norm: null             # 复合统计，不直接归一化；用 flag 判定
+    flag_below: null
+  T5.1_ocr_cer:
+    module: text
+    direction: lower_is_better
+    norm: [0.0, 0.20]
+    flag_above: 0.05
+    applicable_when: prompt_contains_text
+  T6.1_flow_magnitude:
+    module: motion
+    direction: higher_is_better
+    norm: null             # 仅作特征，不参与门禁
+    flag_above: null
+
+# 仅用于 P1 调试的启发式权重；正式权重由 P3 在标注数据上学习（GBDT / 逻辑回归）
+heuristic_weights:
+  T1.1_frame_ssim: 1.0
+  T1.2_flow_warp_error: 1.0
+  T1.3_temporal_jitter: 0.5
+  T1.4_flicker: 0.5
+  T2.1_frame_frame_similarity: 1.5
+  T3.1_clip_i: 2.0
+  T4.2_frozen_ratio: 1.0
+  T5.1_ocr_cer: 1.0
+
+decision:
+  accept_threshold: null   # P3 校准后填
+  retry_threshold: null    # P3 校准后填
