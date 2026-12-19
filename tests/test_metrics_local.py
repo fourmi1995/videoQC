@@ -118,7 +118,13 @@ class TestPipelineEndToEnd(unittest.TestCase):
             self.assertEqual(d["meta"]["frames_used"], 8)
             self.assertIn("T1.3_temporal_jitter", d["dimensions"])
             self.assertIn("T1.2_flow_warp_error", d["dimensions"])
-            self.assertEqual(d["dimensions"]["T2.1_frame_frame_similarity"]["flag"], "unavailable")
+            t21 = d["dimensions"]["T2.1_frame_frame_similarity"]
+            if t21["flag"] == "unavailable":
+                # 无 torch/CLIP 权重的环境：降级为 unavailable
+                self.assertIsNone(t21["raw"])
+            else:
+                self.assertIsNotNone(t21["raw"])
+                self.assertIsNotNone(t21["normalized"])
             self.assertIsNotNone(d["dimensions"]["T1.3_temporal_jitter"]["normalized"])
 
 

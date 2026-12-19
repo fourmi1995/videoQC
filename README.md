@@ -2,10 +2,11 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P1 链路已跑通，样本 60 条；P0 人工初判 10 条完成（2026-12-19）**
+> **当前状态：P1 链路已跑通，样本 60 条；P0 人工初判 10 条完成；T2.1/T2.2/T3.1（CLIP）实现并在 dev10 验证（2026-12-19）**
 > 已从开源数据集 **VideoFeedback**（Apache-2.0）拉取 **60 条**视频 → 写 manifest → CPU 指标打分 → 自动报告；
-> T1/T4/T6 像素域指标已实现；T2/T3/T5（CLIP/DINO/VLM/OCR）待 GPU 机器补齐。
-> P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值，见 [`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)。
+> T1/T4/T6 像素域指标已实现；T2.1/T2.2/T3.1 用 CLIP ViT-B/32 在 CPU 实现（缺 torch/权重时自动降级 `unavailable`）；T3.2（VLM）/T5（OCR）待 GPU/模型。
+> P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值（[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)）；
+> dev10 上 T2.1 区分 `subject_drift` vs `usable` AUC=0.875，T3.1 CLIP-I 未能检出动作级 `semantic_mismatch`（[`results/reports/p1_t2t3_dev10.md`](results/reports/p1_t2t3_dev10.md)）。
 
 ## 这是什么
 
@@ -15,7 +16,8 @@
 ## 硬件假设
 
 - 主力：**RTX 3080 Ti / 3090 12G**（sm_86，可用约 11.5GB），峰值 ≤ 10GB；
-- 辅助：Mac（CPU/MPS）跑数据处理、像素域指标、报告；重模型（CLIP/DINO/VLM/OCR）放 GPU 机器；
+- 辅助：Mac（CPU）跑数据处理、像素域指标、报告，以及 CLIP ViT-B/32 的 T2/T3 CPU 推理；
+- 重模型（DINO / Qwen2.5-VL 3B 4-bit / OCR）放 GPU 机器；
 - API 费用：$0（可选闭源对比另计）。
 
 ## 快速开始
@@ -24,6 +26,12 @@
 # 1) 安装（本地 CPU 指标需要 scikit-image / scipy；系统需有 ffmpeg / ffprobe）
 pip install -e ".[metrics]"
 # macOS 如缺 ffmpeg: brew install ffmpeg
+
+# 1b) 可选：启用 T2.1 / T2.2 / T3.1（CLIP）
+pip install torch transformers
+# 默认模型 openai/clip-vit-base-patch32（约 605MB）；可用环境变量指定本地目录/其他权重：
+export VIDEOQC_CLIP_MODEL=/path/to/clip-vit-base-patch32
+# 缺 torch/权重时 pipeline 自动把这些维度标为 unavailable，不影响 T1/T4/T6
 
 # 2) 拉取开源数据集子集（默认走 hf-mirror.com，远程 ZIP 按需读取 + 并发下载，只下选中的 60 条）
 python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8
@@ -34,11 +42,15 @@ python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8
 python -m videoqc score data/raw/videofeedback/videos/1001366.mp4 \
     --prompt "logo design for vegitable and fruits selling company" --json /tmp/one.json
 
-# 4) 批量跑 P1 报告
+# 4) 批量跑 P1 报告（60 条，像素域 T1/T4/T6；启用 CLIP 后同时产出 T2.1/T3.1）
 python scripts/run_p1_report.py
 # -> results/reports/p1_report.md + results/reports/p1_scores.json
 
-# 5) 测试（不依赖 GPU；skimage/scipy 缺失时相关用例自动跳过）
+# 5) T2/T3 dev10 验证（仅对 P0 已人工初判的 10 条）
+python scripts/run_t2t3_dev.py
+# -> results/reports/p1_t2t3_dev10.md + results/reports/p1_t2t3_dev10.json
+
+# 6) 测试（不依赖 GPU；skimage/scipy 缺失时相关用例自动跳过；T2/T3 单测用 mock 无需 CLIP 权重）
 python -m unittest discover -s tests
 ```
 
@@ -82,6 +94,25 @@ python -m videoqc --list-metrics   # 列出 T1.1–T6.1 与实现状态
 - 当前 T1/T4 flag 仅作参考，不做门禁；待 GPU 就绪后优先补 T2/T3，再扩标 15–20 条收敛阈值。
 - 详情：[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)
 
+### T2/T3 dev10 验证（10 条，2026-12-19）
+
+新增 CLIP 指标：T2.1 `frame_frame_similarity`（相邻帧 CLIP 余弦均值）、T2.2 `reference_similarity`（需参考图）、T3.1 `clip_i`（抽帧 vs prompt）。
+模型 `openai/clip-vit-base-patch32`，16 帧/条，CPU 10 条共 64.0s（约 4.5–16s/条，首条含模型加载；含像素域指标）。仅跑已人工初判的 10 条，不跑全 60。
+
+| 分组 | n | T2.1 adj_mean（mean / range） | T3.1 clip_i（mean / range） |
+|---|---|---|---|
+| subject_drift | 4 | 0.9634 / 0.9374–0.9884 | 0.3014 / 0.2750–0.3253 |
+| usable | 4 | 0.9888 / 0.9793–0.9954 | 0.2874 / 0.2535–0.3673 |
+| flicker | 1 | 0.8427 | 0.2556 |
+| semantic_mismatch | 1 | 0.9965 | 0.2799 |
+
+1. **T2.1 方向正确**：`subject_drift` vs `usable` 的 AUC（越低越判 drift）= **0.875**，3/4 drift 低于所有 usable（`1002899` 0.9374、`8000234` 0.9559、`4000159` 0.9721），`2000623`（0.9884）与 usable 重叠；`adj_min`/`adj_std` 同方向；
+2. **T2.1 区间/阈值初校准（v0.3，n=10 临时）**：原 `[0.65, 0.95]` 会把 6/10 条截到 1.0 → 改 `[0.80, 1.00]`；`flag_below=0.97`（不误报 usable，抓到 `1002899`/`8000234`；`6004924` 因闪烁 T2.1 也低被标；漏 `4000159`/`2000623`），待扩标后重定；
+3. **T3.1 CLIP-I 未检出动作级语义缺失**：`5000831`（“没出现要求的动作”）CLIP-I=0.2799，升序排 **6/10**，与 usable 无法区分 → 不设 `flag_below`，区间按观测改 `[0.20, 0.38]`；语义细粒度判定留给 T3.2 Qwen-VL rubric；
+4. **T2.2 已实现但未校准**：VideoFeedback 无参考图，`ref_image` 缺省时标 `not_applicable`；
+5. 新增/更新文件：`videoqc/metrics/encoders.py`、`identity.py`、`semantic.py`、`pipeline.py`、`tests/test_identity_semantic.py`、`scripts/run_t2t3_dev.py`、`configs/metrics.yaml` v0.3、`docs/metric_definitions.md` v0.5。
+- 详情：[`results/reports/p1_t2t3_dev10.md`](results/reports/p1_t2t3_dev10.md)
+
 ## 目录结构
 
 ```
@@ -91,7 +122,7 @@ videoqc/
 │   ├── schema.py         # DimensionScore / ClipReport / normalize / weighted_total
 │   ├── io.py             # ffprobe/ffmpeg 解码、抽帧（无 torch 依赖）
 │   ├── pipeline.py       # P1 打分管线：解码 → 指标 → 归一化/flag → ClipReport
-│   ├── metrics/          # T1–T6 指标层（temporal/quality/motion 已实现；identity/semantic/text 待 GPU）
+│   ├── metrics/          # T1–T6 指标层（temporal/quality/motion/identity/semantic/encoders 已实现；text 待 OCR）
 │   ├── judge/            # VLM rubric 与本地 Qwen-VL 打分（P2）
 │   ├── reward/           # GBDT + VLM LoRA + 校准（P3）
 │   ├── data/             # 降质候选生成器（P2）
@@ -101,10 +132,11 @@ videoqc/
 ├── docs/                 # metric_definitions.md / reading_notes.md / annotation_guide.md / dataset_card.md
 ├── scripts/
 │   ├── fetch_videofeedback_subset.py  # P1 数据小样本：远程 ZIP 按需读取 + manifest
-│   └── run_p1_report.py               # 批量打分 -> Markdown/JSON 报告
-├── tests/                # 不依赖 GPU 的单元测试（20 项）
+│   ├── run_p1_report.py               # 批量打分 -> Markdown/JSON 报告
+│   └── run_t2t3_dev.py                # T2/T3 dev10 验证 -> p1_t2t3_dev10.{md,json}
+├── tests/                # 不依赖 GPU 的单元测试（29 项；T2/T3 单测用 mock）
 ├── data/                 # raw（gitignore）/ processed/clips.jsonl（manifest 入库）
-└── results/reports/      # p1_report.md + p1_scores.json
+└── results/reports/      # p1_report.md + p1_scores.json + p0 人工初判 + p1_t2t3_dev10.*
 ```
 
 ## 路线图
@@ -112,7 +144,7 @@ videoqc/
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`reading_notes.md` 笔记待填） |
-| P1 | 指标层 + CLI + 报告 | 🟡 进行中：CPU 指标（T1/T4/T6）+ 60 条 VideoFeedback 已跑通，P0 初判完成阈值初校准；待补 T2/T3/T5（GPU/模型）与 ≥100 条样本 |
+| P1 | 指标层 + CLI + 报告 | 🟡 进行中：T1/T4/T6 已跑 60 条；T2.1/T2.2/T3.1（CLIP）已实现并在 dev10 验证；待 T3.2（VLM）/T5（OCR）、扩标 25–30 条校准阈值、≥100 条样本 |
 | P2 | 偏好数据 + 标注规范 + teacher 标注 | ⬜ 未开始 |
 | P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ⬜ 未开始 |
 | P4 | Best-of-N + reward hacking 实验 | ⬜ 未开始 |
@@ -126,8 +158,8 @@ videoqc/
 ## 与 EdgeDiff 的迁移
 
 - `edgediff/eval/metrics.py::temporal_jitter` → `videoqc/metrics/temporal.py::temporal_jitter`（已迁移）
-- `frame_consistency` → `metrics/identity.py::frame_frame_similarity`（T2.1，待 GPU）
-- `clip_text_image` → `metrics/semantic.py::clip_i_frames`（T3.1，待 GPU）
+- `frame_consistency` → `metrics/identity.py::frame_frame_similarity`（T2.1，已迁移；CLIP ViT-B/32 dev10 验证）
+- `clip_text_image` → `metrics/semantic.py::clip_i_frames`（T3.1，已迁移；dev10 未检出动作级 semantic_mismatch，待 T3.2 补足）
 - 详见 `docs/metric_definitions.md §6`
 
 ## 许可

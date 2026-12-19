@@ -1,9 +1,10 @@
-"""P1 打分管线：解码 → CPU 指标 → 归一化 / flag → ClipReport。
+"""P1 打分管线：解码 → 指标 → 归一化 / flag → ClipReport。
 
-当前本机（无 torch/CLIP/OCR）可跑：
-  T1.1 frame_ssim、T1.2 flow_warp_error、T1.3 temporal_jitter、T1.4 flicker、
-  T4.1 sharpness、T4.2 frozen_ratio、T4.3 exposure、T6.1 flow_magnitude；
-T2 / T3 / T5 标为 unavailable，待 3090 机器接入 CLIP/DINO/OCR/VLM。
+CPU 像素域（无需 torch）：T1.1 frame_ssim、T1.2 flow_warp_error、T1.3 temporal_jitter、
+  T1.4 flicker、T4.1 sharpness、T4.2 frozen_ratio、T4.3 exposure、T6.1 flow_magnitude；
+CLIP（懒加载 torch/transformers；缺依赖或权重时自动降级 unavailable）：
+  T2.1 frame_frame_similarity、T2.2 reference_similarity（需 ref_image）、T3.1 clip_i（需 prompt）；
+未实现：T3.2 vlm_rubric（Qwen-VL）、T5.1 ocr_cer，标为 unavailable。
 """
 
 from __future__ import annotations
@@ -46,7 +47,12 @@ ACTIONS = {
 }
 
 UNAVAILABLE_REASON = (
-    "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+    "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+)
+CLIP_DIMS = (
+    "T2.1_frame_frame_similarity",
+    "T2.2_reference_similarity",
+    "T3.1_clip_i",
 )
 
 
@@ -100,6 +106,7 @@ def score_video(
     video_path: str | Path,
     *,
     prompt: str | None = None,
+    ref_image: str | Path | Any | None = None,
     config_path: str | Path | None = None,
 ) -> ClipReport:
     """对单个视频打分，返回 ClipReport（P1：无总分，decision 保持 unknown）。"""
@@ -180,20 +187,82 @@ def score_video(
             flag=exposure_flag(ex), details=ex,
         )
 
+    # ---- T2 主体一致性 / T3 语义对齐（CLIP；T2.1 与 T3.1 共用一次图像前向）----
+    need_clip = any(k in specs for k in CLIP_DIMS)
+    clip_err: str | None = None
+    clip_model: str | None = None
+    frame_emb = None
+    if need_clip:
+        try:
+            from .metrics import encoders
+
+            frame_emb = encoders.embed_images(frames, feature="clip")
+            clip_model = encoders.model_name("clip")
+        except Exception as exc:  # noqa: BLE001 - 缺 torch/权重/网络时降级为 unavailable
+            clip_err = f"CLIP 特征提取失败: {type(exc).__name__}: {exc}"
+
+    if need_clip and clip_err is None:
+        if "T2.1_frame_frame_similarity" in specs:
+            from .metrics.identity import frame_frame_similarity
+
+            ff = frame_frame_similarity(frames, feature="clip", embeddings=frame_emb)
+            dims["T2.1_frame_frame_similarity"] = _score_dim(
+                "T2.1_frame_frame_similarity",
+                ff["adj_mean"],
+                specs["T2.1_frame_frame_similarity"],
+                details=ff,
+            )
+        if "T2.2_reference_similarity" in specs:
+            from .metrics.identity import reference_similarity
+
+            if ref_image is None:
+                dims["T2.2_reference_similarity"] = _score_dim(
+                    "T2.2_reference_similarity",
+                    None,
+                    specs["T2.2_reference_similarity"],
+                    flag="not_applicable",
+                    details={"reason": "未提供 ref_image", "model": clip_model},
+                )
+            else:
+                ref = reference_similarity(frames, ref_image, feature="clip", embeddings=frame_emb)
+                dims["T2.2_reference_similarity"] = _score_dim(
+                    "T2.2_reference_similarity",
+                    ref,
+                    specs["T2.2_reference_similarity"],
+                    details={"reference": str(ref_image), "model": clip_model},
+                )
+        if "T3.1_clip_i" in specs:
+            from .metrics.semantic import clip_i_details
+
+            if prompt and str(prompt).strip():
+                ci = clip_i_details(frames, prompt, embeddings=frame_emb)
+                dims["T3.1_clip_i"] = _score_dim(
+                    "T3.1_clip_i", ci["mean"], specs["T3.1_clip_i"], details=ci
+                )
+            else:
+                dims["T3.1_clip_i"] = _score_dim(
+                    "T3.1_clip_i",
+                    None,
+                    specs["T3.1_clip_i"],
+                    flag="not_applicable",
+                    details={"reason": "未提供 prompt", "model": clip_model},
+                )
+
     # ---- 其余维度：本机不可用 ----
     unavailable: dict[str, str] = {}
     for name, spec in specs.items():
         if name in dims:
             continue
+        reason = clip_err if (clip_err and name in CLIP_DIMS) else UNAVAILABLE_REASON
         dims[name] = DimensionScore(
             name=name,
             raw=None,
             normalized=None,
             flag="unavailable",
             direction=spec.get("direction", "higher_is_better"),
-            details={"reason": UNAVAILABLE_REASON},
+            details={"reason": reason},
         )
-        unavailable[name] = UNAVAILABLE_REASON
+        unavailable[name] = reason
 
     actions: list[str] = []
     for d in dims.values():
@@ -213,7 +282,10 @@ def score_video(
             "flow_max_side": flow_max_side,
             "flow_max_pairs": flow_max_pairs,
         },
-        "models": {"flow": "skimage.registration.optical_flow_tvl1"},
+        "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": clip_model if clip_err is None else None,
+        },
         "unavailable": unavailable,
     }
 

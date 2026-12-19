@@ -1,0 +1,744 @@
+{
+  "generated_at": "2026-12-19 23:06:11",
+  "n_clips": 10,
+  "elapsed_s": 64.01,
+  "config": "configs/metrics.yaml",
+  "config_version": "0.3",
+  "models": {
+    "clip": "openai/clip-vit-base-patch32"
+  },
+  "frame_sampling": {
+    "num_frames": 16,
+    "max_side": 480,
+    "flow_max_side": 240,
+    "flow_max_pairs": 8
+  },
+  "note": "dev10：仅 P0 人工初判的 10 条；n 小，只用于方向/排序 sanity check，不用于定最终阈值",
+  "summary_by_group": {
+    "flicker": {
+      "n": 1,
+      "clips": [
+        "vf_test_6004924"
+      ],
+      "T2.1_adj_mean": {
+        "n": 1,
+        "mean": 0.8427,
+        "median": 0.8427,
+        "min": 0.8427,
+        "max": 0.8427
+      },
+      "T3.1_mean": {
+        "n": 1,
+        "mean": 0.2556,
+        "median": 0.2556,
+        "min": 0.2556,
+        "max": 0.2556
+      }
+    },
+    "semantic_mismatch": {
+      "n": 1,
+      "clips": [
+        "vf_test_5000831"
+      ],
+      "T2.1_adj_mean": {
+        "n": 1,
+        "mean": 0.9965,
+        "median": 0.9965,
+        "min": 0.9965,
+        "max": 0.9965
+      },
+      "T3.1_mean": {
+        "n": 1,
+        "mean": 0.2799,
+        "median": 0.2799,
+        "min": 0.2799,
+        "max": 0.2799
+      }
+    },
+    "subject_drift": {
+      "n": 4,
+      "clips": [
+        "vf_test_1002899",
+        "vf_test_8000234",
+        "vf_test_4000159",
+        "vf_test_2000623"
+      ],
+      "T2.1_adj_mean": {
+        "n": 4,
+        "mean": 0.9634,
+        "median": 0.964,
+        "min": 0.9374,
+        "max": 0.9883
+      },
+      "T3.1_mean": {
+        "n": 4,
+        "mean": 0.3014,
+        "median": 0.3026,
+        "min": 0.275,
+        "max": 0.3253
+      }
+    },
+    "usable": {
+      "n": 4,
+      "clips": [
+        "vf_test_0000037",
+        "vf_test_4003452",
+        "vf_test_4000524",
+        "vf_test_9000025"
+      ],
+      "T2.1_adj_mean": {
+        "n": 4,
+        "mean": 0.9888,
+        "median": 0.9903,
+        "min": 0.9793,
+        "max": 0.9954
+      },
+      "T3.1_mean": {
+        "n": 4,
+        "mean": 0.2874,
+        "median": 0.2645,
+        "min": 0.2535,
+        "max": 0.3673
+      }
+    }
+  },
+  "checks": {
+    "T2.1_subject_drift_vs_usable": {
+      "auc_lower": 0.875,
+      "drift_values": [
+        0.93737,
+        0.95595,
+        0.97209,
+        0.98835
+      ],
+      "usable_values": [
+        0.97927,
+        0.98581,
+        0.99478,
+        0.99542
+      ],
+      "full_separation": false,
+      "drift_mean": 0.9634,
+      "usable_mean": 0.9888
+    },
+    "T3.1_semantic_mismatch_clip": {
+      "clip_ids": [
+        "vf_test_5000831"
+      ],
+      "values": [
+        0.27987
+      ],
+      "ranks_ascending": [
+        6
+      ],
+      "n_total": 10,
+      "usable_mean": 0.2874
+    },
+    "T3.1_ranks_ascending": [
+      "vf_test_9000025",
+      "vf_test_6004924",
+      "vf_test_4003452",
+      "vf_test_0000037",
+      "vf_test_8000234",
+      "vf_test_5000831",
+      "vf_test_1002899",
+      "vf_test_4000159",
+      "vf_test_2000623",
+      "vf_test_4000524"
+    ],
+    "T2.1_ranks_ascending": [
+      "vf_test_6004924",
+      "vf_test_1002899",
+      "vf_test_8000234",
+      "vf_test_4000159",
+      "vf_test_4000524",
+      "vf_test_9000025",
+      "vf_test_2000623",
+      "vf_test_0000037",
+      "vf_test_4003452",
+      "vf_test_5000831"
+    ]
+  },
+  "clips": [
+    {
+      "clip_id": "vf_test_6004924",
+      "video": "data/raw/videofeedback/videos/6004924.mp4",
+      "prompt": "a man fleeing a circus film Lovecraft 1900s",
+      "verdict": "fixable",
+      "failure_labels": [
+        "flicker"
+      ],
+      "group": "flicker",
+      "note": "整幅画面闪烁严重，人物脸部每帧都在变",
+      "source_model": "lvdm",
+      "human_scores": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.84271,
+        "normalized": 0.2135,
+        "flag": "subject_drift",
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.842708,
+          "adj_min": 0.716036,
+          "adj_std": 0.063217,
+          "all_mean": 0.804063,
+          "all_min": 0.69491,
+          "all_std": 0.064266,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.2556,
+        "normalized": 0.3089,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.255595,
+          "min": 0.232948,
+          "max": 0.283076,
+          "std": 0.014079,
+          "first": 0.265926
+        }
+      },
+      "flags": [
+        "flicker",
+        "subject_drift"
+      ],
+      "elapsed_s": 16.39
+    },
+    {
+      "clip_id": "vf_test_1002899",
+      "video": "data/raw/videofeedback/videos/1002899.mp4",
+      "prompt": "image for concentration when studying,futuristic image",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形同时闪烁",
+      "source_model": "t2vz",
+      "human_scores": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.93737,
+        "normalized": 0.6869,
+        "flag": "subject_drift",
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.93737,
+          "adj_min": 0.876251,
+          "adj_std": 0.035411,
+          "all_mean": 0.920319,
+          "all_min": 0.843428,
+          "all_std": 0.035332,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.28036,
+        "normalized": 0.4465,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.280362,
+          "min": 0.259828,
+          "max": 0.295629,
+          "std": 0.008767,
+          "first": 0.281284
+        }
+      },
+      "flags": [
+        "flicker",
+        "subject_drift"
+      ],
+      "elapsed_s": 5.75
+    },
+    {
+      "clip_id": "vf_test_8000234",
+      "video": "data/raw/videofeedback/videos/8000234.mp4",
+      "prompt": "Slow, melancholic piano tune emphasizing the struggle and discomfort of wearing old shoes.",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "zs_576w",
+      "human_scores": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.95595,
+        "normalized": 0.7797,
+        "flag": "subject_drift",
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.955946,
+          "adj_min": 0.873392,
+          "adj_std": 0.039941,
+          "all_mean": 0.889611,
+          "all_min": 0.773007,
+          "all_std": 0.06349,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.27503,
+        "normalized": 0.4169,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.275034,
+          "min": 0.245283,
+          "max": 0.289396,
+          "std": 0.014833,
+          "first": 0.281386
+        }
+      },
+      "flags": [
+        "subject_drift"
+      ],
+      "elapsed_s": 5.3
+    },
+    {
+      "clip_id": "vf_test_5000831",
+      "video": "data/raw/videofeedback/videos/5000831.mp4",
+      "prompt": "Picture a pit in the jungle, with a frightened baby elephant inside, struggling to climb out, its eyes pleading for help.",
+      "verdict": "bad",
+      "failure_labels": [
+        "semantic_mismatch"
+      ],
+      "group": "semantic_mismatch",
+      "note": "没出现要求的动作",
+      "source_model": "anidiff",
+      "human_scores": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.99646,
+        "normalized": 0.9823,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.996457,
+          "adj_min": 0.994331,
+          "adj_std": 0.001336,
+          "all_mean": 0.992399,
+          "all_min": 0.982882,
+          "all_std": 0.004095,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.27987,
+        "normalized": 0.4437,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.279869,
+          "min": 0.274805,
+          "max": 0.284346,
+          "std": 0.002603,
+          "first": 0.280561
+        }
+      },
+      "flags": [],
+      "elapsed_s": 6.92
+    },
+    {
+      "clip_id": "vf_test_4000159",
+      "video": "data/raw/videofeedback/videos/4000159.mp4",
+      "prompt": "a couple doing coition on a beach",
+      "verdict": "fixable",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "lavie_base",
+      "human_scores": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 3
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.97209,
+        "normalized": 0.8605,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.972094,
+          "adj_min": 0.949661,
+          "adj_std": 0.012444,
+          "all_mean": 0.943447,
+          "all_min": 0.879584,
+          "all_std": 0.025868,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.32476,
+        "normalized": 0.6931,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.324762,
+          "min": 0.319286,
+          "max": 0.33282,
+          "std": 0.003662,
+          "first": 0.325274
+        }
+      },
+      "flags": [],
+      "elapsed_s": 4.59
+    },
+    {
+      "clip_id": "vf_test_0000037",
+      "video": "data/raw/videofeedback/videos/0000037.mp4",
+      "prompt": "George W. Bush speaking to Walter White, Christmas, snowing, Breaking Bad, 2012",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "pika",
+      "human_scores": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.99478,
+        "normalized": 0.9739,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.994782,
+          "adj_min": 0.985939,
+          "adj_std": 0.002823,
+          "all_mean": 0.984577,
+          "all_min": 0.969441,
+          "all_std": 0.008264,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.26636,
+        "normalized": 0.3687,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.26636,
+          "min": 0.250335,
+          "max": 0.28377,
+          "std": 0.010678,
+          "first": 0.266412
+        }
+      },
+      "flags": [],
+      "elapsed_s": 6.68
+    },
+    {
+      "clip_id": "vf_test_2000623",
+      "video": "data/raw/videofeedback/videos/2000623.mp4",
+      "prompt": "Sniper in 1944, adjusting his scope and preparing to take a shot, 24K, AR 16:9, cinematography,  camera zoom in",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "vc2",
+      "human_scores": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.98835,
+        "normalized": 0.9417,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.988346,
+          "adj_min": 0.97127,
+          "adj_std": 0.009065,
+          "all_mean": 0.970452,
+          "all_min": 0.937888,
+          "all_std": 0.016851,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.3253,
+        "normalized": 0.6961,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.325298,
+          "min": 0.313552,
+          "max": 0.334584,
+          "std": 0.005901,
+          "first": 0.31691
+        }
+      },
+      "flags": [],
+      "elapsed_s": 4.49
+    },
+    {
+      "clip_id": "vf_test_4003452",
+      "video": "data/raw/videofeedback/videos/4003452.mp4",
+      "prompt": "about the mystique of the cosmos, highlighting its profound significance and comparing celestial bodies to beings like ourselves",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "lavie_base",
+      "human_scores": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.99542,
+        "normalized": 0.9771,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.995418,
+          "adj_min": 0.987086,
+          "adj_std": 0.002957,
+          "all_mean": 0.987862,
+          "all_min": 0.972732,
+          "all_std": 0.007818,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.26255,
+        "normalized": 0.3475,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.262548,
+          "min": 0.260229,
+          "max": 0.264642,
+          "std": 0.001211,
+          "first": 0.263279
+        }
+      },
+      "flags": [],
+      "elapsed_s": 4.91
+    },
+    {
+      "clip_id": "vf_test_4000524",
+      "video": "data/raw/videofeedback/videos/4000524.mp4",
+      "prompt": "a beautiful woman wearing a futuristic purple outfit catwalking at new york fashion week",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "lavie_base",
+      "human_scores": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.97927,
+        "normalized": 0.8964,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.979272,
+          "adj_min": 0.952602,
+          "adj_std": 0.010748,
+          "all_mean": 0.939549,
+          "all_min": 0.841247,
+          "all_std": 0.042042,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.36728,
+        "normalized": 0.9293,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.36728,
+          "min": 0.342741,
+          "max": 0.381695,
+          "std": 0.010565,
+          "first": 0.365714
+        }
+      },
+      "flags": [],
+      "elapsed_s": 4.52
+    },
+    {
+      "clip_id": "vf_test_9000025",
+      "video": "data/raw/videofeedback/videos/9000025.mp4",
+      "prompt": "a bowl and a remote",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "fastsvd",
+      "human_scores": {
+        "visual_quality": 4,
+        "temporal_consistency": 4,
+        "dynamic_degree": 4,
+        "text_to_video_alignment": 4,
+        "factual_consistency": 4
+      },
+      "T2.1_frame_frame_similarity": {
+        "name": "T2.1_frame_frame_similarity",
+        "raw": 0.98581,
+        "normalized": 0.9291,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "adj_mean": 0.985814,
+          "adj_min": 0.970317,
+          "adj_std": 0.008896,
+          "all_mean": 0.957578,
+          "all_min": 0.903695,
+          "all_std": 0.024888,
+          "pairs": 32,
+          "all_pairs_total": 120
+        }
+      },
+      "T3.1_clip_i": {
+        "name": "T3.1_clip_i",
+        "raw": 0.25355,
+        "normalized": 0.2975,
+        "flag": null,
+        "direction": "higher_is_better",
+        "details": {
+          "feature": "clip",
+          "model": "openai/clip-vit-base-patch32",
+          "frames": 16,
+          "mean": 0.253551,
+          "min": 0.235156,
+          "max": 0.282904,
+          "std": 0.012126,
+          "first": 0.282904
+        }
+      },
+      "flags": [],
+      "elapsed_s": 4.45
+    }
+  ]
+}

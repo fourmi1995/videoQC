@@ -1,6 +1,6 @@
 # VideoQC 指标定义表（Metric Definitions）
 
-> **版本**：v0.4 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2/T3/T5 待 GPU/模型；P0 人工初判 10 条已完成并用于阈值初校准）· **日期**：2026-12-19
+> **版本**：v0.5 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2.1/T2.2/T3.1 已用 CLIP ViT-B/32 在 CPU 实现，并在 **dev10**（已人工初判的 10 条）上完成首次方向验证；T3.2/T5 待 VLM/OCR）· **日期**：2026-12-19
 > **适用范围**：VideoQC 的 P1–P4 全部指标、标注、reward 与报告口径以本文为准；修改需升版本号并在 §10 留痕。
 > **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`VideoQC_项目执行方案.md`（阶段计划）。
 
@@ -30,9 +30,9 @@
 | T1.2 | 时序一致性 | `flow_warp_error` | `metrics/temporal.py` | 越低越好 | [0.00, 0.08] | >0.08→`flicker` | ✅ P1 已实现（CPU，光流 240） |
 | T1.3 | 时序一致性 | `temporal_jitter` | `metrics/temporal.py` | 越低越好 | [0.00, 12.0] | 仅特征/监控（TBD） | ✅ P1 已实现（CPU） |
 | T1.4 | 时序一致性 | `flicker` | `metrics/temporal.py` | 越低越好 | [0.00, 6.0] | >6.0→`flicker` | ✅ P1 已实现（CPU） |
-| T2.1 | 主体一致性 | `frame_frame_similarity` | `metrics/identity.py` | 越高越好 | [0.65, 0.95] | 低于阈值→`subject_drift`（TBD） | TODO（需 CLIP/DINO，待 GPU） |
-| T2.2 | 主体一致性 | `reference_similarity` | `metrics/identity.py` | 越高越好 | [0.55, 0.90] | 低于阈值→`subject_drift`（TBD） | TODO（需 CLIP/DINO，待 GPU） |
-| T3.1 | 语义对齐 | `clip_i` | `metrics/semantic.py` | 越高越好 | [0.15, 0.35] | 低于阈值→`semantic_mismatch`（TBD） | TODO（需 CLIP，待 GPU） |
+| T2.1 | 主体一致性 | `frame_frame_similarity` | `metrics/identity.py` | 越高越好 | [0.80, 1.00] | <0.97→`subject_drift`（dev10 临时） | ✅ P1 已实现（CPU，CLIP ViT-B/32；dev10 初校准） |
+| T2.2 | 主体一致性 | `reference_similarity` | `metrics/identity.py` | 越高越好 | [0.55, 0.90] | 低于阈值→`subject_drift`（TBD） | ✅ P1 已实现（CPU，需 `ref_image`；未校准） |
+| T3.1 | 语义对齐 | `clip_i` | `metrics/semantic.py` | 越高越好 | [0.20, 0.38] | 不设 flag（CLIP-I 未检出 semantic_mismatch） | ✅ P1 已实现（CPU，CLIP ViT-B/32；dev10 初校准） |
 | T3.2 | 语义对齐 | `vlm_rubric` | `judge/vlm_judge.py` | 越高越好 | 1–5 线性到 0–1 | 低分→对应失败标签 | TODO（需 Qwen-VL，待 GPU） |
 | T4.1 | 画质/伪影 | `sharpness` | `metrics/quality.py` | 越高越好 | [20, 300] | 过低→`low_quality`（TBD） | ✅ P1 已实现（CPU） |
 | T4.2 | 画质/伪影 | `frozen_ratio` | `metrics/quality.py` | 越低越好 | [0.0, 0.50] | >0.50→`frozen`（P0 校准） | ✅ P1 已实现（CPU） |
@@ -83,26 +83,29 @@
 **T2.1 `frame_frame_similarity`**
 - 含义：帧间主体/外观是否稳定（不漂移、不换脸、不变形）。
 - 步骤：
-  1. 用 CLIP（默认）或 DINOv2-small 提取抽帧图像 embedding（`feature="clip"|"dino"`）；
+  1. 用 CLIP（默认 `openai/clip-vit-base-patch32`，可用环境变量 `VIDEOQC_CLIP_MODEL` / `LOCAL_CLIP_DIR` 覆盖）或 DINOv2-small（`VIDEOQC_DINO_MODEL`）提取抽帧图像 embedding（`feature="clip"|"dino"`，embedding L2 归一化）；
   2. 相邻帧余弦 `adj_i = cos(e_i, e_{i+1})`；
-  3. 另做全对抽样（最多 32 对）计算 `all_min / all_std`；
-  4. 输出 `details = {mean, adj_mean, all_min, std}`，主指标取 `adj_mean`（与 EdgeDiff `frame_consistency` 对齐）。
-- 方向：越高越好；`normalized = norm(adj_mean, 0.65, 0.95, higher_is_better)`（初值 TBD）；低于阈值标 `subject_drift`。
-- 迁移：`edgediff/eval/metrics.py::frame_consistency` → 本函数（`feature="clip"`）。
-- 局限：低运动/纯风景视频相似度天然高；需与 T6 结合；主体细粒度身份（人脸）不在 MVP 范围，可后续加 ArcFace。
+  3. 另做全对抽样（最多 32 对）计算全对均值/最小/标准差；
+  4. 输出 `details = {adj_mean, adj_min, adj_std, all_mean, all_min, all_std, pairs, all_pairs_total, frames, feature, model}`，主指标取 `adj_mean`（与 EdgeDiff `frame_consistency` 对齐）；帧数 < 2 时各统计量为 `None`。
+- 方向：越高越好；`normalized = norm(adj_mean, 0.80, 1.00, higher_is_better)`；`flag="subject_drift"` 当 `adj_mean < 0.97`（dev10 临时阈值）。
+- 迁移：`edgediff/eval/metrics.py::frame_consistency` → 本函数（`feature="clip"`）。注意 EdgeDiff 原用 `clip-vit-large-patch14`，本实现默认 ViT-B/32，数值不可直接跨权重比较。
+- **dev10 验证（n=10，2026-12-19；`results/reports/p1_t2t3_dev10.md`）**：4 条人工 `subject_drift` 的 `adj_mean` 均值 0.9634（0.9374/0.9559/0.9721/0.9884），4 条 `usable` 均值 0.9888（0.9793/0.9858/0.9948/0.9954）；AUC（越低越判 drift）= **0.875**，3/4 drift 低于所有 usable，仅 `2000623`（0.9884）与 usable 重叠。`adj_std` 也呈同方向（drift 0.009–0.040 vs usable 0.003–0.011）。`flicker` 视频 `6004924` 最低（0.8427）——帧间差异大时 T2.1 也会低，需与 T1/T6 联合解读。原区间 `[0.65, 0.95]` 会把 6/10 条截到 1.0，故改为 `[0.80, 1.00]`；阈值 0.97 不误报 usable，但漏掉 `4000159`（fixable）与 `2000623`，待 25–30 条扩标后重定。
+- 局限：低运动/纯风景视频相似度天然高；需与 T6 结合；主体细粒度身份（人脸）不在 MVP 范围，可后续加 ArcFace；抽帧较少时短时变形可能落在帧间被平滑。
 
 **T2.2 `reference_similarity`**
 - 含义：画面与参考图（提供的商品/角色/主体参考）的相似度。
 - 公式：`ref_emb = embed(ref_image)`；`r = mean_i cos(emb_i, ref_emb)`；无参考图返回 `None`（`flag="not_applicable"`）。
-- 方向：越高越好；`normalized = norm(r, 0.55, 0.90, higher_is_better)`（初值 TBD）。
+- 实现：`score_video(..., ref_image=...)` 透传；未提供 `ref_image` 时 `T2.2` 标 `not_applicable`，不参与聚合；与 T2.1 共用同一帧 embedding。
+- 方向：越高越好；`normalized = norm(r, 0.55, 0.90, higher_is_better)`。**尚未校准**：VideoFeedback 60 条无参考图，待有参考图的样本（如自造参考图/角色一致性任务）验证后更新区间。
 
 ### 3.3 T3 语义对齐（semantic / judge）
 
 **T3.1 `clip_i`**
 - 含义：视频画面与 prompt 的语义相关度。
-- 公式：对每个抽帧 `i` 计算 `CLIP-I(f_i, prompt)`（`clip_text_image`），取均值（`details` 记 min/std/首帧值）。
-- 方向：越高越好；`normalized = norm(mean, 0.15, 0.35, higher_is_better)`（**依赖 CLIP 权重**，换模型必须重新校准区间）；低于阈值标 `semantic_mismatch`（初值 TBD）。
+- 公式：对每个抽帧 `i` 计算 `CLIP-I(f_i, prompt)`（`clip_text_image`，图像/文本 embedding 均为 L2 归一化后的余弦），取均值；`details = {mean, min, max, std, first, frames, feature, model}`。
+- 方向：越高越好；`normalized = norm(mean, 0.20, 0.38, higher_is_better)`（**依赖 CLIP 权重**，换模型必须重新校准区间）；`flag_below` 暂为 `null`。
 - 迁移：`edgediff/eval/metrics.py::clip_text_image`。
+- **dev10 验证（n=10，2026-12-19；`results/reports/p1_t2t3_dev10.md`）**：`semantic_mismatch` 样本 `5000831`（prompt 要求“丛林里的坑+受惊狒狒”的动作，实际“没出现要求的动作”）CLIP-I = 0.2799，升序排 **6/10**（usable 均值 0.2874、范围 0.2535–0.3673）→ **CLIP-I 未能检出该动作级语义缺失**。原因：画面主体/场景词（jungle/pit）可能已匹配，CLIP 对词袋/主体名敏感、对动作与否定关系粗粒度。故不给 T3.1 设 `flag_below`，语义对齐的细粒度判定留给 T3.2 VLM rubric。区间按观测范围（0.2535–0.3673）改为 `[0.20, 0.38]`（原 `[0.15, 0.35]` 偏窄）。
 
 **T3.2 `vlm_rubric`**
 - 含义：本地 VLM（Qwen-VL 2B/3B 4-bit）按 rubric 对视频打分，补足 CLIP 的粗粒度与词袋偏差。
@@ -207,7 +210,7 @@
 | `video_quality` | 拆分为 T1/T2/T3 维度 | 单视频绝对质量，不再依赖基线 |
 | 新增（EdgeDiff 无） | `flow_warp_error`、`flicker`、`sharpness`、`frozen_ratio`、`exposure`、`ocr_cer`、`flow_magnitude`、VLM rubric、`reference_similarity` | 门禁所需的新维度 |
 
-**注意**：EdgeDiff 的 `frame_consistency` 使用 `/model/HuggingFace/openai/clip-vit-large-patch14`；迁移时用 `LOCAL_CLIP_DIR` 环境变量或 config 指定模型路径，并写入 `report.meta.models.clip`，不同 CLIP 权重不可直接比值。
+**注意**：EdgeDiff 的 `frame_consistency` 使用 `/model/HuggingFace/openai/clip-vit-large-patch14`；本仓库默认 `openai/clip-vit-base-patch32`（CPU 友好，权重约 605MB），可用环境变量 `VIDEOQC_CLIP_MODEL` 或 `LOCAL_CLIP_DIR` 指定模型名/本地目录，并写入 `report.meta.models.clip`；不同 CLIP 权重不可直接比值，换权重需重新校准 T2.1/T3.1 区间。
 
 ---
 
@@ -237,8 +240,8 @@
 ## 9. 待定项（TBD）与 P1 校准清单
 
 - [ ] T1.1 / T1.2 / T1.3 / T1.4 的归一化区间与 flag 阈值：用 ≥100 条样本（已有视频 + 公开数据）的 P5/P95 分布校准；
-- [ ] T2.1 / T2.2 区间与阈值：同上；区分静态/运动视频分布；
-- [ ] T3.1 CLIP-I 区间：绑定具体 CLIP 权重后校准；
+- [ ] T2.1 / T2.2 区间与阈值：T2.1 dev10 临时 `[0.80, 1.00]` / `flag_below=0.97`，待扩标 25–30 条并按静态/运动视频分组确认；T2.2 待参考图样本校准；
+- [ ] T3.1 CLIP-I 区间：已按 dev10（CLIP ViT-B/32）改为 `[0.20, 0.38]`，仍待扩标确认；`semantic_mismatch` 细粒度判定待 T3.2 VLM rubric；
 - [ ] T4.1 / T4.2 / T4.3 阈值：用样本分布 + 人工抽检校准；
 - [ ] T5.1 CER 阈值：含文字样本校准；
 - [ ] VLM rubric 的多次采样次数与温度；
@@ -254,3 +257,4 @@
 | v0.2 | 2026-12-19 | P1 实现状态更新：T1/T4/T6 的 CPU 像素域指标已实现并跑通 12 条 VideoFeedback；光流分辨率/帧对数配置化（flow_max_side=240，flow_max_pairs=8）；补充 sharpness 负相关观察；T2/T3/T5 待 GPU/模型 |
 | v0.3 | 2026-12-19 | 扩到 60 条重跑：时序指标与人工 `temporal_consistency` 方向全部符合且显著（flow_err −0.56、jitter −0.53、flicker −0.45、ssim +0.44，p<0.001）；`temporal_jitter` 与 `dynamic_degree` 正相关（+0.44）；sharpness 仍负相关（−0.47）；`frozen_ratio>0.10` 触发 21/60，阈值偏敏感待校准 |
 | v0.4 | 2026-12-19 | P0 人工初判 10 条完成（`results/reports/p0_human_init_summary.md`）：verdict usable 4 / fixable 2 / bad 4；人工失败标签 subject_drift 4、flicker 1（1 条 note 同时提到闪烁）、semantic_mismatch 1。自动规则对照：`frozen` 5/5 误报 → `frozen_ratio` 阈值 0.10→0.50（区间 [0, 0.50]）；`exposure` 1/1 误报（4003452 暗场宇宙视频判 usable）→ 放宽为 `mean_luma<5` 或 `dark_ratio>0.95`；`flicker` 阈值 6.0 保留；subject_drift/semantic_mismatch 无自动规则覆盖（FN 4/1）→ T2/T3 列为 GPU 补齐最高优先；当前 T1/T4 flag 仅作参考，不作门禁。重跑 60 条新 flag 分布：flicker 9（不变）、frozen 21→1、low_quality 2→0 |
+| v0.5 | 2026-12-19 | 实现 T2.1 / T2.2 / T3.1（`metrics/encoders.py` 懒加载 CLIP，`metrics/identity.py`、`metrics/semantic.py`；默认 `openai/clip-vit-base-patch32`，可环境变量覆盖）并接入 `pipeline.py`（T2.1/T3.1 共用一次图像前向；缺 torch/权重自动降级 `unavailable`）；新增 `tests/test_identity_semantic.py`（29 tests 全通过）与 `scripts/run_t2t3_dev.py`。dev10 验证（`results/reports/p1_t2t3_dev10.{md,json}`）：T2.1 区分 subject_drift vs usable AUC=0.875（均值 0.9634 vs 0.9888，3/4 全分离，`2000623` 重叠）→ 区间 `[0.80,1.00]`、`flag_below=0.97`（临时）；T3.1 semantic_mismatch `5000831` 0.2799 排 6/10，**CLIP-I 未检出动作级语义缺失** → 不设 flag，区间按观测改 `[0.20,0.38]`，语义细粒度留待 T3.2 VLM rubric；T2.2 已实现但无参考图样本，区间仍未校准 |

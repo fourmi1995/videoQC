@@ -1,7 +1,9 @@
-# VideoQC 指标配置（v0.2 · P0 人工初判 n=10 临时校准）
+# VideoQC 指标配置（v0.3 · P0 人工初判 n=10 + T2/T3 dev10 临时校准）
 # 说明：normalization 区间与阈值均为初始建议值，待 P1 用样本分布、P3 用人工标注校准后更新；
 # 任何改动都要同步 docs/metric_definitions.md 的变更记录。
-version: "0.2"
+# CLIP 模型默认 openai/clip-vit-base-patch32，可用环境变量 VIDEOQC_CLIP_MODEL（本地目录/模型名）覆盖；
+# 换权重即换口径，需重新校准 T2.1/T3.1 区间。
+version: "0.3"
 
 frame_sampling:
   num_frames: 16          # 均匀抽帧；帧数不足则全取
@@ -33,18 +35,18 @@ metrics:
   T2.1_frame_frame_similarity:
     module: identity
     direction: higher_is_better
-    norm: [0.65, 0.95]
-    flag_below: null
+    norm: [0.80, 1.00]     # dev10（CLIP ViT-B/32）：原 [0.65, 0.95] 会使 6/10 饱和到 1.0；改按观测分布 0.84–1.00 取下界 0.80
+    flag_below: 0.97       # dev10 临时：subject_drift 0.937/0.956/0.972/0.988 vs usable 0.979–0.995（AUC 0.875）；0.97 不误报 usable，漏 4000159/2000623
   T2.2_reference_similarity:
     module: identity
     direction: higher_is_better
-    norm: [0.55, 0.90]
+    norm: [0.55, 0.90]     # 尚未校准：VideoFeedback 子集无参考图
     flag_below: null
   T3.1_clip_i:
     module: semantic
     direction: higher_is_better
-    norm: [0.15, 0.35]
-    flag_below: null
+    norm: [0.20, 0.38]     # dev10 观测 0.2535–0.3673；原 [0.15, 0.35] 区间偏窄
+    flag_below: null       # dev10：semantic_mismatch 5000831 得 0.2799（升序 6/10），CLIP-I 未能检出；不设 flag，待 T3.2 VLM
   T4.1_sharpness:
     module: quality
     direction: higher_is_better

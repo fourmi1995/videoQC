@@ -1,9 +1,8 @@
 """VideoQC 命令行入口。
 
-当前处于 P0 骨架阶段：
   - `videoqc --version` / `python -m videoqc --version`
   - `videoqc --list-metrics`：列出 docs/metric_definitions.md 中的指标与实现状态
-  - `videoqc score <video>`：P1 指标层实现后可用（当前返回 2 并提示 TODO）
+  - `videoqc score <video> [--prompt ...] [--json ...]`：P1 打分（T2/T3 需 torch+transformers+CLIP）
 """
 
 from __future__ import annotations
@@ -20,9 +19,9 @@ METRICS: list[tuple[str, str, str, str]] = [
     ("T1.2", "flow_warp_error", "时序一致性：光流 warp 误差", "done"),
     ("T1.3", "temporal_jitter", "时序一致性：相邻帧像素差均值", "done"),
     ("T1.4", "flicker", "时序一致性：亮度闪烁", "done"),
-    ("T2.1", "frame_frame_similarity", "主体一致性：帧间 CLIP/DINO 相似度", "todo"),
-    ("T2.2", "reference_similarity", "主体一致性：与参考图相似度", "todo"),
-    ("T3.1", "clip_i", "语义对齐：CLIP-I（帧 vs prompt）", "todo"),
+    ("T2.1", "frame_frame_similarity", "主体一致性：帧间 CLIP/DINO 相似度", "done"),
+    ("T2.2", "reference_similarity", "主体一致性：与参考图相似度（需 ref_image）", "done"),
+    ("T3.1", "clip_i", "语义对齐：CLIP-I（帧 vs prompt）", "done"),
     ("T4.1", "sharpness", "画质：清晰度（Laplacian 方差）", "done"),
     ("T4.2", "frozen_ratio", "画质：冻结帧比例", "done"),
     ("T4.3", "exposure", "画质：亮度/过曝欠曝", "done"),
@@ -44,7 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = p.add_subparsers(dest="command")
 
-    score_p = sub.add_parser("score", help="给视频打分（P1 实现后可用）")
+    score_p = sub.add_parser("score", help="给视频打分")
     score_p.add_argument("video", help="视频文件路径")
     score_p.add_argument("--prompt", default=None, help="对应的生成 prompt（可选）")
     score_p.add_argument("--config", default="configs/metrics.yaml", help="指标配置文件")
