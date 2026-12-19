@@ -17,6 +17,7 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 !data/processed/clips.jsonl
+!data/processed/p0_human_init.jsonl
 results/reports/*
 !results/reports/.gitkeep
 !results/reports/p1_report.md
