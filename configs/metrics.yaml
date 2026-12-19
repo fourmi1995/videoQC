@@ -5,7 +5,9 @@ version: "0.1"
 
 frame_sampling:
   num_frames: 16          # 均匀抽帧；帧数不足则全取
-  max_side_for_flow: 480  # 光流计算时最长边缩放到不超过 480
+  max_side: 480           # 解码/像素域指标的最长边上限
+  flow_max_side: 240      # 光流（T1.2/T6.1）最长边：本地 CPU 档 240（GPU 可调 480）
+  flow_max_pairs: 8       # 最多计算的光流帧对数（控时延）
 
 metrics:
   T1.1_frame_ssim:

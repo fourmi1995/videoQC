@@ -1,6 +1,6 @@
 # VideoQC 指标定义表（Metric Definitions）
 
-> **版本**：v0.1 · **状态**：P0 定义完成（P1 实现待办）· **日期**：2026-12-19
+> **版本**：v0.2 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 12 条 VideoFeedback 小样本；T2/T3/T5 待 GPU/模型）· **日期**：2026-12-19
 > **适用范围**：VideoQC 的 P1–P4 全部指标、标注、reward 与报告口径以本文为准；修改需升版本号并在 §10 留痕。
 > **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`VideoQC_项目执行方案.md`（阶段计划）。
 
@@ -10,7 +10,7 @@
 
 1. **输入**：一段视频被解码为 RGB 帧序列 `f_0 … f_{T-1}`（`uint8`，形状 `(H, W, 3)`），附可选 `prompt`、`ref_image`、生成参数（`model / steps / seed / cfg`）。
 2. **默认抽帧**：均匀抽取 `K = 16` 帧（`configs/metrics.yaml::frame_sampling.num_frames`）；`T < K` 时全取。帧索引 `i_j = floor(j * (T-1) / (K-1))`，`j = 0..K-1`。
-3. **像素域缩放**：SSIM、光流、闪烁、清晰度、冻结帧等像素域指标统一先把帧等比缩放到**最长边 ≤ 480** 再计算（保证跨分辨率可比）；CLIP / DINO 使用各自 processor；OCR 保持原始分辨率。
+3. **像素域缩放**：SSIM、光流、闪烁、清晰度、冻结帧等像素域指标统一先把帧等比缩放到**最长边 ≤ 480** 再计算（保证跨分辨率可比）；其中光流（T1.2/T6.1）默认再缩到 **`flow_max_side = 240`**（本地 CPU 档；GPU 可调 480），且最多取 `flow_max_pairs = 8` 对相邻帧（控时延）；CLIP / DINO 使用各自 processor；OCR 保持原始分辨率。
 4. **评分记录**：每个维度输出 `{raw, normalized, flag, details}`：
    - `raw`：原始测量值（可能为 `None`）；
    - `normalized`：映射到 `0–1` 且**统一「越大越好」**（`lower_is_better` 做反转）；`None` 表示不适用/不可用；
@@ -26,19 +26,19 @@
 
 | ID | 维度 | 指标名 | 实现位置 | 方向 | 归一化区间（初值） | 默认 flag | 状态 |
 |---|---|---|---|---|---|---|---|
-| T1.1 | 时序一致性 | `frame_ssim` | `metrics/temporal.py` | 越高越好 | [0.60, 0.99] | 低于阈值→`flicker`（TBD） | TODO(P1-1) |
-| T1.2 | 时序一致性 | `flow_warp_error` | `metrics/temporal.py` | 越低越好 | [0.00, 0.08] | >0.08→`flicker` | TODO(P1-1) |
-| T1.3 | 时序一致性 | `temporal_jitter` | `metrics/temporal.py` | 越低越好 | [0.00, 12.0] | 仅特征/监控（TBD） | 已迁移 |
-| T1.4 | 时序一致性 | `flicker` | `metrics/temporal.py` | 越低越好 | [0.00, 6.0] | >6.0→`flicker` | TODO(P1-1) |
-| T2.1 | 主体一致性 | `frame_frame_similarity` | `metrics/identity.py` | 越高越好 | [0.65, 0.95] | 低于阈值→`subject_drift`（TBD） | TODO(P1-2) |
-| T2.2 | 主体一致性 | `reference_similarity` | `metrics/identity.py` | 越高越好 | [0.55, 0.90] | 低于阈值→`subject_drift`（TBD） | TODO(P1-2) |
-| T3.1 | 语义对齐 | `clip_i` | `metrics/semantic.py` | 越高越好 | [0.15, 0.35] | 低于阈值→`semantic_mismatch`（TBD） | TODO(P1-3) |
-| T3.2 | 语义对齐 | `vlm_rubric` | `judge/vlm_judge.py` | 越高越好 | 1–5 线性到 0–1 | 低分→对应失败标签 | TODO(P2-3) |
-| T4.1 | 画质/伪影 | `sharpness` | `metrics/quality.py` | 越高越好 | [20, 300] | 过低→`low_quality`（TBD） | TODO(P1-3) |
-| T4.2 | 画质/伪影 | `frozen_ratio` | `metrics/quality.py` | 越低越好 | [0.0, 0.10] | >0.10→`frozen` | TODO(P1-3) |
-| T4.3 | 画质/伪影 | `exposure` | `metrics/quality.py` | 复合 | 不归一化（flag 判定） | 过曝/欠曝→`low_quality` | TODO(P1-3) |
-| T5.1 | 文字渲染 | `ocr_cer` | `metrics/text.py` | 越低越好 | [0.0, 0.20] | >0.05→`text_error` | TODO(P1-4) |
-| T6.1 | 运动统计（辅助） | `flow_magnitude` | `metrics/motion.py` | 仅特征 | 不归一化 | 不作为门禁 | TODO(P1-4) |
+| T1.1 | 时序一致性 | `frame_ssim` | `metrics/temporal.py` | 越高越好 | [0.60, 0.99] | 低于阈值→`flicker`（TBD） | ✅ P1 已实现（CPU） |
+| T1.2 | 时序一致性 | `flow_warp_error` | `metrics/temporal.py` | 越低越好 | [0.00, 0.08] | >0.08→`flicker` | ✅ P1 已实现（CPU，光流 240） |
+| T1.3 | 时序一致性 | `temporal_jitter` | `metrics/temporal.py` | 越低越好 | [0.00, 12.0] | 仅特征/监控（TBD） | ✅ P1 已实现（CPU） |
+| T1.4 | 时序一致性 | `flicker` | `metrics/temporal.py` | 越低越好 | [0.00, 6.0] | >6.0→`flicker` | ✅ P1 已实现（CPU） |
+| T2.1 | 主体一致性 | `frame_frame_similarity` | `metrics/identity.py` | 越高越好 | [0.65, 0.95] | 低于阈值→`subject_drift`（TBD） | TODO（需 CLIP/DINO，待 GPU） |
+| T2.2 | 主体一致性 | `reference_similarity` | `metrics/identity.py` | 越高越好 | [0.55, 0.90] | 低于阈值→`subject_drift`（TBD） | TODO（需 CLIP/DINO，待 GPU） |
+| T3.1 | 语义对齐 | `clip_i` | `metrics/semantic.py` | 越高越好 | [0.15, 0.35] | 低于阈值→`semantic_mismatch`（TBD） | TODO（需 CLIP，待 GPU） |
+| T3.2 | 语义对齐 | `vlm_rubric` | `judge/vlm_judge.py` | 越高越好 | 1–5 线性到 0–1 | 低分→对应失败标签 | TODO（需 Qwen-VL，待 GPU） |
+| T4.1 | 画质/伪影 | `sharpness` | `metrics/quality.py` | 越高越好 | [20, 300] | 过低→`low_quality`（TBD） | ✅ P1 已实现（CPU） |
+| T4.2 | 画质/伪影 | `frozen_ratio` | `metrics/quality.py` | 越低越好 | [0.0, 0.10] | >0.10→`frozen` | ✅ P1 已实现（CPU） |
+| T4.3 | 画质/伪影 | `exposure` | `metrics/quality.py` | 复合 | 不归一化（flag 判定） | 过曝/欠曝→`low_quality` | ✅ P1 已实现（CPU） |
+| T5.1 | 文字渲染 | `ocr_cer` | `metrics/text.py` | 越低越好 | [0.0, 0.20] | >0.05→`text_error` | TODO（需 OCR，待 GPU） |
+| T6.1 | 运动统计（辅助） | `flow_magnitude` | `metrics/motion.py` | 仅特征 | 不归一化 | 不作为门禁 | ✅ P1 已实现（CPU） |
 | T7.x | 音画同步 | —— | —— | —— | —— | MVP 不适用（静音 Wan） | 不做 |
 
 > 标（TBD）的阈值/区间是**初始建议值**，必须用 P1 的样本分布与 P2/P3 的人工标注校准后写入 `configs/metrics.yaml`，并在 §10 记变更。
@@ -51,18 +51,18 @@
 
 **T1.1 `frame_ssim`**
 - 含义：相邻帧结构相似度均值，反映画面稳定/结构不跳变。
-- 公式：对缩放后的抽帧 `f_0..f_{K-1}`，`M = mean_{i=0..K-2} SSIM(f_i, f_{i+1})`（RGB，`channel_axis=-1`，`data_range=1.0`）。
+- 公式：对缩放后的抽帧 `f_0..f_{K-1}`，`M = mean_{i=0..K-2} SSIM(f_i, f_{i+1})`（RGB，`channel_axis=-1`，`data_range=255`）。
 - 方向：越高越好；`normalized = norm(M, 0.60, 0.99, higher_is_better)`。
 - 备注：静态视频会接近 1，需要结合 T6 运动统计/ T3 prompt 判断是否「该动没动」。
 
 **T1.2 `flow_warp_error`**
 - 含义：用光流把上一帧 warp 到下一帧后的像素误差，检测局部撕裂/闪烁/结构漂移。
 - 步骤：
-  1. 最长边缩放到 ≤ 480；
-  2. 用 **RAFT-small** 计算 `flow = RAFT(f_i, f_{i+1})`（从 `f_{i+1}` 到 `f_i` 的 backward flow）；
-  3. `warped = warp(f_i, flow)`（双线性采样）；
+  1. 先缩放到最长边 ≤ `flow_max_side`（默认 **240**，本地 CPU 档；GPU 档可调 480）；
+  2. 光流后端：本地 CPU 档用 `skimage.registration.optical_flow_tvl1`（无需 torch）；GPU 档可换 **RAFT-small**。调用 `flow = OF(f_{i+1}, f_i)` 得到 backward flow `(v, u)`，满足 `f_i(y+v, x+u) ≈ f_{i+1}(y, x)`；
+  3. `warped = warp(f_i, flow)`（双线性采样 `map_coordinates`）；
   4. `e_i = mean(|warped - f_{i+1}|) / 255`；
-  5. `flow_warp_error = mean_i(e_i)`，范围 `[0, 1]`。
+  5. 均匀取最多 `flow_max_pairs`（默认 **8**）对相邻帧求 `flow_warp_error = mean_i(e_i)`，范围 `[0, 1]`；`details.pairs` 记录实际帧对数与缩放分辨率。
 - 方向：越低越好；`normalized = norm(e, 0.00, 0.08, lower_is_better)`；`flag = "flicker"` 当 `e > 0.08`（初值 TBD）。
 - 局限：快速运动/遮挡/镜头切换时光流估计本身不准，可能虚高——需在报告中与运动统计一起解读；镜头切换场景单独处理（如跳切检测后分开统计）。
 
@@ -116,6 +116,7 @@
 - 公式：缩放后灰度帧的 Laplacian 响应方差，帧均值 `S = mean_i Var(Laplacian(gray_i))`。
 - 方向：越高越好；`normalized = norm(S, 20, 300, higher_is_better)`（初值 TBD，P1 用样本分布校准）；过低→`low_quality`；异常过高（噪声）记 `details` 但不直接判失败。
 - 注意：sharpness 与分辨率强相关，已在 §1.3 统一缩放约定。
+- **P1 小样本观察（n=12，VideoFeedback）**：sharpness 与人工 `visual_quality` 呈负相关（Spearman ≈ −0.77，p≈0.003）——噪声/压缩伪影会抬高 Laplacian 方差，**不可单独当质量分**，只能作特征或参考。
 
 **T4.2 `frozen_ratio`**
 - 公式：相邻帧平均绝对差 `< pixel_diff_threshold`（默认 `1.0`，0–255 尺度）的帧对占比。
@@ -145,7 +146,7 @@
 
 ### 3.7 T7 音画同步（MVP 不做）
 
-- 当前 Wan2.1-1.3B 输出为静音视频，T7 不适用；后续接入带音轨模型时另立 `T7.1 audio_visual_sync`（口型/节奏对齐）并升 `v0.2`。
+- 当前 Wan2.1-1.3B 输出为静音视频，T7 不适用；后续接入带音轨模型时另立 `T7.1 audio_visual_sync`（口型/节奏对齐）并升 `v0.3`。
 
 ---
 
@@ -248,3 +249,4 @@
 | 版本 | 日期 | 变更 |
 |---|---|---|
 | v0.1 | 2026-12-19 | 初版：定义 T1–T7 维度、归一化、迁移映射、验证协议；阈值标 TBD，待 P1 校准 |
+| v0.2 | 2026-12-19 | P1 实现状态更新：T1/T4/T6 的 CPU 像素域指标已实现并跑通 12 条 VideoFeedback；光流分辨率/帧对数配置化（flow_max_side=240，flow_max_pairs=8）；补充 sharpness 负相关观察；T2/T3/T5 待 GPU/模型 |

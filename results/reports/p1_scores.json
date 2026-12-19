@@ -1,0 +1,2618 @@
+{
+  "generated_at": "2026-12-19 19:57:07",
+  "manifest": "data/processed/clips.jsonl",
+  "n_clips": 12,
+  "elapsed_s": 62.92,
+  "pipeline_note": "P1 本地 CPU 档：仅 T1/T4/T6 像素域指标；T2/T3/T5 unavailable（需 GPU/模型）",
+  "summary": {
+    "T1.1_frame_ssim": {
+      "mean": 0.6553,
+      "min": 0.1972,
+      "max": 0.9608,
+      "n": 12
+    },
+    "T1.2_flow_warp_error": {
+      "mean": 0.022,
+      "min": 0.0067,
+      "max": 0.0593,
+      "n": 12
+    },
+    "T1.3_temporal_jitter": {
+      "mean": 16.1107,
+      "min": 2.48,
+      "max": 50.38,
+      "n": 12
+    },
+    "T1.4_flicker": {
+      "mean": 1.449,
+      "min": 0.166,
+      "max": 5.047,
+      "n": 12
+    },
+    "T4.1_sharpness": {
+      "mean": 690.8922,
+      "min": 41.943,
+      "max": 2259.471,
+      "n": 12
+    },
+    "T4.2_frozen_ratio": {
+      "mean": 0.0611,
+      "min": 0.0,
+      "max": 0.3333,
+      "n": 12
+    },
+    "T4.3_exposure": {
+      "mean": 96.6642,
+      "min": 46.72,
+      "max": 160.26,
+      "n": 12
+    }
+  },
+  "flag_counts": {
+    "frozen": 2
+  },
+  "correlations_exploratory": {
+    "human_temporal_consistency_vs_T1.1_frame_ssim": {
+      "rho": 0.567,
+      "p": 0.055
+    },
+    "human_temporal_consistency_vs_T1.2_flow_warp_error": {
+      "rho": -0.563,
+      "p": 0.057
+    },
+    "human_temporal_consistency_vs_T1.3_temporal_jitter": {
+      "rho": -0.668,
+      "p": 0.018
+    },
+    "human_temporal_consistency_vs_T1.4_flicker": {
+      "rho": -0.479,
+      "p": 0.116
+    },
+    "human_visual_quality_vs_T4.1_sharpness": {
+      "rho": -0.773,
+      "p": 0.003
+    },
+    "human_visual_quality_vs_T4.2_frozen_ratio": {
+      "rho": -0.056,
+      "p": 0.862
+    }
+  },
+  "clips": [
+    {
+      "clip": {
+        "clip_id": "vf_test_1001366",
+        "video": "data/raw/videofeedback/videos/1001366.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "logo design for vegitable and fruits selling company with yellow green and red colour combination.",
+        "source_model": "t2vz",
+        "video_link": "https://tigerai.ca/http_file/vidprom_t2vz/1001366.mp4",
+        "human_scores": {
+          "visual_quality": 1,
+          "temporal_consistency": 1,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 2,
+          "factual_consistency": 1
+        },
+        "human_score_sum": 8,
+        "frame_files": [
+          "1001366_00.jpg",
+          "1001366_01.jpg",
+          "1001366_02.jpg",
+          "1001366_03.jpg",
+          "1001366_04.jpg",
+          "1001366_05.jpg",
+          "1001366_06.jpg",
+          "1001366_07.jpg",
+          "1001366_08.jpg",
+          "1001366_09.jpg",
+          "1001366_10.jpg",
+          "1001366_11.jpg",
+          "1001366_12.jpg",
+          "1001366_13.jpg",
+          "1001366_14.jpg",
+          "1001366_15.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1001366.mp4",
+        "prompt": "logo design for vegitable and fruits selling company with yellow green and red colour combination.",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.59,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 24.394,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 4.81,
+            "normalized": 0.1983,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.03106,
+            "normalized": 0.6118,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.03106,
+              "mag_mean": 2.5293,
+              "mag_std": 2.428,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 2.5293,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.03106,
+              "mag_mean": 2.5293,
+              "mag_std": 2.428,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 1728.35,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0667,
+            "normalized": 0.333,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 160.26,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 160.26,
+              "dark_ratio": 0.0008,
+              "bright_ratio": 0.0108
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.465,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1001366.mp4",
+            "width": 256,
+            "height": 256,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 143287
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            256,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_1004776",
+        "video": "data/raw/videofeedback/videos/1004776.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "the parents are fighting, the child in the middle is crying",
+        "source_model": "t2vz",
+        "video_link": "https://tigerai.ca/http_file/vidprom_t2vz/1004776.mp4",
+        "human_scores": {
+          "visual_quality": 1,
+          "temporal_consistency": 1,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 2,
+          "factual_consistency": 1
+        },
+        "human_score_sum": 8,
+        "frame_files": [
+          "1004776_00.jpg",
+          "1004776_01.jpg",
+          "1004776_02.jpg",
+          "1004776_03.jpg",
+          "1004776_04.jpg",
+          "1004776_05.jpg",
+          "1004776_06.jpg",
+          "1004776_07.jpg",
+          "1004776_08.jpg",
+          "1004776_09.jpg",
+          "1004776_10.jpg",
+          "1004776_11.jpg",
+          "1004776_12.jpg",
+          "1004776_13.jpg",
+          "1004776_14.jpg",
+          "1004776_15.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1004776.mp4",
+        "prompt": "the parents are fighting, the child in the middle is crying",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.19719,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 29.067,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 3.545,
+            "normalized": 0.4092,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.03634,
+            "normalized": 0.5458,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.03634,
+              "mag_mean": 3.7231,
+              "mag_std": 1.6194,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 3.7231,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.03634,
+              "mag_mean": 3.7231,
+              "mag_std": 1.6194,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 2259.471,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0667,
+            "normalized": 0.333,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 80.77,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 80.77,
+              "dark_ratio": 0.0644,
+              "bright_ratio": 0.0088
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.639,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/1004776.mp4",
+            "width": 256,
+            "height": 256,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 191673
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            256,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_8000454",
+        "video": "data/raw/videofeedback/videos/8000454.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "Every day must be Sunday Amusement park inside the school",
+        "source_model": "zs_576w",
+        "video_link": "https://tigerai.ca/http_file/vidprom_zs_576w/8000454.mp4",
+        "human_scores": {
+          "visual_quality": 1,
+          "temporal_consistency": 1,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 2,
+          "factual_consistency": 1
+        },
+        "human_score_sum": 8,
+        "frame_files": [
+          "8000454_00.jpg",
+          "8000454_01.jpg",
+          "8000454_02.jpg",
+          "8000454_03.jpg",
+          "8000454_04.jpg",
+          "8000454_05.jpg",
+          "8000454_06.jpg",
+          "8000454_07.jpg",
+          "8000454_08.jpg",
+          "8000454_09.jpg",
+          "8000454_10.jpg",
+          "8000454_11.jpg",
+          "8000454_12.jpg",
+          "8000454_13.jpg",
+          "8000454_14.jpg",
+          "8000454_15.jpg",
+          "8000454_16.jpg",
+          "8000454_17.jpg",
+          "8000454_18.jpg",
+          "8000454_19.jpg",
+          "8000454_20.jpg",
+          "8000454_21.jpg",
+          "8000454_22.jpg",
+          "8000454_23.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/8000454.mp4",
+        "prompt": "Every day must be Sunday Amusement park inside the school",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.67382,
+            "normalized": 0.1893,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 18.358,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.344,
+            "normalized": 0.9427,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.01875,
+            "normalized": 0.7656,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.01875,
+              "mag_mean": 1.8202,
+              "mag_std": 0.8269,
+              "static_ratio": 0.375,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 1.8202,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.01875,
+              "mag_mean": 1.8202,
+              "mag_std": 0.8269,
+              "static_ratio": 0.375,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 1031.423,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.3333,
+            "normalized": 0.0,
+            "flag": "frozen",
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 120.18,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 120.18,
+              "dark_ratio": 0.0127,
+              "bright_ratio": 0.01
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [
+          "换模型 / 换 seed"
+        ],
+        "meta": {
+          "elapsed_s": 4.448,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/8000454.mp4",
+            "width": 256,
+            "height": 256,
+            "fps": 8.0,
+            "duration_s": 3.0,
+            "nb_frames": 24,
+            "codec": "h264",
+            "size_bytes": 120397
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            256,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_0004307",
+        "video": "data/raw/videofeedback/videos/0004307.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "3D animated video of john and meeshu travelling in a bicycle inside a deep forest",
+        "source_model": "pika",
+        "video_link": "https://tigerai.ca/http_file/vidprom_pika/0004307.mp4",
+        "human_scores": {
+          "visual_quality": 2,
+          "temporal_consistency": 2,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 2,
+          "factual_consistency": 1
+        },
+        "human_score_sum": 10,
+        "frame_files": [
+          "0004307_00.jpg",
+          "0004307_01.jpg",
+          "0004307_02.jpg",
+          "0004307_03.jpg",
+          "0004307_04.jpg",
+          "0004307_05.jpg",
+          "0004307_06.jpg",
+          "0004307_07.jpg",
+          "0004307_08.jpg",
+          "0004307_09.jpg",
+          "0004307_10.jpg",
+          "0004307_11.jpg",
+          "0004307_12.jpg",
+          "0004307_13.jpg",
+          "0004307_14.jpg",
+          "0004307_15.jpg",
+          "0004307_16.jpg",
+          "0004307_17.jpg",
+          "0004307_18.jpg",
+          "0004307_19.jpg",
+          "0004307_20.jpg",
+          "0004307_21.jpg",
+          "0004307_22.jpg",
+          "0004307_23.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0004307.mp4",
+        "prompt": "3D animated video of john and meeshu travelling in a bicycle inside a deep forest",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.73337,
+            "normalized": 0.342,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 11.175,
+            "normalized": 0.0687,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.648,
+            "normalized": 0.892,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.01654,
+            "normalized": 0.7933,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.01654,
+              "mag_mean": 4.6869,
+              "mag_std": 4.5672,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 4.6869,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.01654,
+              "mag_mean": 4.6869,
+              "mag_std": 4.5672,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 115.793,
+            "normalized": 0.3421,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 73.67,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 73.67,
+              "dark_ratio": 0.0319,
+              "bright_ratio": 0.0062
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.501,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0004307.mp4",
+            "width": 768,
+            "height": 640,
+            "fps": 8.0,
+            "duration_s": 3.0,
+            "nb_frames": 24,
+            "codec": "h264",
+            "size_bytes": 348821
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            400,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_5000283",
+        "video": "data/raw/videofeedback/videos/5000283.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "young girl is washing clothes in transparent washing machine, we see only water  and clothes floating in the air",
+        "source_model": "anidiff",
+        "video_link": "https://tigerai.ca/http_file/vidprom_anidiff/5000283.mp4",
+        "human_scores": {
+          "visual_quality": 3,
+          "temporal_consistency": 1,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 2,
+          "factual_consistency": 1
+        },
+        "human_score_sum": 10,
+        "frame_files": [
+          "5000283_00.jpg",
+          "5000283_01.jpg",
+          "5000283_02.jpg",
+          "5000283_03.jpg",
+          "5000283_04.jpg",
+          "5000283_05.jpg",
+          "5000283_06.jpg",
+          "5000283_07.jpg",
+          "5000283_08.jpg",
+          "5000283_09.jpg",
+          "5000283_10.jpg",
+          "5000283_11.jpg",
+          "5000283_12.jpg",
+          "5000283_13.jpg",
+          "5000283_14.jpg",
+          "5000283_15.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/5000283.mp4",
+        "prompt": "young girl is washing clothes in transparent washing machine, we see only water  and clothes floating in the air",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.44935,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 50.38,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 5.047,
+            "normalized": 0.1588,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.05932,
+            "normalized": 0.2585,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.05932,
+              "mag_mean": 8.5081,
+              "mag_std": 5.8526,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 8.5081,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.05932,
+              "mag_mean": 8.5081,
+              "mag_std": 5.8526,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 172.017,
+            "normalized": 0.5429,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0667,
+            "normalized": 0.333,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 133.37,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 133.37,
+              "dark_ratio": 0.0189,
+              "bright_ratio": 0.0499
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.524,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/5000283.mp4",
+            "width": 512,
+            "height": 512,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 269768
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            480,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_3000063",
+        "video": "data/raw/videofeedback/videos/3000063.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "Homer Simpson is running towards you down a hallway in the back rooms",
+        "source_model": "ms",
+        "video_link": "https://tigerai.ca/http_file/vidprom_ms/3000063.mp4",
+        "human_scores": {
+          "visual_quality": 2,
+          "temporal_consistency": 2,
+          "dynamic_degree": 2,
+          "text-to-video_alignment": 3,
+          "factual_consistency": 2
+        },
+        "human_score_sum": 11,
+        "frame_files": [
+          "3000063_00.jpg",
+          "3000063_01.jpg",
+          "3000063_02.jpg",
+          "3000063_03.jpg",
+          "3000063_04.jpg",
+          "3000063_05.jpg",
+          "3000063_06.jpg",
+          "3000063_07.jpg",
+          "3000063_08.jpg",
+          "3000063_09.jpg",
+          "3000063_10.jpg",
+          "3000063_11.jpg",
+          "3000063_12.jpg",
+          "3000063_13.jpg",
+          "3000063_14.jpg",
+          "3000063_15.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3000063.mp4",
+        "prompt": "Homer Simpson is running towards you down a hallway in the back rooms",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.9608,
+            "normalized": 0.9251,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 2.48,
+            "normalized": 0.7933,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.459,
+            "normalized": 0.9235,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00675,
+            "normalized": 0.9156,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00675,
+              "mag_mean": 0.1884,
+              "mag_std": 0.3667,
+              "static_ratio": 1.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 0.1884,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00675,
+              "mag_mean": 0.1884,
+              "mag_std": 0.3667,
+              "static_ratio": 1.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 524.952,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 108.77,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 108.77,
+              "dark_ratio": 0.0027,
+              "bright_ratio": 0.002
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.464,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/3000063.mp4",
+            "width": 256,
+            "height": 256,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 34187
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            256,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_0002944",
+        "video": "data/raw/videofeedback/videos/0002944.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "Take care of the Earth and take care of you",
+        "source_model": "pika",
+        "video_link": "https://tigerai.ca/http_file/vidprom_pika/0002944.mp4",
+        "human_scores": {
+          "visual_quality": 2,
+          "temporal_consistency": 3,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 1,
+          "factual_consistency": 3
+        },
+        "human_score_sum": 12,
+        "frame_files": [
+          "0002944_00.jpg",
+          "0002944_01.jpg",
+          "0002944_02.jpg",
+          "0002944_03.jpg",
+          "0002944_04.jpg",
+          "0002944_05.jpg",
+          "0002944_06.jpg",
+          "0002944_07.jpg",
+          "0002944_08.jpg",
+          "0002944_09.jpg",
+          "0002944_10.jpg",
+          "0002944_11.jpg",
+          "0002944_12.jpg",
+          "0002944_13.jpg",
+          "0002944_14.jpg",
+          "0002944_15.jpg",
+          "0002944_16.jpg",
+          "0002944_17.jpg",
+          "0002944_18.jpg",
+          "0002944_19.jpg",
+          "0002944_20.jpg",
+          "0002944_21.jpg",
+          "0002944_22.jpg",
+          "0002944_23.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0002944.mp4",
+        "prompt": "Take care of the Earth and take care of you",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.91391,
+            "normalized": 0.8049,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 4.95,
+            "normalized": 0.5875,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.166,
+            "normalized": 0.9723,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00697,
+            "normalized": 0.9129,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00697,
+              "mag_mean": 0.3741,
+              "mag_std": 0.4809,
+              "static_ratio": 1.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 0.3741,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00697,
+              "mag_mean": 0.3741,
+              "mag_std": 0.4809,
+              "static_ratio": 1.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 309.756,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 46.72,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 46.72,
+              "dark_ratio": 0.4114,
+              "bright_ratio": 0.0003
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.339,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0002944.mp4",
+            "width": 768,
+            "height": 640,
+            "fps": 8.0,
+            "duration_s": 3.0,
+            "nb_frames": 24,
+            "codec": "h264",
+            "size_bytes": 253277
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            400,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_5000624",
+        "video": "data/raw/videofeedback/videos/5000624.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "A Mongolian khan, wearing a luxurious robe, rides a warhorse, and commands his soldiers to advance.",
+        "source_model": "anidiff",
+        "video_link": "https://tigerai.ca/http_file/vidprom_anidiff/5000624.mp4",
+        "human_scores": {
+          "visual_quality": 3,
+          "temporal_consistency": 2,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 2,
+          "factual_consistency": 2
+        },
+        "human_score_sum": 12,
+        "frame_files": [
+          "5000624_00.jpg",
+          "5000624_01.jpg",
+          "5000624_02.jpg",
+          "5000624_03.jpg",
+          "5000624_04.jpg",
+          "5000624_05.jpg",
+          "5000624_06.jpg",
+          "5000624_07.jpg",
+          "5000624_08.jpg",
+          "5000624_09.jpg",
+          "5000624_10.jpg",
+          "5000624_11.jpg",
+          "5000624_12.jpg",
+          "5000624_13.jpg",
+          "5000624_14.jpg",
+          "5000624_15.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/5000624.mp4",
+        "prompt": "A Mongolian khan, wearing a luxurious robe, rides a warhorse, and commands his soldiers to advance.",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.75761,
+            "normalized": 0.4041,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 8.255,
+            "normalized": 0.3121,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.202,
+            "normalized": 0.9663,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.01,
+            "normalized": 0.875,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.01,
+              "mag_mean": 1.1866,
+              "mag_std": 0.4732,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 1.1866,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.01,
+              "mag_mean": 1.1866,
+              "mag_std": 0.4732,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 361.101,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0667,
+            "normalized": 0.333,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 96.05,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 96.05,
+              "dark_ratio": 0.1659,
+              "bright_ratio": 0.0
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 6.035,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/5000624.mp4",
+            "width": 512,
+            "height": 512,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 262446
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            480,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_7000107",
+        "video": "data/raw/videofeedback/videos/7000107.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "moses walking to mountain talking to god, hyper realistic",
+        "source_model": "hotshot",
+        "video_link": "https://tigerai.ca/http_file/vidprom_hotshot/7000107.mp4",
+        "human_scores": {
+          "visual_quality": 2,
+          "temporal_consistency": 2,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 3,
+          "factual_consistency": 3
+        },
+        "human_score_sum": 13,
+        "frame_files": [
+          "7000107_00.jpg",
+          "7000107_01.jpg",
+          "7000107_02.jpg",
+          "7000107_03.jpg",
+          "7000107_04.jpg",
+          "7000107_05.jpg",
+          "7000107_06.jpg",
+          "7000107_07.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7000107.mp4",
+        "prompt": "moses walking to mountain talking to god, hyper realistic",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.70135,
+            "normalized": 0.2599,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 8
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 6.475,
+            "normalized": 0.4604,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.323,
+            "normalized": 0.9462,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00992,
+            "normalized": 0.876,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 7,
+              "flow_warp_error": 0.00992,
+              "mag_mean": 1.1309,
+              "mag_std": 0.1873,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 1.1309,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 7,
+              "flow_warp_error": 0.00992,
+              "mag_mean": 1.1309,
+              "mag_std": 0.1873,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 323.65,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 76.18,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 76.18,
+              "dark_ratio": 0.0101,
+              "bright_ratio": 0.0007
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 4.998,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7000107.mp4",
+            "width": 512,
+            "height": 512,
+            "fps": 8.0,
+            "duration_s": 1.0,
+            "nb_frames": 8,
+            "codec": "h264",
+            "size_bytes": 230680
+          },
+          "frames_used": 8,
+          "frame_size_hw": [
+            480,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_7003462",
+        "video": "data/raw/videofeedback/videos/7003462.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "a plundered temple during 4th century",
+        "source_model": "hotshot",
+        "video_link": "https://tigerai.ca/http_file/vidprom_hotshot/7003462.mp4",
+        "human_scores": {
+          "visual_quality": 2,
+          "temporal_consistency": 2,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 3,
+          "factual_consistency": 3
+        },
+        "human_score_sum": 13,
+        "frame_files": [
+          "7003462_00.jpg",
+          "7003462_01.jpg",
+          "7003462_02.jpg",
+          "7003462_03.jpg",
+          "7003462_04.jpg",
+          "7003462_05.jpg",
+          "7003462_06.jpg",
+          "7003462_07.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7003462.mp4",
+        "prompt": "a plundered temple during 4th century",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.54416,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 8
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 11.175,
+            "normalized": 0.0687,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.27,
+            "normalized": 0.955,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.01855,
+            "normalized": 0.7681,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 7,
+              "flow_warp_error": 0.01855,
+              "mag_mean": 1.0192,
+              "mag_std": 0.4474,
+              "static_ratio": 0.2857,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 1.0192,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 7,
+              "flow_warp_error": 0.01855,
+              "mag_mean": 1.0192,
+              "mag_std": 0.4474,
+              "static_ratio": 0.2857,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 1208.244,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 127.43,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 127.43,
+              "dark_ratio": 0.0,
+              "bright_ratio": 0.0
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.156,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/7003462.mp4",
+            "width": 512,
+            "height": 512,
+            "fps": 8.0,
+            "duration_s": 1.0,
+            "nb_frames": 8,
+            "codec": "h264",
+            "size_bytes": 427084
+          },
+          "frames_used": 8,
+          "frame_size_hw": [
+            480,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_0001732",
+        "video": "data/raw/videofeedback/videos/0001732.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "drone footage of film noir city at night, intense light and shadow, neon, moonlight",
+        "source_model": "pika",
+        "video_link": "https://tigerai.ca/http_file/vidprom_pika/0001732.mp4",
+        "human_scores": {
+          "visual_quality": 3,
+          "temporal_consistency": 3,
+          "dynamic_degree": 3,
+          "text-to-video_alignment": 3,
+          "factual_consistency": 3
+        },
+        "human_score_sum": 15,
+        "frame_files": [
+          "0001732_00.jpg",
+          "0001732_01.jpg",
+          "0001732_02.jpg",
+          "0001732_03.jpg",
+          "0001732_04.jpg",
+          "0001732_05.jpg",
+          "0001732_06.jpg",
+          "0001732_07.jpg",
+          "0001732_08.jpg",
+          "0001732_09.jpg",
+          "0001732_10.jpg",
+          "0001732_11.jpg",
+          "0001732_12.jpg",
+          "0001732_13.jpg",
+          "0001732_14.jpg",
+          "0001732_15.jpg",
+          "0001732_16.jpg",
+          "0001732_17.jpg",
+          "0001732_18.jpg",
+          "0001732_19.jpg",
+          "0001732_20.jpg",
+          "0001732_21.jpg",
+          "0001732_22.jpg",
+          "0001732_23.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0001732.mp4",
+        "prompt": "drone footage of film noir city at night, intense light and shadow, neon, moonlight",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.61381,
+            "normalized": 0.0354,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 17.614,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 1.115,
+            "normalized": 0.8142,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.04227,
+            "normalized": 0.4716,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.04227,
+              "mag_mean": 3.7241,
+              "mag_std": 2.9267,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 3.7241,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.04227,
+              "mag_mean": 3.7241,
+              "mag_std": 2.9267,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 214.006,
+            "normalized": 0.6929,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 52.42,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 52.42,
+              "dark_ratio": 0.3938,
+              "bright_ratio": 0.0001
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.124,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/0001732.mp4",
+            "width": 768,
+            "height": 640,
+            "fps": 8.0,
+            "duration_s": 3.0,
+            "nb_frames": 24,
+            "codec": "h264",
+            "size_bytes": 483186
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            400,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_9000754",
+        "video": "data/raw/videofeedback/videos/9000754.mp4",
+        "source": "TIGER-Lab/VideoFeedback",
+        "source_url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+        "license": "apache-2.0",
+        "split": "test",
+        "config": "annotated",
+        "prompt": "Yellow flowers swing in the wind",
+        "source_model": "fastsvd",
+        "video_link": "https://tigerai.ca/http_file/fastsvd/9000754.mp4",
+        "human_scores": {
+          "visual_quality": 4,
+          "temporal_consistency": 4,
+          "dynamic_degree": 4,
+          "text-to-video_alignment": 4,
+          "factual_consistency": 4
+        },
+        "human_score_sum": 20,
+        "frame_files": [
+          "9000754_00.jpg",
+          "9000754_01.jpg",
+          "9000754_02.jpg",
+          "9000754_03.jpg",
+          "9000754_04.jpg",
+          "9000754_05.jpg",
+          "9000754_06.jpg",
+          "9000754_07.jpg",
+          "9000754_08.jpg",
+          "9000754_09.jpg",
+          "9000754_10.jpg",
+          "9000754_11.jpg",
+          "9000754_12.jpg",
+          "9000754_13.jpg",
+          "9000754_14.jpg",
+          "9000754_15.jpg",
+          "9000754_16.jpg",
+          "9000754_17.jpg",
+          "9000754_18.jpg",
+          "9000754_19.jpg",
+          "9000754_20.jpg",
+          "9000754_21.jpg",
+          "9000754_22.jpg",
+          "9000754_23.jpg"
+        ],
+        "stage": "p1"
+      },
+      "report": {
+        "video_path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/9000754.mp4",
+        "prompt": "Yellow flowers swing in the wind",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.72829,
+            "normalized": 0.3289,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 9.005,
+            "normalized": 0.2496,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.459,
+            "normalized": 0.9235,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00802,
+            "normalized": 0.8998,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00802,
+              "mag_mean": 3.3046,
+              "mag_std": 0.8029,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 3.3046,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00802,
+              "mag_mean": 3.3046,
+              "mag_std": 0.8029,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 41.943,
+            "normalized": 0.0784,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.1333,
+            "normalized": 0.0,
+            "flag": "frozen",
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 84.15,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 84.15,
+              "dark_ratio": 0.0001,
+              "bright_ratio": 0.0
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+            }
+          }
+        },
+        "decision": "unknown",
+        "score": null,
+        "suggested_actions": [
+          "换模型 / 换 seed"
+        ],
+        "meta": {
+          "elapsed_s": 3.56,
+          "config_version": "0.1",
+          "video": {
+            "path": "/Users/fourmi/Documents/Trae-CN/temp_20261216_01/videoqc/data/raw/videofeedback/videos/9000754.mp4",
+            "width": 768,
+            "height": 432,
+            "fps": 8.0,
+            "duration_s": 3.0,
+            "nb_frames": 24,
+            "codec": "h264",
+            "size_bytes": 180895
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            270,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1"
+          },
+          "unavailable": {
+            "T2.1_frame_frame_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T2.2_reference_similarity": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T3.1_clip_i": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）",
+            "T5.1_ocr_cer": "P1 本机仅实现 CPU 像素域指标；T2/T3/T5 需 torch/CLIP/DINO/OCR/VLM（3090 机器上补齐）"
+          }
+        },
+        "version": "0.1"
+      }
+    }
+  ]
+}

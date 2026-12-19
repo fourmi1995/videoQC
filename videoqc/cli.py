@@ -16,18 +16,18 @@ from . import __version__
 
 # 与 docs/metric_definitions.md §2 的维度总览一一对应；status: todo / done
 METRICS: list[tuple[str, str, str, str]] = [
-    ("T1.1", "frame_ssim", "时序一致性：相邻帧 SSIM 均值", "todo"),
-    ("T1.2", "flow_warp_error", "时序一致性：光流 warp 误差", "todo"),
+    ("T1.1", "frame_ssim", "时序一致性：相邻帧 SSIM 均值", "done"),
+    ("T1.2", "flow_warp_error", "时序一致性：光流 warp 误差", "done"),
     ("T1.3", "temporal_jitter", "时序一致性：相邻帧像素差均值", "done"),
-    ("T1.4", "flicker", "时序一致性：亮度闪烁", "todo"),
+    ("T1.4", "flicker", "时序一致性：亮度闪烁", "done"),
     ("T2.1", "frame_frame_similarity", "主体一致性：帧间 CLIP/DINO 相似度", "todo"),
     ("T2.2", "reference_similarity", "主体一致性：与参考图相似度", "todo"),
     ("T3.1", "clip_i", "语义对齐：CLIP-I（帧 vs prompt）", "todo"),
-    ("T4.1", "sharpness", "画质：清晰度（Laplacian 方差）", "todo"),
-    ("T4.2", "frozen_ratio", "画质：冻结帧比例", "todo"),
-    ("T4.3", "exposure", "画质：亮度/过曝欠曝", "todo"),
+    ("T4.1", "sharpness", "画质：清晰度（Laplacian 方差）", "done"),
+    ("T4.2", "frozen_ratio", "画质：冻结帧比例", "done"),
+    ("T4.3", "exposure", "画质：亮度/过曝欠曝", "done"),
     ("T5.1", "ocr_cer", "文字渲染：OCR CER/WER（可选）", "todo"),
-    ("T6.1", "flow_magnitude", "运动统计：光流模长（仅特征）", "todo"),
+    ("T6.1", "flow_magnitude", "运动统计：光流模长（仅特征）", "done"),
 ]
 
 
@@ -65,12 +65,37 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "score":
-        print(
-            f"[videoqc] 骨架阶段：P1 指标层尚未实现（输入: {args.video}）。\n"
-            "          请先完成 P0（docs/metric_definitions.md）并迁移 EdgeDiff 指标。",
-            file=sys.stderr,
-        )
-        return 2
+        import json
+        from pathlib import Path
+
+        from .pipeline import score_video
+
+        video = Path(args.video)
+        if not video.exists():
+            print(f"[videoqc] 文件不存在: {video}", file=sys.stderr)
+            return 1
+        try:
+            report = score_video(video, prompt=args.prompt, config_path=args.config)
+        except Exception as e:  # noqa: BLE001
+            print(f"[videoqc] 打分失败: {type(e).__name__}: {e}", file=sys.stderr)
+            return 1
+        data = report.to_dict()
+        if args.json_out:
+            out = Path(args.json_out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        meta = data["meta"]
+        print(f"[videoqc] {video}  frames={meta['frames_used']}  elapsed={meta['elapsed_s']}s")
+        for name, d in data["dimensions"].items():
+            raw_s = "-" if d["raw"] is None else f"{d['raw']:.4g}"
+            nv_s = "-" if d["normalized"] is None else f"{d['normalized']:.3f}"
+            flag = d["flag"] or ""
+            print(f"  {name:<30} raw={raw_s:<10} norm={nv_s:<6} {flag}")
+        if data["suggested_actions"]:
+            print("  suggested: " + "；".join(data["suggested_actions"]))
+        if args.json_out:
+            print(f"  json -> {args.json_out}")
+        return 0
 
     parser.print_help()
     return 0

@@ -22,12 +22,12 @@ class TestCli(unittest.TestCase):
         self.assertEqual(out.count("\n"), len(METRICS) + 4)
         self.assertIn("videoqc", out)
 
-    def test_score_stub_returns_2(self) -> None:
+    def test_score_missing_file_returns_1(self) -> None:
         buf = io.StringIO()
         with redirect_stderr(buf):
-            rc = main(["score", "dummy.mp4"])
-        self.assertEqual(rc, 2)
-        self.assertIn("P1", buf.getvalue())
+            rc = main(["score", "definitely-not-exists.mp4"])
+        self.assertEqual(rc, 1)
+        self.assertIn("文件不存在", buf.getvalue())
 
 
 class TestRubric(unittest.TestCase):
