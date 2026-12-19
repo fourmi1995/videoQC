@@ -111,6 +111,7 @@ def main() -> int:
     # exploratory sanity: human temporal_consistency vs temporal metrics; visual_quality vs sharpness
     human_tc = [float(r["clip"]["human_scores"].get("temporal_consistency", 0)) for r in results]
     human_vq = [float(r["clip"]["human_scores"].get("visual_quality", 0)) for r in results]
+    human_dd = [float(r["clip"]["human_scores"].get("dynamic_degree", 0)) for r in results]
     correlations: dict[str, dict | None] = {}
     for dim_name in ["T1.1_frame_ssim", "T1.2_flow_warp_error", "T1.3_temporal_jitter", "T1.4_flicker"]:
         xs = [r["report"]["dimensions"][dim_name]["raw"] for r in results]
@@ -120,6 +121,10 @@ def main() -> int:
         xs = [r["report"]["dimensions"][dim_name]["raw"] for r in results]
         if all(v is not None for v in xs):
             correlations[f"human_visual_quality_vs_{dim_name}"] = spearman(human_vq, [float(v) for v in xs])
+    for dim_name in ["T1.3_temporal_jitter", "T4.2_frozen_ratio"]:
+        xs = [r["report"]["dimensions"][dim_name]["raw"] for r in results]
+        if all(v is not None for v in xs):
+            correlations[f"human_dynamic_degree_vs_{dim_name}"] = spearman(human_dd, [float(v) for v in xs])
 
     out_json = ROOT / args.out_json
     out_md = ROOT / args.out_md
@@ -184,7 +189,10 @@ def main() -> int:
         if v:
             lines.append(f"| {k} | {v['rho']} | {v['p']} |")
     lines.append("")
-    lines.append("> 注意：n=12 的相关系数只能用于检查方向是否合理（如 flow_err 应与人工 temporal_consistency 负相关），不能作为结论。")
+    lines.append(
+        f"> 注意：n={len(results)} 的相关系数只用于检查方向是否合理"
+        "（如 flow_err 应与人工 temporal_consistency 负相关），不能直接作为最终结论。"
+    )
     lines.append("")
     lines.append("## 4. 原始产物")
     lines.append("")

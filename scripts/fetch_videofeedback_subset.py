@@ -21,9 +21,12 @@ import io
 import json
 import random
 import re
+import struct
 import time
 import urllib.request
 import zipfile
+import zlib
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,6 +113,44 @@ class HttpRangeFile(io.RawIOBase):
         return bytes(out)
 
 
+def fetch_zip_member(url: str, zip_size: int, info: zipfile.ZipInfo, *, retries: int = 3) -> bytes:
+    """单次 HTTP Range 读取 zip 成员（本地文件头 + 压缩数据），返回解压后的字节。
+
+    比复用共享 HttpRangeFile 串行读快：每个成员只发 1 个请求，可多线程并发。
+    限制：假设本地 extra 字段 ≤ 1024 字节（HF 托管 zip 实测为准；超出会显式报错）。
+    """
+    name_b = info.filename.encode("utf-8")
+    off = info.header_offset
+    end = min(zip_size - 1, off + 30 + len(name_b) + 1024 + info.compress_size - 1)
+    last_err: Exception | None = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={**UA, "Range": f"bytes={off}-{end}"})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                buf = r.read()
+            if buf[:4] != b"PK\x03\x04":
+                raise RuntimeError(f"bad local header for {info.filename}")
+            fn_len, ex_len = struct.unpack("<HH", buf[26:30])
+            data_start = 30 + fn_len + ex_len
+            comp = buf[data_start : data_start + info.compress_size]
+            if len(comp) != info.compress_size:
+                raise RuntimeError(
+                    f"short data for {info.filename}: {len(comp)} != {info.compress_size}"
+                )
+            if info.compress_type == 8:
+                data = zlib.decompress(comp, -15)
+            elif info.compress_type == 0:
+                data = comp
+            else:
+                raise RuntimeError(f"unsupported compress_type {info.compress_type}")
+            return data
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"fetch {info.filename} failed: {last_err}")
+
+
 def download_file(url: str, dest: Path, *, timeout: int = 120) -> Path:
     """下载小文件（metadata / README），已存在则跳过。"""
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -174,6 +215,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Fetch a small VideoFeedback subset for VideoQC P1")
     ap.add_argument("--n", type=int, default=12, help="抽取视频数量（默认 12）")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--workers", type=int, default=6, help="并发下载视频的线程数（默认 6）")
     ap.add_argument("--mirror", default="https://hf-mirror.com")
     ap.add_argument("--repo", default="TIGER-Lab/VideoFeedback")
     ap.add_argument("--split", default="test", choices=["test", "train"])
@@ -205,24 +247,45 @@ def main() -> int:
     print(f"[fetch] zip size: {zip_size / 1e6:.1f} MB (resolved in {time.time() - t0:.1f}s)")
     rf = HttpRangeFile(final_url, zip_size)
     zf = zipfile.ZipFile(rf)
-    names = set(zf.namelist())
+    infos = zf.infolist()
+    info_by_name = {i.filename: i for i in infos}
+    names = set(info_by_name)
     available = [r for r in records if f"{r['id']}.mp4" in names]
     print(f"[fetch] zip entries: {len(names)}, metadata matched: {len(available)}")
 
-    # 3) 分层抽样 + 按需解包
+    # 3) 分层抽样 + 并发按需解包（跳过本地已存在的文件）
     picked = pick_stratified(available, args.n, args.seed)
+    todo = [
+        (r, f"{r['id']}.mp4")
+        for r in picked
+        if not ((videos_dir / f"{r['id']}.mp4").exists() and (videos_dir / f"{r['id']}.mp4").stat().st_size > 0)
+    ]
+    skipped = len(picked) - len(todo)
+    if skipped:
+        print(f"[fetch] {skipped} 条本地已存在，跳过；需下载 {len(todo)} 条（workers={args.workers}）")
+
+    t_fetch = time.time()
+    if todo:
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
+            futs = {
+                ex.submit(fetch_zip_member, final_url, zip_size, info_by_name[member]): (r, member)
+                for r, member in todo
+            }
+            done = 0
+            for fut in as_completed(futs):
+                r, member = futs[fut]
+                data = fut.result()
+                dest = videos_dir / member
+                dest.write_bytes(data)
+                done += 1
+                print(f"[fetch] ({done}/{len(todo)}) {member}: {len(data) / 1e6:.2f} MB")
+        print(f"[fetch] downloaded {len(todo)} clips in {time.time() - t_fetch:.1f}s")
+
     manifest_rows: list[dict] = []
-    for i, r in enumerate(picked, 1):
+    for r in picked:
         vid = str(r["id"])
         member = f"{vid}.mp4"
         dest = videos_dir / member
-        if not dest.exists() or dest.stat().st_size == 0:
-            t1 = time.time()
-            data = zf.read(member)
-            dest.write_bytes(data)
-            print(f"[fetch] ({i}/{len(picked)}) {member}: {len(data) / 1e6:.2f} MB in {time.time() - t1:.1f}s")
-        else:
-            print(f"[fetch] ({i}/{len(picked)}) {member}: exists, skip")
         manifest_rows.append(
             {
                 "clip_id": f"vf_{args.split}_{vid}",
@@ -235,7 +298,7 @@ def main() -> int:
                 "prompt": str(r.get("text prompt", "")).strip(),
                 "source_model": parse_model_hint(str(r.get("video link", ""))),
                 "video_link": r.get("video link"),
-                "human_scores": {k.replace(" ", "_"): int(r[k]) for k in SCORE_KEYS},
+                "human_scores": {re.sub(r"[-\s]+", "_", k): int(r[k]) for k in SCORE_KEYS},
                 "human_score_sum": int(r["_total"]),
                 "frame_files": r.get("images", []),
                 "stage": "p1",

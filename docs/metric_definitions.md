@@ -1,6 +1,6 @@
 # VideoQC 指标定义表（Metric Definitions）
 
-> **版本**：v0.2 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 12 条 VideoFeedback 小样本；T2/T3/T5 待 GPU/模型）· **日期**：2026-12-19
+> **版本**：v0.3 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2/T3/T5 待 GPU/模型）· **日期**：2026-12-19
 > **适用范围**：VideoQC 的 P1–P4 全部指标、标注、reward 与报告口径以本文为准；修改需升版本号并在 §10 留痕。
 > **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`VideoQC_项目执行方案.md`（阶段计划）。
 
@@ -116,7 +116,7 @@
 - 公式：缩放后灰度帧的 Laplacian 响应方差，帧均值 `S = mean_i Var(Laplacian(gray_i))`。
 - 方向：越高越好；`normalized = norm(S, 20, 300, higher_is_better)`（初值 TBD，P1 用样本分布校准）；过低→`low_quality`；异常过高（噪声）记 `details` 但不直接判失败。
 - 注意：sharpness 与分辨率强相关，已在 §1.3 统一缩放约定。
-- **P1 小样本观察（n=12，VideoFeedback）**：sharpness 与人工 `visual_quality` 呈负相关（Spearman ≈ −0.77，p≈0.003）——噪声/压缩伪影会抬高 Laplacian 方差，**不可单独当质量分**，只能作特征或参考。
+- **P1 观察（n=60，VideoFeedback）**：sharpness 与人工 `visual_quality` 仍呈负相关（Spearman ≈ −0.47，p<0.001）——噪声/压缩伪影会抬高 Laplacian 方差，**不可单独当质量分**，只能作特征或参考。
 
 **T4.2 `frozen_ratio`**
 - 公式：相邻帧平均绝对差 `< pixel_diff_threshold`（默认 `1.0`，0–255 尺度）的帧对占比。
@@ -250,3 +250,4 @@
 |---|---|---|
 | v0.1 | 2026-12-19 | 初版：定义 T1–T7 维度、归一化、迁移映射、验证协议；阈值标 TBD，待 P1 校准 |
 | v0.2 | 2026-12-19 | P1 实现状态更新：T1/T4/T6 的 CPU 像素域指标已实现并跑通 12 条 VideoFeedback；光流分辨率/帧对数配置化（flow_max_side=240，flow_max_pairs=8）；补充 sharpness 负相关观察；T2/T3/T5 待 GPU/模型 |
+| v0.3 | 2026-12-19 | 扩到 60 条重跑：时序指标与人工 `temporal_consistency` 方向全部符合且显著（flow_err −0.56、jitter −0.53、flicker −0.45、ssim +0.44，p<0.001）；`temporal_jitter` 与 `dynamic_degree` 正相关（+0.44）；sharpness 仍负相关（−0.47）；`frozen_ratio>0.10` 触发 21/60，阈值偏敏感待校准 |
