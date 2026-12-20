@@ -148,6 +148,20 @@ python -m videoqc --list-metrics   # 列出 T1.1–T6.1 与实现状态
 结论：证据式 prompt + 多采样 + 4B 让**语义对齐**（`prompt_alignment`）首次可用作特征/候选筛选，单标签人工 `failure_labels` 会把它在坏片上的真实次要问题误算成 FP；**主体一致性**仍不能作门禁（AUC 0.625、分数仍坍缩到 5），`flag_below` 保持 `null`。
 - 详情：[`results/reports/p1_vlm_dev10_qwen3vl4b.md`](results/reports/p1_vlm_dev10_qwen3vl4b.md)
 
+**Qwen3-VL-8B 复测（2026-12-20，同 10 条 / 12 帧 / n_samples=3 / 证据式，416.6s，显存 7.1GB）**
+
+| 检查 | Qwen3-VL-4B | Qwen3-VL-8B |
+|---|---|---|
+| **subject_consistency AUC（drift vs usable）** | 0.625（1/4 检出） | **0.500（4/4 drift 全给 5，未提升反降）** |
+| artifact_level | 10/10 全 5 饱和 | **8 条=1、仅 `6004924`=5**（恢复区分） |
+| flicker `6004924` | tq=3.5 漏检 | **tq=2 命中** |
+| `5000831` semantic_mismatch | pa=1 命中 | pa=1 命中，evidence 更准（认出小象、指出缺挣扎动作） |
+| `prompt_alignment` vs 人工对齐分层 | AUC=1.0 | AUC=0.84（`0000037` 被严格判 pa=1：“仅两人剪影，非 Bush/White”） |
+| 解析失败样本 | 1/30 | **0/30** |
+
+**结论：主体一致性不是换更大 VLM 就能解决。** 8B 的 evidence 把“一致”理解为身份/服装/物体类别不变（“戴眼镜男性衬衫领带一致”“同一只脚穿黑鞋无变化”），对 12 帧低分辨率里的面部局部变形不敏感；同一批标签上 T2.1 CLIP 帧间相似度已有 AUC 0.875。建议：主体漂移交给 T2.1（或专用帧间对比观测：并排帧/人脸裁剪/明确局部变形也扣分），8B 用于语义/闪烁/伪影判断或 P2 教师模型。
+- 详情：[`results/reports/p1_vlm_dev10_qwen3vl8b.md`](results/reports/p1_vlm_dev10_qwen3vl8b.md)
+
 ## 目录结构
 
 ```

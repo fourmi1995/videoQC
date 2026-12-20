@@ -30,6 +30,8 @@ results/reports/*
 !results/reports/p1_vlm_dev10.json
 !results/reports/p1_vlm_dev10_qwen3vl4b.md
 !results/reports/p1_vlm_dev10_qwen3vl4b.json
+!results/reports/p1_vlm_dev10_qwen3vl8b.md
+!results/reports/p1_vlm_dev10_qwen3vl8b.json
 results/figures/*
 !results/figures/.gitkeep
 *.mp4
