@@ -11,7 +11,7 @@
 ## 这是什么
 
 给一段视频（可选 prompt / 参考图），输出多维质量分、失败原因与建议动作；后续训练小 reward 模型对多个候选排序（Best-of-N）。
-完整计划见仓库外的 `VideoQC_项目执行方案.md`；指标口径见 [`docs/metric_definitions.md`](docs/metric_definitions.md)。
+完整计划见仓库外的 `VideoQC_项目执行方案.md`；指标口径见 [`docs/metric_definitions.md`](docs/metric_definitions.md)；常用生成评测指标（IS / FID / FVD / CLIPSIM）术语与口径边界见 [`docs/metric_glossary.md`](docs/metric_glossary.md)。
 
 ## 硬件假设
 
@@ -149,7 +149,7 @@ videoqc/
 │   ├── bon/              # Best-of-N 选择与过优化实验（P4）
 │   └── serve/            # FastAPI / Gradio（P5）
 ├── configs/metrics.yaml  # 区间 / 阈值 / 启发式权重 / 抽帧与光流配置
-├── docs/                 # metric_definitions.md / reading_notes.md / annotation_guide.md / dataset_card.md
+├── docs/                 # metric_definitions.md / metric_glossary.md / reading_notes.md / annotation_guide.md / dataset_card.md
 ├── scripts/
 │   ├── fetch_videofeedback_subset.py  # P1 数据小样本：远程 ZIP 按需读取 + manifest
 │   ├── run_p1_report.py               # 批量打分 -> Markdown/JSON 报告

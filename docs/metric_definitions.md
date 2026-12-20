@@ -1,8 +1,8 @@
 # VideoQC 指标定义表（Metric Definitions）
 
-> **版本**：v0.6 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2.1/T2.2/T3.1 已用 CLIP ViT-B/32 在 CPU 实现并在 dev10 验证；T3.2 已在 3080Ti 上实现（Qwen2.5-VL-3B 4-bit）并在 dev10 验证，但零样本区分度不足；T5 待 OCR）· **日期**：2026-12-20
+> **版本**：v0.7 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2.1/T2.2/T3.1 已用 CLIP ViT-B/32 在 CPU 实现并在 dev10 验证；T3.2 已在 3080Ti 上实现（Qwen2.5-VL-3B 4-bit）并在 dev10 验证，但零样本区分度不足；T5 待 OCR）· **日期**：2026-12-20
 > **适用范围**：VideoQC 的 P1–P4 全部指标、标注、reward 与报告口径以本文为准；修改需升版本号并在 §10 留痕。
-> **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`VideoQC_项目执行方案.md`（阶段计划）。
+> **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`docs/metric_glossary.md`（IS/FID/FVD/CLIPSIM 术语与边界）、`VideoQC_项目执行方案.md`（阶段计划）。
 
 ---
 
@@ -235,7 +235,7 @@
 - **清晰度**：受分辨率、压缩、噪声影响；已在 §1.3 统一缩放，但仍建议以分布/阈值判定。
 - **OCR**：仅适用于含文字 prompt；艺术字体/小字/遮挡识别会漏检，CER 需配合 `text_missing` 子原因。
 - **VLM judge**：存在位置偏差、长度偏差、评分漂移；用 rubric、随机顺序、多次采样、人工抽检缓解。
-- **不纳入在线门禁**：FID / VBench 全套 / 美学模型（CLIP aesthetic）/ 人脸身份（ArcFace）——可作离线评测或后续扩展。
+- **不纳入在线门禁**：FID / VBench 全套 / 美学模型（CLIP aesthetic）/ 人脸身份（ArcFace）——可作离线评测或后续扩展。IS / FID / FVD / CLIPSIM 等常用语料级指标的定义、公式与口径边界见 [`metric_glossary.md`](metric_glossary.md)。
 - **音画同步**：MVP 不做（静音视频）。
 
 ---
@@ -262,3 +262,4 @@
 | v0.4 | 2026-12-19 | P0 人工初判 10 条完成（`results/reports/p0_human_init_summary.md`）：verdict usable 4 / fixable 2 / bad 4；人工失败标签 subject_drift 4、flicker 1（1 条 note 同时提到闪烁）、semantic_mismatch 1。自动规则对照：`frozen` 5/5 误报 → `frozen_ratio` 阈值 0.10→0.50（区间 [0, 0.50]）；`exposure` 1/1 误报（4003452 暗场宇宙视频判 usable）→ 放宽为 `mean_luma<5` 或 `dark_ratio>0.95`；`flicker` 阈值 6.0 保留；subject_drift/semantic_mismatch 无自动规则覆盖（FN 4/1）→ T2/T3 列为 GPU 补齐最高优先；当前 T1/T4 flag 仅作参考，不作门禁。重跑 60 条新 flag 分布：flicker 9（不变）、frozen 21→1、low_quality 2→0 |
 | v0.5 | 2026-12-19 | 实现 T2.1 / T2.2 / T3.1（`metrics/encoders.py` 懒加载 CLIP，`metrics/identity.py`、`metrics/semantic.py`；默认 `openai/clip-vit-base-patch32`，可环境变量覆盖）并接入 `pipeline.py`（T2.1/T3.1 共用一次图像前向；缺 torch/权重自动降级 `unavailable`）；新增 `tests/test_identity_semantic.py`（29 tests 全通过）与 `scripts/run_t2t3_dev.py`。dev10 验证（`results/reports/p1_t2t3_dev10.{md,json}`）：T2.1 区分 subject_drift vs usable AUC=0.875（均值 0.9634 vs 0.9888，3/4 全分离，`2000623` 重叠）→ 区间 `[0.80,1.00]`、`flag_below=0.97`（临时）；T3.1 semantic_mismatch `5000831` 0.2799 排 6/10，**CLIP-I 未检出动作级语义缺失** → 不设 flag，区间按观测改 `[0.20,0.38]`，语义细粒度留待 T3.2 VLM rubric；T2.2 已实现但无参考图样本，区间仍未校准 |
 | v0.6 | 2026-12-20 | T3.2 实现并接入：`judge/vlm_judge.py::score_frames`（Qwen2.5-VL-3B-Instruct 4-bit nf4，4-bit 占 ~2.25GB 显存；8 帧；JSON 解析+标签由分数推导）、`pipeline.py` 可选接入（`vlm_judge.enabled=false` 默认关闭，`vlm=True`/`VIDEOQC_ENABLE_VLM=1` 开启）、`scripts/run_vlm_dev.py`、`tests/test_vlm_judge.py`；配置 v0.4 增 T3.2（`norm=[1,5]`、`flag_below=null`）。在 3080Ti 上跑 dev10（`results/reports/p1_vlm_dev10.{md,json}`，10 条 95.4s）：subject_consistency drift vs usable AUC=0.500；semantic_mismatch `5000831` 未检出（pa=5）；usable `0000037` 被误判全 1；仅 flicker `6004924` tq=2 命中。结论：工程链路可用，但 3B 4-bit 零样本 8 帧区分度不足，不作门禁；待多次采样/prompt 改进/更多帧/Qwen3-VL-4B·8B 或 LoRA（P2） |
+| v0.7 | 2026-12-20 | 新增 `docs/metric_glossary.md`：IS / FID / FVD / CLIPSIM 的定义、公式、常见坑与「语料级 vs 实例级」口径边界；§8 增加指向该文；未改动任何指标口径、阈值或配置 |
