@@ -1,6 +1,6 @@
 # VideoQC 数据集卡片（Dataset Card）
 
-> 状态：P1 60 条子集已就绪；P0 人工初判 10 条已完成；T2.1/T3.1 dev10 验证完成 · 更新：2026-12-19
+> 状态：P1 60 条子集已就绪；P0 人工初判 10 条已完成并迁移到**多标签 schema v2.0**（2026-12-20，见 `docs/annotation_guide.md`）；T2/T3 dev10 验证完成 · 更新：2026-12-20
 
 ## 1. 当前数据集：`videofeedback-p1-subset-v0`
 
@@ -18,7 +18,7 @@
 | 拉取方式 | `python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8`（hf-mirror + 远程 ZIP 按需读取 + 并发 8 线程；59 条约 27s） |
 | 获取时间 | 2026-12-19 |
 | 用途 | P1 指标链路验证 / 方向 sanity check；**不用于训练**（60 条仍偏少） |
-| 人工初判子集 | 10 条（低 3 / 中 4 / 高 3，含 5 条 auto frozen 复核），见 `data/processed/p0_human_init.jsonl`、`results/reports/p0_human_init_summary.md`；verdict usable 4 / fixable 2 / bad 4 |
+| 人工初判子集 | 10 条（低 3 / 中 4 / 高 3，含 5 条 auto frozen 复核），见 `data/processed/p0_human_init.jsonl`、`results/reports/p0_human_init_summary.md`；verdict usable 4 / fixable 2 / bad 4；**schema v2.0**：新增 `primary_labels/secondary_labels/candidate_labels/label_provenance/rubric_scores(null 待复评)/review_questions`，旧 `failure_labels` 保留=primary 兼容；secondary 由规则推导（v1 备注 + 原始 `text_to_video_alignment≤2`），不是新人工标注 |
 
 ## 2. 已知局限
 
@@ -28,6 +28,7 @@
 - 元数据中的原始外链（tigerai.ca）在当前网络不可达，实际视频取自 HF 镜像中的 `test/videos_annotated.zip`；
 - T2.1/T2.2/T3.1 需 `torch + transformers + CLIP 权重`（可选启用；缺依赖时报告标 `unavailable`）；dev10 用 CLIP ViT-B/32 验证，见 `results/reports/p1_t2t3_dev10.md`；T3.2 已实现（Qwen2.5-VL-3B 4-bit，默认关闭），dev10 区分度不足（见 `results/reports/p1_vlm_dev10.md`）；T5（OCR）仍未实现；
 - `frozen_ratio > 0.10` 在 60 条上触发 21 条（fastsvd/ms 等低运动视频多）；P0 人工初判 5/5 全误报后暂调至 `0.50`，`exposure` 暗场阈值也按 4003452 放宽（见 `docs/metric_definitions.md` v0.5 变更记录）。
+- **P0 v1 标注口径局限（已开始修正）**：v1 的 `failure_labels` 是单标签主导问题，且无证据/维度分；复盘发现多条坏片同时存在 `semantic_mismatch`（原始 `text_to_video_alignment≤2`）或 `flicker` 等次要问题，单标签会把 VLM 的真实检出误算为 FP（典型：`1002899/8000234/4000159/6004924`）。v2.0 改为 primary+secondary+candidate + 证据 + 与 VLM 同尺的 1–5 `rubric_scores`，并保留原始 1–4 `human_scores` 作对照；复评与第二标注待完成。
 
 ## 3. 后续规划（P2/P4）
 

@@ -52,3 +52,17 @@
 - T2.1（帧间 CLIP 相似度）与 T3.1（CLIP-I）已用 CLIP ViT-B/32 在 CPU 实现并在同一批 10 条上验证：T2.1 subject_drift vs usable AUC=0.875；T3.1 CLIP-I 未检出 `5000831` 的动作级 semantic_mismatch（升序 6/10），见 `results/reports/p1_t2t3_dev10.md`；
 - T3.2（Qwen2.5-VL-3B 4-bit）已在 3080Ti 上实现并跑 dev10：subject_consistency AUC=0.500、`5000831` 仍未检出（pa=5）、usable `0000037` 被误判全 1；工程链路可用但暂不作门禁，见 `results/reports/p1_vlm_dev10.md`；
 - 重跑 60 条 P1 报告，确认新阈值下 flag 分布变化：**flicker 9（不变）、frozen 21→1、low_quality 2→0**（见 `results/reports/p1_report.md` / `p1_scores.json`）。
+
+## 6. 标注 schema v2.0 调整（2026-12-20，单标签口径问题）
+
+dev10 上 Qwen2.5-VL-3B / Qwen3-VL-4B / Qwen3-VL-8B 的复测暴露了 v1 标注的两个口径问题：
+
+1. **单标签低估次要问题**：Qwen3-VL-4B 在 `1002899/8000234/4000159/6004924` 上报 `semantic_mismatch`，按 v1 单标签算 4 个 FP；但这 4 条在 VideoFeedback 原始人工分里 `text_to_video_alignment` 本来就是 1–2（真实次要问题），且 `1002899` 备注已写“同时闪烁”却因单标签只填 subject_drift。
+2. **缺维度分与证据**：v1 只有 verdict + 单标签 + 一句备注，无法和 VLM 的 5 维 1–5 分逐维对照，也无法检查“类别没变但局部变形”这类判定分歧（如 8B 给 `1002899` subject_consistency=5 但 evidence 只核对“戴眼镜男性/衬衫领带一致”）。
+
+**已做的调整**（详见 `docs/annotation_guide.md` v2.0）：
+- `data/processed/p0_human_init.jsonl` 迁移到 schema v2.0：`primary_labels` = 原 `failure_labels`（人工原始输入，不改）；新增 `secondary_labels`（规则推导，`label_provenance=derived_from_v1_note_and_dataset_alignment_le2`：`text_to_video_alignment≤2` 补 semantic_mismatch；备注含“闪”补 flicker）、`candidate_labels`（`6004924` 的 subject_drift 待复核）、`rubric_scores=null`（待人工按 v2 rubric 复评）、每条的 `review_questions`；
+- 保留旧字段 `verdict/failure_labels/note/human_scores`，既有脚本（`failure_labels`=primary）与报告口径不变；迁移后 verdict 分布 usable 4 / fixable 2 / bad 4 不变；
+- 同步更新 `docs/annotation_guide.md`（多标签操作定义、证据字段、1–5 rubric、双标/IAA/仲裁流程、JSONL v2 格式）、`docs/dataset_card.md`、`docs/metric_definitions.md` v0.9。
+
+**仍需人工完成**：按 v2 填 10 条的 `rubric_scores/evidence` 并确认 `review_questions`（优先 `0000037/1002899/6004924/8000234/4003452`）；至少 5 条第二标注者盲标并记录一致率/κ；后续评估 VLM 时同时报 primary-only 与 union(`primary∪secondary`) 两套标签口径，并对照原始 `text_to_video_alignment`。
