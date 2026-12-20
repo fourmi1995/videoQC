@@ -1,6 +1,6 @@
 # VideoQC 指标定义表（Metric Definitions）
 
-> **版本**：v0.7 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2.1/T2.2/T3.1 已用 CLIP ViT-B/32 在 CPU 实现并在 dev10 验证；T3.2 已在 3080Ti 上实现（Qwen2.5-VL-3B 4-bit）并在 dev10 验证，但零样本区分度不足；T5 待 OCR）· **日期**：2026-12-20
+> **版本**：v0.7 · **状态**：P1 部分实现（T1/T4/T6 CPU 像素域指标已跑通 **60 条** VideoFeedback 子集；T2.1/T2.2/T3.1 已用 CLIP ViT-B/32 在 CPU 实现并在 dev10 验证；T3.2 在 3080Ti 上用 Qwen2.5-VL-3B 与 Qwen3-VL-4B 4-bit 验证：证据式 prompt + 多采样后 `prompt_alignment` 与人工对齐分分层 AUC=1.0，主体一致性 AUC 0.625 仍弱；T5 待 OCR）· **日期**：2026-12-20
 > **适用范围**：VideoQC 的 P1–P4 全部指标、标注、reward 与报告口径以本文为准；修改需升版本号并在 §10 留痕。
 > **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`docs/metric_glossary.md`（IS/FID/FVD/CLIPSIM 术语与边界）、`VideoQC_项目执行方案.md`（阶段计划）。
 
