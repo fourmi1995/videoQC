@@ -6,7 +6,7 @@
 > 已从开源数据集 **VideoFeedback**（Apache-2.0）拉取 **60 条**视频 → 写 manifest → 指标打分 → 自动报告；
 > T1/T4/T6 像素域指标已实现；T2.1/T2.2/T3.1 用 CLIP ViT-B/32 在 CPU 实现（缺 torch/权重时自动降级 `unavailable`）；T3.2 用 Qwen2.5-VL-3B 4-bit 在 3080Ti 上实现（默认关闭）；T5（OCR）待做。
 > P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值（[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)）；
-> dev10：T2.1 区分 `subject_drift` vs `usable` AUC=0.875，T3.1 CLIP-I 未检出动作级 `semantic_mismatch`（[`results/reports/p1_t2t3_dev10.md`](results/reports/p1_t2t3_dev10.md)）；T3.2 Qwen2.5-VL-3B 4-bit 零样本区分度不足（AUC=0.50、未检出 `5000831`），工程链路可用、暂不作门禁（[`results/reports/p1_vlm_dev10.md`](results/reports/p1_vlm_dev10.md)）。
+> dev10：T2.1 区分 `subject_drift` vs `usable` AUC=0.875，T3.1 CLIP-I 未检出动作级 `semantic_mismatch`（[`results/reports/p1_t2t3_dev10.md`](results/reports/p1_t2t3_dev10.md)）；T3.2 Qwen2.5-VL-3B 零样本区分度不足（AUC=0.50、未检出 `5000831`，[`p1_vlm_dev10.md`](results/reports/p1_vlm_dev10.md)）；改用 **Qwen3-VL-4B + 12 帧 + 3 采样 + 先证据后打分** 复测：`prompt_alignment` 与数据集人工对齐分层 AUC=1.0、`5000831` 检出、usable 无误杀，但主体一致性 AUC=0.625 仍弱（[`p1_vlm_dev10_qwen3vl4b.md`](results/reports/p1_vlm_dev10_qwen3vl4b.md)）。
 
 ## 这是什么
 
@@ -56,7 +56,7 @@ VIDEOQC_VLM_MODEL=/path/to/Qwen2.5-VL-3B-Instruct python scripts/run_vlm_dev.py 
 # 在 pipeline 中默认关闭；需要时 score_video(..., vlm=True) 或 export VIDEOQC_ENABLE_VLM=1
 
 # 6) 测试（不依赖 GPU；skimage/scipy 缺失时相关用例自动跳过；T2/T3 与 T3.2 单测用 mock 无需模型权重）
-python -m unittest discover -s tests  # 36 tests
+python -m unittest discover -s tests  # 38 tests
 ```
 
 命令行概览：
@@ -130,8 +130,23 @@ python -m videoqc --list-metrics   # 列出 T1.1–T6.1 与实现状态
 | flicker `6004924` | `temporal_quality=2`，命中 flicker 标签 |
 | 标签级（semantic_mismatch） | 预测 3 条，真阳 0 / 假阳 3 |
 
-结论：GPU 4-bit 推理、抽帧、解析、标签推导与单测链路都通了，但 **Qwen2.5-VL-3B 4-bit 零样本 + 8 帧不足以做语义/主体一致性门禁**（分数几乎只在 1 和 5 两档，改 prompt 后 drift 分数还从 4 漂到 5）；`flag_below` 暂设 `null`。下一步：多次采样/自洽、先证据后打分的 rubric prompt、更多帧，或换 Qwen3-VL-4B/8B（4-bit）及 P2 LoRA 微调。
+结论：GPU 4-bit 推理、抽帧、解析、标签推导与单测链路都通了，但 **Qwen2.5-VL-3B 4-bit 零样本 + 8 帧不足以做语义/主体一致性门禁**（分数几乎只在 1 和 5 两档，改 prompt 后 drift 分数还从 4 漂到 5）；`flag_below` 暂设 `null`。
 - 详情：[`results/reports/p1_vlm_dev10.md`](results/reports/p1_vlm_dev10.md)
+
+**Qwen3-VL-4B 复测（2026-12-20，同 10 条，12 帧 + n_samples=3 + 先证据后打分，407.8s）**
+
+| 检查 | Qwen2.5-VL-3B | Qwen3-VL-4B |
+|---|---|---|
+| usable `prompt_alignment` | `[1,5,5,5]`（1 条被误杀） | `[3,5,5,5]`（无误杀） |
+| `5000831` semantic_mismatch | pa=5 未检出 | **pa=1 检出**（evidence：无大象/无坑/无挣扎） |
+| 与数据集原始 `text_to_video_alignment` 分层 | — | **AUC=1.0**（人工≤2 的 5 条 pa 1–1.5；≥3 的 5 条 pa 3–5） |
+| subject_consistency（drift vs usable） | AUC 0.500 | AUC **0.625**（仍弱，仅 `8000234` 判 1） |
+| flicker `6004924` | tq=2 命中 | tq=3.5 未命中 |
+| low_quality | 未误报 | `artifact_level` 全 5 饱和 → 10/10 误报 |
+| 解析失败样本 | 0 | 1/30（生成退化重复） |
+
+结论：证据式 prompt + 多采样 + 4B 让**语义对齐**（`prompt_alignment`）首次可用作特征/候选筛选，单标签人工 `failure_labels` 会把它在坏片上的真实次要问题误算成 FP；**主体一致性**仍不能作门禁（AUC 0.625、分数仍坍缩到 5），`flag_below` 保持 `null`。
+- 详情：[`results/reports/p1_vlm_dev10_qwen3vl4b.md`](results/reports/p1_vlm_dev10_qwen3vl4b.md)
 
 ## 目录结构
 
@@ -155,7 +170,7 @@ videoqc/
 │   ├── run_p1_report.py               # 批量打分 -> Markdown/JSON 报告
 │   ├── run_t2t3_dev.py                # T2/T3 dev10 验证 -> p1_t2t3_dev10.{md,json}
 │   └── run_vlm_dev.py                 # T3.2 VLM rubric dev10 -> p1_vlm_dev10.{md,json}
-├── tests/                # 不依赖 GPU 的单元测试（36 项；T2/T3、T3.2 单测用 mock）
+├── tests/                # 不依赖 GPU 的单元测试（38 项；T2/T3、T3.2 单测用 mock）
 ├── data/                 # raw（gitignore）/ processed/clips.jsonl（manifest 入库）
 └── results/reports/      # p1_report.md + p1_scores.json + p0 人工初判 + p1_t2t3_dev10.* + p1_vlm_dev10.*
 ```

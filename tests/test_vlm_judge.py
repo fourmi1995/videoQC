@@ -39,6 +39,20 @@ class TestPromptAndParse(unittest.TestCase):
         self.assertIn("subject_drift", text)
         self.assertIn("JSON", text)
 
+    def test_build_prompt_evidence_first(self) -> None:
+        text = build_prompt("a cat jumps", 12, RUBRIC, evidence_first=True)
+        self.assertIn("先证据、后打分", text)
+        self.assertIn('"evidence"', text)
+        self.assertIn("12 帧", text)
+        self.assertIn("subject", text)
+
+    def test_parse_evidence_field(self) -> None:
+        raw = '{"evidence": {"prompt": "只有海", "subject": "主体变了"}, "scores": {"subject_consistency": 2}, "failure_labels": [], "rationale": "x"}'
+        d = parse_judge_output(raw, RUBRIC)
+        self.assertTrue(d["parse_ok"])
+        self.assertEqual(d["evidence"]["subject"], "主体变了")
+        self.assertEqual(d["scores"], {"subject_consistency": 2.0})
+
     def test_parse_valid_json_with_fence(self) -> None:
         raw = """```json
 {"scores": {"prompt_alignment": 2, "subject_consistency": 4, "temporal_quality": 3,

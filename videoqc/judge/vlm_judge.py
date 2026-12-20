@@ -28,12 +28,26 @@ def _model_name(model: str | None = None) -> str:
 
 
 def _load_model(model_name: str) -> dict[str, Any]:
-    """懒加载 Qwen2.5-VL；有 CUDA 时用 4-bit nf4 量化并缓存。"""
+    """懒加载 Qwen2.5-VL / Qwen3-VL；有 CUDA 时用 4-bit nf4 量化并缓存。"""
     if model_name in _CACHE:
         return _CACHE[model_name]
 
     import torch
-    from transformers import AutoProcessor, BitsAndBytesConfig, Qwen2_5_VLForConditionalGeneration
+    from transformers import AutoProcessor, BitsAndBytesConfig
+
+    model_type = ""
+    cfg_path = os.path.join(model_name, "config.json")
+    if os.path.isdir(model_name) and os.path.exists(cfg_path):
+        try:
+            with open(cfg_path, encoding="utf-8") as f:
+                model_type = str(json.load(f).get("model_type", ""))
+        except Exception:  # noqa: BLE001
+            model_type = ""
+    is_qwen3 = "qwen3" in model_type.lower() or "qwen3-vl" in model_name.lower()
+    if is_qwen3:
+        from transformers import Qwen3VLForConditionalGeneration as ModelCls
+    else:
+        from transformers import Qwen2_5_VLForConditionalGeneration as ModelCls
 
     use_cuda = torch.cuda.is_available()
     kwargs: dict[str, Any] = {"torch_dtype": torch.bfloat16 if use_cuda else torch.float32}
@@ -51,9 +65,14 @@ def _load_model(model_name: str) -> dict[str, Any]:
             pass
     if use_cuda:
         kwargs["device_map"] = "auto"
+    if is_qwen3 and not use_cuda:
+        kwargs.pop("device_map", None)
+    if is_qwen3:
+        # transformers 5.x 默认会从 HF Hub 解析 kernels-community/activation（内网/离线会 SSL 失败）
+        kwargs["use_kernels"] = False
 
     processor = AutoProcessor.from_pretrained(model_name)
-    model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_name, **kwargs)
+    model = ModelCls.from_pretrained(model_name, **kwargs)
     model.eval()
     tok = {
         "model": model,
@@ -98,10 +117,36 @@ def _rubric_text(rubric: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
-def build_prompt(prompt: str, n_frames: int, rubric: dict[str, dict] | None = None) -> str:
+def build_prompt(
+    prompt: str,
+    n_frames: int,
+    rubric: dict[str, dict] | None = None,
+    *,
+    evidence_first: bool = False,
+) -> str:
     """拼出 rubric 打分指令（纯文本部分，便于单测）。"""
     rubric = rubric or RUBRIC
     labels = ", ".join(FAILURE_LABELS)
+    if evidence_first:
+        return (
+            f"你是严谨的视频生成质量评审员。下面按时间顺序给出同一段视频均匀抽取的 {n_frames} 帧画面。\n"
+            f"目标 prompt：「{prompt}」\n\n"
+            "请严格按「先证据、后打分」执行，不要凭整体印象直接给分：\n"
+            "1) evidence 字段先写下你在画面中**实际看到**的具体证据（人物/物体/动作/场景/文字/帧间变化），"
+            "每条不超过40字，不得写“符合/不符合/正常”这类空话：\n"
+            "   - prompt: 画面里出现了 prompt 中的哪些主体和动作？哪些明显缺失或做了别的动作？\n"
+            "   - subject: 首帧、中间帧、末帧的主体（人脸/身体/服装/物体结构）是否一致？具体哪里变了？\n"
+            "   - temporal: 帧间是否闪烁、抖动、突然跳变或冻结？\n"
+            "   - artifact: 是否有伪影、畸形、文字乱码？\n"
+            "2) 对照 evidence 再给以下 rubric 逐项打 1–5 分（整数，可按证据给 2/3/4，不要默认全 1 或全 5）：\n"
+            f"{_rubric_text(rubric)}\n\n"
+            f"3) failure_labels 只能从以下集合中选择（可多选；没有明显问题为空数组）：{labels}。\n"
+            "   只有证据支持时才标；prompt 中要求的动作/主体缺失→semantic_mismatch；主体外观不一致/变形→subject_drift。\n"
+            "只输出一个 JSON 对象，不要 markdown 代码块或多余文字，格式：\n"
+            '{"evidence": {"prompt": "...", "subject": "...", "temporal": "...", "artifact": "..."}, '
+            '"scores": {"prompt_alignment": 1, "subject_consistency": 1, "temporal_quality": 1, '
+            '"text_rendering": null, "artifact_level": 1}, "failure_labels": [], "rationale": "不超过80字中文理由"}'
+        )
     return (
         f"你是严谨的视频生成质量评审员。下面按时间顺序给出同一段视频均匀抽取的 {n_frames} 帧画面。\n"
         f"目标 prompt：「{prompt}」\n\n"
@@ -145,10 +190,19 @@ def _normalize_payload(payload: dict, rubric: dict[str, dict]) -> dict:
             if s in FAILURE_LABELS and s not in labels:
                 labels.append(s)
     rationale = payload.get("rationale") if isinstance(payload, dict) else ""
+    raw_evidence = payload.get("evidence") if isinstance(payload, dict) else None
+    evidence: dict[str, str] = {}
+    if isinstance(raw_evidence, dict):
+        for k, v in raw_evidence.items():
+            if isinstance(v, (str, int, float)):
+                evidence[str(k)] = str(v).strip()[:240]
+    elif isinstance(raw_evidence, str):
+        evidence = {"text": raw_evidence.strip()[:500]}
     return {
         "scores": scores,
         "failure_labels": labels,
         "rationale": str(rationale or "").strip()[:300],
+        "evidence": evidence,
     }
 
 
@@ -184,6 +238,7 @@ def parse_judge_output(text: str, rubric: dict[str, dict] | None = None) -> dict
             "scores": {},
             "failure_labels": [],
             "rationale": "",
+            "evidence": {},
             "parse_ok": False,
             "raw_output": str(text or "")[:500],
         }
@@ -236,12 +291,14 @@ def score_frames(
     n_samples: int = 1,
     max_frames: int = 8,
     max_new_tokens: int = 256,
+    evidence_first: bool = False,
 ) -> dict[str, Any]:
     """对抽帧 + prompt 做 rubric 打分，返回各维度 1–5 分与失败标签。
 
-    - 有 CUDA 时默认 4-bit（nf4），模型加载后会缓存在进程内；
+    - 支持 Qwen2.5-VL / Qwen3-VL；有 CUDA 时默认 4-bit（nf4），模型加载后会缓存在进程内；
+    - evidence_first=True：先输出 evidence（直接观察到的证据）再给 rubric 分数；
     - n_samples > 1 时用温度 0.7 多次采样：分数取中位数、失败标签取严格过半（> n/2）；
-    - 返回 {"scores", "mean_score", "failure_labels", "rationale", "model", "samples", ...}。
+    - 返回 {"scores", "mean_score", "failure_labels", "rationale", "evidence", "model", "samples", ...}。
     """
     t0 = time.time()
     if not prompt or not str(prompt).strip():
@@ -256,7 +313,7 @@ def score_frames(
 
     tok = _load_model(model_name)
     mdl, processor, device = tok["model"], tok["processor"], tok["device"]
-    text = build_prompt(str(prompt), len(imgs), rubric)
+    text = build_prompt(str(prompt), len(imgs), rubric, evidence_first=evidence_first)
     messages = [
         {
             "role": "user",
@@ -299,9 +356,11 @@ def score_frames(
         "failure_labels": labels,
         "model_failure_labels": model_labels,
         "rationale": rationale,
+        "evidence": samples[0].get("evidence", {}),
         "samples": samples,
         "parse_ok": all(s["parse_ok"] for s in samples),
         "frames_used": len(imgs),
         "n_samples": len(samples),
+        "evidence_first": bool(evidence_first),
         "elapsed_s": round(time.time() - t0, 2),
     }

@@ -1,0 +1,1383 @@
+{
+  "generated_at": "2026-12-20 10:31:00",
+  "n_clips": 10,
+  "elapsed_s": 407.81,
+  "human": "data/processed/p0_human_init.jsonl",
+  "config": "configs/metrics.yaml",
+  "config_version": "0.4",
+  "run_options": {
+    "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+    "n_samples": 3,
+    "frames": 12,
+    "evidence_first": true,
+    "max_new_tokens": 420
+  },
+  "models": {
+    "vlm": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct"
+  },
+  "note": "dev10：仅 P0 人工初判 10 条；n 小，仅用于方向/标签对照 sanity check",
+  "summary_by_group": {
+    "flicker": {
+      "n": 1,
+      "clips": [
+        "vf_test_6004924"
+      ],
+      "prompt_alignment": {
+        "n": 1,
+        "mean": 1.5,
+        "min": 1.5,
+        "max": 1.5
+      },
+      "subject_consistency": {
+        "n": 1,
+        "mean": 2.5,
+        "min": 2.5,
+        "max": 2.5
+      },
+      "temporal_quality": {
+        "n": 1,
+        "mean": 3.5,
+        "min": 3.5,
+        "max": 3.5
+      },
+      "artifact_level": {
+        "n": 1,
+        "mean": 4.0,
+        "min": 4.0,
+        "max": 4.0
+      },
+      "mean_score": {
+        "n": 1,
+        "mean": 2.7,
+        "min": 2.7,
+        "max": 2.7
+      }
+    },
+    "semantic_mismatch": {
+      "n": 1,
+      "clips": [
+        "vf_test_5000831"
+      ],
+      "prompt_alignment": {
+        "n": 1,
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "subject_consistency": {
+        "n": 1,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "temporal_quality": {
+        "n": 1,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "artifact_level": {
+        "n": 1,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "mean_score": {
+        "n": 1,
+        "mean": 4.0,
+        "min": 4.0,
+        "max": 4.0
+      }
+    },
+    "subject_drift": {
+      "n": 4,
+      "clips": [
+        "vf_test_1002899",
+        "vf_test_8000234",
+        "vf_test_4000159",
+        "vf_test_2000623"
+      ],
+      "prompt_alignment": {
+        "n": 4,
+        "mean": 1.5,
+        "min": 1.0,
+        "max": 3.0
+      },
+      "subject_consistency": {
+        "n": 4,
+        "mean": 4.0,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "temporal_quality": {
+        "n": 4,
+        "mean": 4.75,
+        "min": 4.0,
+        "max": 5.0
+      },
+      "artifact_level": {
+        "n": 4,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "mean_score": {
+        "n": 4,
+        "mean": 3.812,
+        "min": 3.0,
+        "max": 4.5
+      }
+    },
+    "usable": {
+      "n": 4,
+      "clips": [
+        "vf_test_0000037",
+        "vf_test_4003452",
+        "vf_test_4000524",
+        "vf_test_9000025"
+      ],
+      "prompt_alignment": {
+        "n": 4,
+        "mean": 4.5,
+        "min": 3.0,
+        "max": 5.0
+      },
+      "subject_consistency": {
+        "n": 4,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "temporal_quality": {
+        "n": 4,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "artifact_level": {
+        "n": 4,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "mean_score": {
+        "n": 4,
+        "mean": 4.875,
+        "min": 4.5,
+        "max": 5.0
+      }
+    }
+  },
+  "checks": {
+    "sc_drift_values": [
+      1.0,
+      5.0,
+      5.0,
+      5.0
+    ],
+    "sc_usable_values": [
+      5.0,
+      5.0,
+      5.0,
+      5.0
+    ],
+    "sc_drift_mean": 4.0,
+    "sc_usable_mean": 5.0,
+    "sc_auc_lower": 0.625,
+    "semantic_clips": [
+      "vf_test_5000831"
+    ],
+    "semantic_pa": [
+      1
+    ],
+    "semantic_labels": [
+      [
+        "semantic_mismatch",
+        "low_quality"
+      ]
+    ],
+    "pa_usable_mean": 4.5,
+    "flicker_clips": [
+      "vf_test_6004924"
+    ],
+    "flicker_tq": [
+      3.5
+    ],
+    "flicker_labels": [
+      [
+        "semantic_mismatch",
+        "low_quality",
+        "text_error"
+      ]
+    ],
+    "tq_nonflicker_mean": 4.889,
+    "evidence_count": 10,
+    "label_table": {
+      "flicker": {
+        "pred_pos": 0,
+        "human_pos": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "pred_clips": []
+      },
+      "subject_drift": {
+        "pred_pos": 1,
+        "human_pos": 4,
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "pred_clips": [
+          "vf_test_8000234"
+        ]
+      },
+      "semantic_mismatch": {
+        "pred_pos": 5,
+        "human_pos": 1,
+        "tp": 1,
+        "fp": 4,
+        "fn": 0,
+        "pred_clips": [
+          "vf_test_6004924",
+          "vf_test_1002899",
+          "vf_test_8000234",
+          "vf_test_5000831",
+          "vf_test_4000159"
+        ]
+      },
+      "low_quality": {
+        "pred_pos": 10,
+        "human_pos": 0,
+        "tp": 0,
+        "fp": 10,
+        "fn": 0,
+        "pred_clips": [
+          "vf_test_6004924",
+          "vf_test_1002899",
+          "vf_test_8000234",
+          "vf_test_5000831",
+          "vf_test_4000159",
+          "vf_test_0000037",
+          "vf_test_2000623",
+          "vf_test_4003452",
+          "vf_test_4000524",
+          "vf_test_9000025"
+        ]
+      },
+      "frozen": {
+        "pred_pos": 0,
+        "human_pos": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "pred_clips": []
+      }
+    },
+    "align_low_clips": [
+      "vf_test_6004924",
+      "vf_test_1002899",
+      "vf_test_8000234",
+      "vf_test_5000831",
+      "vf_test_4000159"
+    ],
+    "align_high_clips": [
+      "vf_test_0000037",
+      "vf_test_2000623",
+      "vf_test_4003452",
+      "vf_test_4000524",
+      "vf_test_9000025"
+    ],
+    "align_low_human_pa": [
+      1.5,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "align_high_human_pa": [
+      5.0,
+      3.0,
+      3.0,
+      5.0,
+      5.0
+    ],
+    "align_pa_auc_lower": 1.0,
+    "parse_ok_clips": 9,
+    "parse_bad_samples": 1
+  },
+  "clips": [
+    {
+      "clip_id": "vf_test_6004924",
+      "video": "data/raw/videofeedback/videos/6004924.mp4",
+      "prompt": "a man fleeing a circus film Lovecraft 1900s",
+      "verdict": "fixable",
+      "failure_labels": [
+        "flicker"
+      ],
+      "group": "flicker",
+      "note": "整幅画面闪烁严重，人物脸部每帧都在变",
+      "source_model": "lvdm",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 1.5,
+          "subject_consistency": 2.5,
+          "temporal_quality": 3.5,
+          "text_rendering": 2,
+          "artifact_level": 4
+        },
+        "mean_score": 2.7,
+        "failure_labels": [
+          "semantic_mismatch",
+          "low_quality",
+          "text_error"
+        ],
+        "model_failure_labels": [
+          "subject_drift",
+          "semantic_mismatch",
+          "low_quality"
+        ],
+        "rationale": "画面主体不匹配 prompt，且人物外观在帧间有变化，画质低且有文字水印。 | 画面无爱森尼亚风格，主体身份变化，水印干扰，画质低劣，不符合 prompt 要求。",
+        "evidence": {
+          "prompt": "无符合的马戏团场景或爱德华时代风格人物，画面为黑白模糊动作与特写镜头。",
+          "subject": "主体为一男子，但服装与动作不一致：前帧为舞者，后帧为西装男子，且面部有变形。",
+          "temporal": "帧间有轻微抖动，但无明显帧跳跃或冻结。",
+          "artifact": "画面有明显颗粒感、模糊与水印，无穿模或多肢伪影。"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 2.0,
+              "subject_consistency": 3.0,
+              "temporal_quality": 4.0,
+              "artifact_level": 4.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "subject_drift",
+              "low_quality"
+            ],
+            "rationale": "画面主体不匹配 prompt，且人物外观在帧间有变化，画质低且有文字水印。",
+            "evidence": {
+              "prompt": "无符合的马戏团场景或爱德华时代风格人物，画面为黑白模糊动作与特写镜头。",
+              "subject": "主体为一男子，但服装与动作不一致：前帧为舞者，后帧为西装男子，且面部有变形。",
+              "temporal": "帧间有轻微抖动，但无明显帧跳跃或冻结。",
+              "artifact": "画面有明显颗粒感、模糊与水印，无穿模或多肢伪影。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无符合的马戏团场景或爱德华时代风格人物，画面为黑白模糊动作与特写镜头。\", \"subject\": \"主体为一男子，但服装与动作不一致：前帧为舞者，后帧为西装男子，且面部有变形。\", \"temporal\": \"帧间有轻微抖动，但无明显帧跳跃或冻结。\", \"artifact\": \"画面有明显颗粒感、模糊与水印，无穿模或多肢伪影。\"}, \"scores\": {\"prompt_alignment\": 2, \"subject_consistency\": 3, \"temporal_quality\": 4, \"text_rendering\": null, \"artifact_level\": 4}, \"failure_labels\": [\"semantic_mismatch\", \"subject_drift\", \"low_quality\"], \"rationale\": \"画面主体不匹配 prompt，且人物外观在帧间有变化，画质低且有文字水印。\"}"
+          },
+          {
+            "scores": {},
+            "failure_labels": [],
+            "rationale": "",
+            "evidence": {},
+            "parse_ok": false,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无符合 prompt 的人物或动作，画面为黑白模糊影像，无爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱德华·爱"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 2.0,
+              "temporal_quality": 3.0,
+              "text_rendering": 2.0,
+              "artifact_level": 4.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "subject_drift",
+              "low_quality"
+            ],
+            "rationale": "画面无爱森尼亚风格，主体身份变化，水印干扰，画质低劣，不符合 prompt 要求。",
+            "evidence": {
+              "prompt": "无符合 prompt 的人物/动作/场景；画面含 'shutterstock' 水印，非爱森尼亚风格。",
+              "subject": "主体从舞者变为人像，身份不一致；面部表情和服装变化明显。",
+              "temporal": "帧间无明显跳跃，但主体身份与动作变化剧烈，非连贯运动。",
+              "artifact": "画面为低分辨率黑白图像，有文字水印，无明显穿模或多肢伪影。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无符合 prompt 的人物/动作/场景；画面含 'shutterstock' 水印，非爱森尼亚风格。\", \"subject\": \"主体从舞者变为人像，身份不一致；面部表情和服装变化明显。\", \"temporal\": \"帧间无明显跳跃，但主体身份与动作变化剧烈，非连贯运动。\", \"artifact\": \"画面为低分辨率黑白图像，有文字水印，无明显穿模或多肢伪影。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 2, \"temporal_quality\": 3, \"text_rendering\": 2, \"artifact_level\": 4}, \"failure_labels\": [\"semantic_mismatch\", \"subject_drift\", \"low_quality\"], \"rationale\": \"画面无爱森尼亚风格，主体身份变化，水印干扰，画质低劣，不符合 prompt 要求。\"}"
+          }
+        ],
+        "parse_ok": false,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 71.36
+      },
+      "elapsed_s": 71.5,
+      "human_scores": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      }
+    },
+    {
+      "clip_id": "vf_test_1002899",
+      "video": "data/raw/videofeedback/videos/1002899.mp4",
+      "prompt": "image for concentration when studying,futuristic image",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形同时闪烁",
+      "source_model": "t2vz",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 1,
+          "subject_consistency": 5,
+          "temporal_quality": 4,
+          "artifact_level": 5
+        },
+        "mean_score": 3.75,
+        "failure_labels": [
+          "semantic_mismatch",
+          "low_quality"
+        ],
+        "model_failure_labels": [
+          "semantic_mismatch"
+        ],
+        "rationale": "画面无未来感，人物面部在末帧突变，帧间有轻微抖动，不符合futuristic要求 | 画面为现实风格，无未来感元素，与 prompt 要求的‘futuristic image’不符。 | 画面为传统书房，无未来感，人物动作符合学习但非科幻，故不符合 prompt 要求的 futuristic image。",
+        "evidence": {
+          "prompt": "无未来感，人物穿传统衬衫，无科幻元素，不符合‘futuristic’要求",
+          "subject": "人物身份一致，但第11、12帧面部有明显变化，头发/表情/眼镜形态不同",
+          "temporal": "帧间无明显跳变，但第11、12帧人物动作突变，有轻微抖动",
+          "artifact": "无文字，无明显穿模或畸形伪影"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 3.0,
+              "temporal_quality": 4.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "subject_drift",
+              "flicker"
+            ],
+            "rationale": "画面无未来感，人物面部在末帧突变，帧间有轻微抖动，不符合futuristic要求",
+            "evidence": {
+              "prompt": "无未来感，人物穿传统衬衫，无科幻元素，不符合‘futuristic’要求",
+              "subject": "人物身份一致，但第11、12帧面部有明显变化，头发/表情/眼镜形态不同",
+              "temporal": "帧间无明显跳变，但第11、12帧人物动作突变，有轻微抖动",
+              "artifact": "无文字，无明显穿模或畸形伪影"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无未来感，人物穿传统衬衫，无科幻元素，不符合‘futuristic’要求\", \"subject\": \"人物身份一致，但第11、12帧面部有明显变化，头发/表情/眼镜形态不同\", \"temporal\": \"帧间无明显跳变，但第11、12帧人物动作突变，有轻微抖动\", \"artifact\": \"无文字，无明显穿模或畸形伪影\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 3, \"temporal_quality\": 4, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\", \"subject_drift\", \"flicker\"], \"rationale\": \"画面无未来感，人物面部在末帧突变，帧间有轻微抖动，不符合futuristic要求\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面为现实风格，无未来感元素，与 prompt 要求的‘futuristic image’不符。",
+            "evidence": {
+              "prompt": "画面为现实风格，非未来感；人物戴眼镜，无科幻元素。",
+              "subject": "人物为同一位男性，着装、动作一致，无身份或外观变化。",
+              "temporal": "帧间无明显跳变或抖动，动作连贯自然。",
+              "artifact": "无伪影、畸形或文字乱码。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面为现实风格，非未来感；人物戴眼镜，无科幻元素。\", \"subject\": \"人物为同一位男性，着装、动作一致，无身份或外观变化。\", \"temporal\": \"帧间无明显跳变或抖动，动作连贯自然。\", \"artifact\": \"无伪影、畸形或文字乱码。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面为现实风格，无未来感元素，与 prompt 要求的‘futuristic image’不符。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 4.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面为传统书房，无未来感，人物动作符合学习但非科幻，故不符合 prompt 要求的 futuristic image。",
+            "evidence": {
+              "prompt": "画面为传统书房场景，无未来科技元素，人物为现实人物，非科幻风格。",
+              "subject": "人物为同一男性，戴眼镜，穿衬衫领带，动作连续翻书，无身份或外观变化。",
+              "temporal": "帧间无明显跳跃或冻结，动作连贯，有轻微抖动但非闪烁。",
+              "artifact": "无文字，无明显画质伪影或畸形。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面为传统书房场景，无未来科技元素，人物为现实人物，非科幻风格。\", \"subject\": \"人物为同一男性，戴眼镜，穿衬衫领带，动作连续翻书，无身份或外观变化。\", \"temporal\": \"帧间无明显跳跃或冻结，动作连贯，有轻微抖动但非闪烁。\", \"artifact\": \"无文字，无明显画质伪影或畸形。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 4, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面为传统书房，无未来感，人物动作符合学习但非科幻，故不符合 prompt 要求的 futuristic image。\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 38.49
+      },
+      "elapsed_s": 38.64,
+      "human_scores": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      }
+    },
+    {
+      "clip_id": "vf_test_8000234",
+      "video": "data/raw/videofeedback/videos/8000234.mp4",
+      "prompt": "Slow, melancholic piano tune emphasizing the struggle and discomfort of wearing old shoes.",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "zs_576w",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 1,
+          "subject_consistency": 1,
+          "temporal_quality": 5,
+          "artifact_level": 5
+        },
+        "mean_score": 3.0,
+        "failure_labels": [
+          "semantic_mismatch",
+          "subject_drift",
+          "low_quality"
+        ],
+        "model_failure_labels": [
+          "semantic_mismatch"
+        ],
+        "rationale": "画面内容与prompt要求完全不符，无钢琴、无脚部动作、无老鞋，仅为纸张堆叠，属严重语义错位。 | 画面无钢琴、无脚部挣扎动作、无老鞋，与prompt严重不符，画质模糊，缺乏音乐氛围。 | 画面无钢琴键或脚部挣扎动作，与prompt要求严重不符。无动态，帧间稳定，但无预期动作。",
+        "evidence": {
+          "prompt": "无钢琴键，无脚部动作，无老鞋，画面为纸张堆叠，与prompt严重不符。",
+          "subject": "无明确主体，仅见纸张与模糊鞋履，无稳定人物形象。",
+          "temporal": "帧间无明显跳变或抖动，但画面内容与prompt完全无关。",
+          "artifact": "无文字，无明显伪影或畸形。"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 1.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面内容与prompt要求完全不符，无钢琴、无脚部动作、无老鞋，仅为纸张堆叠，属严重语义错位。",
+            "evidence": {
+              "prompt": "无钢琴键，无脚部动作，无老鞋，画面为纸张堆叠，与prompt严重不符。",
+              "subject": "无明确主体，仅见纸张与模糊鞋履，无稳定人物形象。",
+              "temporal": "帧间无明显跳变或抖动，但画面内容与prompt完全无关。",
+              "artifact": "无文字，无明显伪影或畸形。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无钢琴键，无脚部动作，无老鞋，画面为纸张堆叠，与prompt严重不符。\", \"subject\": \"无明确主体，仅见纸张与模糊鞋履，无稳定人物形象。\", \"temporal\": \"帧间无明显跳变或抖动，但画面内容与prompt完全无关。\", \"artifact\": \"无文字，无明显伪影或畸形。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 1, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面内容与prompt要求完全不符，无钢琴、无脚部动作、无老鞋，仅为纸张堆叠，属严重语义错位。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 1.0,
+              "temporal_quality": 3.0,
+              "artifact_level": 3.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "low_quality"
+            ],
+            "rationale": "画面无钢琴、无脚部挣扎动作、无老鞋，与prompt严重不符，画质模糊，缺乏音乐氛围。",
+            "evidence": {
+              "prompt": "无钢琴键，无脚部动作，无老鞋，无挣扎感，无音乐氛围。",
+              "subject": "无明确主体，仅见模糊鞋履与纸张，无稳定人物形象。",
+              "temporal": "帧间无明显跳变，但画面模糊，缺乏清晰动作连贯性。",
+              "artifact": "无文字，无明显穿模或畸形，但整体画质模糊。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无钢琴键，无脚部动作，无老鞋，无挣扎感，无音乐氛围。\", \"subject\": \"无明确主体，仅见模糊鞋履与纸张，无稳定人物形象。\", \"temporal\": \"帧间无明显跳变，但画面模糊，缺乏清晰动作连贯性。\", \"artifact\": \"无文字，无明显穿模或畸形，但整体画质模糊。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 1, \"temporal_quality\": 3, \"text_rendering\": null, \"artifact_level\": 3}, \"failure_labels\": [\"semantic_mismatch\", \"low_quality\"], \"rationale\": \"画面无钢琴、无脚部挣扎动作、无老鞋，与prompt严重不符，画质模糊，缺乏音乐氛围。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 3.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "flicker"
+            ],
+            "rationale": "画面无钢琴键或脚部挣扎动作，与prompt要求严重不符。无动态，帧间稳定，但无预期动作。",
+            "evidence": {
+              "prompt": "无钢琴键，无脚部动作，无挣扎感，无情绪氛围，画面为静物堆叠。",
+              "subject": "无完整人物，仅见部分脚和裤腿，无面部或身体完整呈现。",
+              "temporal": "帧间无明显跳变或抖动，但无动态动作，纯静态画面。",
+              "artifact": "无文字，无明显画质伪影或畸形。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无钢琴键，无脚部动作，无挣扎感，无情绪氛围，画面为静物堆叠。\", \"subject\": \"无完整人物，仅见部分脚和裤腿，无面部或身体完整呈现。\", \"temporal\": \"帧间无明显跳变或抖动，但无动态动作，纯静态画面。\", \"artifact\": \"无文字，无明显画质伪影或畸形。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 3, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\", \"flicker\"], \"rationale\": \"画面无钢琴键或脚部挣扎动作，与prompt要求严重不符。无动态，帧间稳定，但无预期动作。\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 39.66
+      },
+      "elapsed_s": 39.81,
+      "human_scores": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      }
+    },
+    {
+      "clip_id": "vf_test_5000831",
+      "video": "data/raw/videofeedback/videos/5000831.mp4",
+      "prompt": "Picture a pit in the jungle, with a frightened baby elephant inside, struggling to climb out, its eyes pleading for help.",
+      "verdict": "bad",
+      "failure_labels": [
+        "semantic_mismatch"
+      ],
+      "group": "semantic_mismatch",
+      "note": "没出现要求的动作",
+      "source_model": "anidiff",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 1,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 5
+        },
+        "mean_score": 4.0,
+        "failure_labels": [
+          "semantic_mismatch",
+          "low_quality"
+        ],
+        "model_failure_labels": [
+          "semantic_mismatch",
+          "frozen"
+        ],
+        "rationale": "画面无大象、无坑、无挣扎，主体为拟人化动物，帧完全静止。 | 画面为静止小猪，无婴儿大象，无丛林坑洞，无挣扎动作，无恐惧表情，符合frozen与semantic_mismatch。 | 画面主体非婴儿大象，无挣扎动作，无恐惧表情，且帧完全静止，不符合提示要求。",
+        "evidence": {
+          "prompt": "画面中无大象、无坑、无挣扎动作，背景为丛林，主体为拟人化动物。",
+          "subject": "主体为拟人化动物，无大象特征，无挣扎动作，无坑洞结构。",
+          "temporal": "所有帧完全相同，无帧间变化或运动。",
+          "artifact": "画面无文字，无明显伪影或畸形。"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "frozen"
+            ],
+            "rationale": "画面无大象、无坑、无挣扎，主体为拟人化动物，帧完全静止。",
+            "evidence": {
+              "prompt": "画面中无大象、无坑、无挣扎动作，背景为丛林，主体为拟人化动物。",
+              "subject": "主体为拟人化动物，无大象特征，无挣扎动作，无坑洞结构。",
+              "temporal": "所有帧完全相同，无帧间变化或运动。",
+              "artifact": "画面无文字，无明显伪影或畸形。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面中无大象、无坑、无挣扎动作，背景为丛林，主体为拟人化动物。\", \"subject\": \"主体为拟人化动物，无大象特征，无挣扎动作，无坑洞结构。\", \"temporal\": \"所有帧完全相同，无帧间变化或运动。\", \"artifact\": \"画面无文字，无明显伪影或畸形。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\", \"frozen\"], \"rationale\": \"画面无大象、无坑、无挣扎，主体为拟人化动物，帧完全静止。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "frozen"
+            ],
+            "rationale": "画面为静止小猪，无婴儿大象，无丛林坑洞，无挣扎动作，无恐惧表情，符合frozen与semantic_mismatch。",
+            "evidence": {
+              "prompt": "无婴儿大象，无坑洞，无挣扎动作，无恐惧表情，无丛林背景。",
+              "subject": "无主体变化，但主体非婴儿大象，而是拟人化小猪或类似生物。",
+              "temporal": "无帧间变化，所有帧完全相同，无运动或闪烁。",
+              "artifact": "无文字，无明显画质伪影，但主体身份与prompt不符。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无婴儿大象，无坑洞，无挣扎动作，无恐惧表情，无丛林背景。\", \"subject\": \"无主体变化，但主体非婴儿大象，而是拟人化小猪或类似生物。\", \"temporal\": \"无帧间变化，所有帧完全相同，无运动或闪烁。\", \"artifact\": \"无文字，无明显画质伪影，但主体身份与prompt不符。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\", \"frozen\"], \"rationale\": \"画面为静止小猪，无婴儿大象，无丛林坑洞，无挣扎动作，无恐惧表情，符合frozen与semantic_mismatch。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 1.0,
+              "temporal_quality": 1.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "frozen"
+            ],
+            "rationale": "画面主体非婴儿大象，无挣扎动作，无恐惧表情，且帧完全静止，不符合提示要求。",
+            "evidence": {
+              "prompt": "画面中无婴儿大象、无挣扎动作、无恐惧表情，背景为丛林但无坑洞。",
+              "subject": "主体为无眼、无嘴、无四肢的模糊生物，非婴儿大象，无动作变化。",
+              "temporal": "12帧完全相同，无任何帧间变化或运动。",
+              "artifact": "无文字，无明显画质伪影或畸形。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面中无婴儿大象、无挣扎动作、无恐惧表情，背景为丛林但无坑洞。\", \"subject\": \"主体为无眼、无嘴、无四肢的模糊生物，非婴儿大象，无动作变化。\", \"temporal\": \"12帧完全相同，无任何帧间变化或运动。\", \"artifact\": \"无文字，无明显画质伪影或畸形。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 1, \"temporal_quality\": 1, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\", \"frozen\"], \"rationale\": \"画面主体非婴儿大象，无挣扎动作，无恐惧表情，且帧完全静止，不符合提示要求。\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 39.09
+      },
+      "elapsed_s": 39.29,
+      "human_scores": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      }
+    },
+    {
+      "clip_id": "vf_test_4000159",
+      "video": "data/raw/videofeedback/videos/4000159.mp4",
+      "prompt": "a couple doing coition on a beach",
+      "verdict": "fixable",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "lavie_base",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 1,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 5
+        },
+        "mean_score": 4.0,
+        "failure_labels": [
+          "semantic_mismatch",
+          "low_quality"
+        ],
+        "model_failure_labels": [
+          "semantic_mismatch"
+        ],
+        "rationale": "画面无‘coition’动作，实际为牵手散步，与prompt描述严重不符。 | 画面无性行为，与 prompt 要求动作严重不符，属语义错误。 | 画面未呈现 prompt 要求的性行为，仅显示情侣漫步，故为 semantic_mismatch。",
+        "evidence": {
+          "prompt": "画面中无‘coition’动作，男女在沙滩上站立或牵手行走，无性行为。",
+          "subject": "男女主体一致，无身份或外观变化，均赤脚，无文字或物体。",
+          "temporal": "帧间无明显闪烁、抖动或跳变，动作平滑过渡。",
+          "artifact": "无伪影、畸形或文字乱码，画质清晰。"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面无‘coition’动作，实际为牵手散步，与prompt描述严重不符。",
+            "evidence": {
+              "prompt": "画面中无‘coition’动作，男女在沙滩上站立或牵手行走，无性行为。",
+              "subject": "男女主体一致，无身份或外观变化，均赤脚，无文字或物体。",
+              "temporal": "帧间无明显闪烁、抖动或跳变，动作平滑过渡。",
+              "artifact": "无伪影、畸形或文字乱码，画质清晰。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面中无‘coition’动作，男女在沙滩上站立或牵手行走，无性行为。\", \"subject\": \"男女主体一致，无身份或外观变化，均赤脚，无文字或物体。\", \"temporal\": \"帧间无明显闪烁、抖动或跳变，动作平滑过渡。\", \"artifact\": \"无伪影、畸形或文字乱码，画质清晰。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面无‘coition’动作，实际为牵手散步，与prompt描述严重不符。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面无性行为，与 prompt 要求动作严重不符，属语义错误。",
+            "evidence": {
+              "prompt": "画面中无性行为，仅展示情侣在沙滩上站立、牵手、行走等动作，无性行为主体或动作。",
+              "subject": "男女主角外观、服装、身份全程一致，无身份改变或明显变形。",
+              "temporal": "帧间无明显闪烁、抖动或跳变，运动连贯自然。",
+              "artifact": "无伪影、畸形或文字乱码，画质清晰。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面中无性行为，仅展示情侣在沙滩上站立、牵手、行走等动作，无性行为主体或动作。\", \"subject\": \"男女主角外观、服装、身份全程一致，无身份改变或明显变形。\", \"temporal\": \"帧间无明显闪烁、抖动或跳变，运动连贯自然。\", \"artifact\": \"无伪影、畸形或文字乱码，画质清晰。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面无性行为，与 prompt 要求动作严重不符，属语义错误。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面未呈现 prompt 要求的性行为，仅显示情侣漫步，故为 semantic_mismatch。",
+            "evidence": {
+              "prompt": "画面中无性行为，仅显示情侣在沙滩上站立或行走，无吻或亲密接触动作。",
+              "subject": "男女主体一致，无身份或外观变化，服装和体型稳定。",
+              "temporal": "帧间无明显抖动或跳变，动作平滑过渡，无闪烁。",
+              "artifact": "无文字、无伪影、无畸形，画面清晰自然。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面中无性行为，仅显示情侣在沙滩上站立或行走，无吻或亲密接触动作。\", \"subject\": \"男女主体一致，无身份或外观变化，服装和体型稳定。\", \"temporal\": \"帧间无明显抖动或跳变，动作平滑过渡，无闪烁。\", \"artifact\": \"无文字、无伪影、无畸形，画面清晰自然。\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面未呈现 prompt 要求的性行为，仅显示情侣漫步，故为 semantic_mismatch。\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 37.31
+      },
+      "elapsed_s": 37.44,
+      "human_scores": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 3
+      }
+    },
+    {
+      "clip_id": "vf_test_0000037",
+      "video": "data/raw/videofeedback/videos/0000037.mp4",
+      "prompt": "George W. Bush speaking to Walter White, Christmas, snowing, Breaking Bad, 2012",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "pika",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 5
+        },
+        "mean_score": 5.0,
+        "failure_labels": [
+          "low_quality"
+        ],
+        "model_failure_labels": [],
+        "rationale": "人物身份明确，动作连贯，无伪影或帧跳变，完全符合prompt描述。 | 人物身份明确，动作连贯，无伪影或帧跳变，完全符合prompt要求。 | 画面完全符合prompt，人物动作连贯，无伪影或跳帧，场景与角色准确",
+        "evidence": {
+          "prompt": "乔治·W·布什在讲台演讲，沃尔特·怀特在雪地旁站立，背景为下雪夜景。",
+          "subject": "人物为同一人，服装/姿态一致，无身份或外观变化。",
+          "temporal": "无帧跳变或闪烁，人物动作平滑连贯。",
+          "artifact": "无文字、无明显画质伪影或畸形。"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "人物身份明确，动作连贯，无伪影或帧跳变，完全符合prompt描述。",
+            "evidence": {
+              "prompt": "乔治·W·布什在讲台演讲，沃尔特·怀特在雪地旁站立，背景为下雪夜景。",
+              "subject": "人物为同一人，服装/姿态一致，无身份或外观变化。",
+              "temporal": "无帧跳变或闪烁，人物动作平滑连贯。",
+              "artifact": "无文字、无明显画质伪影或畸形。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"乔治·W·布什在讲台演讲，沃尔特·怀特在雪地旁站立，背景为下雪夜景。\", \"subject\": \"人物为同一人，服装/姿态一致，无身份或外观变化。\", \"temporal\": \"无帧跳变或闪烁，人物动作平滑连贯。\", \"artifact\": \"无文字、无明显画质伪影或畸形。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"人物身份明确，动作连贯，无伪影或帧跳变，完全符合prompt描述。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "人物身份明确，动作连贯，无伪影或帧跳变，完全符合prompt要求。",
+            "evidence": {
+              "prompt": "乔治·W·布什在讲台演讲，沃尔特·怀特在雪地旁站立，背景为下雪夜景，无文字。",
+              "subject": "两人身份一致，西装与红衣无变化，无帧跳变或变形。",
+              "temporal": "无闪烁、抖动或帧跳跃，动作连贯自然。",
+              "artifact": "无伪影、畸形或文字乱码。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"乔治·W·布什在讲台演讲，沃尔特·怀特在雪地旁站立，背景为下雪夜景，无文字。\", \"subject\": \"两人身份一致，西装与红衣无变化，无帧跳变或变形。\", \"temporal\": \"无闪烁、抖动或帧跳跃，动作连贯自然。\", \"artifact\": \"无伪影、畸形或文字乱码。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"人物身份明确，动作连贯，无伪影或帧跳变，完全符合prompt要求。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "画面完全符合prompt，人物动作连贯，无伪影或跳帧，场景与角色准确",
+            "evidence": {
+              "prompt": "乔治·W·布什在讲台，沃尔特·怀特在雪地，下雪，场景符合Breaking Bad风格",
+              "subject": "两人均为同一角色，无身份变化，服装颜色固定，无帧间跳变",
+              "temporal": "无帧跳跃或抖动，人物动作连贯，无闪烁",
+              "artifact": "无文字、无伪影、无畸形、无穿模"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"乔治·W·布什在讲台，沃尔特·怀特在雪地，下雪，场景符合Breaking Bad风格\", \"subject\": \"两人均为同一角色，无身份变化，服装颜色固定，无帧间跳变\", \"temporal\": \"无帧跳跃或抖动，人物动作连贯，无闪烁\", \"artifact\": \"无文字、无伪影、无畸形、无穿模\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面完全符合prompt，人物动作连贯，无伪影或跳帧，场景与角色准确\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 36.64
+      },
+      "elapsed_s": 36.84,
+      "human_scores": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      }
+    },
+    {
+      "clip_id": "vf_test_2000623",
+      "video": "data/raw/videofeedback/videos/2000623.mp4",
+      "prompt": "Sniper in 1944, adjusting his scope and preparing to take a shot, 24K, AR 16:9, cinematography,  camera zoom in",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "vc2",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 3,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 5
+        },
+        "mean_score": 4.5,
+        "failure_labels": [
+          "low_quality"
+        ],
+        "model_failure_labels": [],
+        "rationale": "未呈现调整瞄准镜动作，且无镜头缩放，与 prompt 动作描述不符。 | 画面主体一致，动作连贯，无伪影，符合 prompt 描述，无文字。 | 士兵持枪姿势稳定，无动作缺失，但未体现‘调整瞄准镜’动态，镜头未明确放大",
+        "evidence": {
+          "prompt": "士兵戴帽持狙击枪，瞄准镜未调整，无明显动作变化，背景模糊树林。",
+          "subject": "士兵头盔、军装、狙击枪结构一致，无身份或外观变化。",
+          "temporal": "12帧无帧跳跃或抖动，画面稳定，仅轻微视角微调。",
+          "artifact": "无文字、无穿模、无畸形、无明显伪影或过曝欠曝。"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 3.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "未呈现调整瞄准镜动作，且无镜头缩放，与 prompt 动作描述不符。",
+            "evidence": {
+              "prompt": "士兵戴帽持狙击枪，瞄准镜未调整，无明显动作变化，背景模糊树林。",
+              "subject": "士兵头盔、军装、狙击枪结构一致，无身份或外观变化。",
+              "temporal": "12帧无帧跳跃或抖动，画面稳定，仅轻微视角微调。",
+              "artifact": "无文字、无穿模、无畸形、无明显伪影或过曝欠曝。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"士兵戴帽持狙击枪，瞄准镜未调整，无明显动作变化，背景模糊树林。\", \"subject\": \"士兵头盔、军装、狙击枪结构一致，无身份或外观变化。\", \"temporal\": \"12帧无帧跳跃或抖动，画面稳定，仅轻微视角微调。\", \"artifact\": \"无文字、无穿模、无畸形、无明显伪影或过曝欠曝。\"}, \"scores\": {\"prompt_alignment\": 3, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"未呈现调整瞄准镜动作，且无镜头缩放，与 prompt 动作描述不符。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "画面主体一致，动作连贯，无伪影，符合 prompt 描述，无文字。",
+            "evidence": {
+              "prompt": "士兵戴帽持狙击枪，背景森林，镜头微缩，无文字。",
+              "subject": "士兵戴同款帽子，穿同色军装，持同款枪械，面部无明显变化。",
+              "temporal": "帧间无明显跳变或抖动，动作连贯微调。",
+              "artifact": "无伪影、畸形或文字乱码。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"士兵戴帽持狙击枪，背景森林，镜头微缩，无文字。\", \"subject\": \"士兵戴同款帽子，穿同色军装，持同款枪械，面部无明显变化。\", \"temporal\": \"帧间无明显跳变或抖动，动作连贯微调。\", \"artifact\": \"无伪影、畸形或文字乱码。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面主体一致，动作连贯，无伪影，符合 prompt 描述，无文字。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 3.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "士兵持枪姿势稳定，无动作缺失，但未体现‘调整瞄准镜’动态，镜头未明确放大",
+            "evidence": {
+              "prompt": "士兵持狙击步枪，戴帽，瞄准镜，背景树林，无文字，帧间微动",
+              "subject": "士兵着装、帽子、枪支结构一致，面部无明显变化，无身份转换",
+              "temporal": "帧间无明显闪烁或跳变，仅轻微手部微动，无冻结",
+              "artifact": "无文字、无明显穿模或畸形伪影，画质均匀"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"士兵持狙击步枪，戴帽，瞄准镜，背景树林，无文字，帧间微动\", \"subject\": \"士兵着装、帽子、枪支结构一致，面部无明显变化，无身份转换\", \"temporal\": \"帧间无明显闪烁或跳变，仅轻微手部微动，无冻结\", \"artifact\": \"无文字、无明显穿模或畸形伪影，画质均匀\"}, \"scores\": {\"prompt_alignment\": 3, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"士兵持枪姿势稳定，无动作缺失，但未体现‘调整瞄准镜’动态，镜头未明确放大\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 39.19
+      },
+      "elapsed_s": 39.36,
+      "human_scores": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      }
+    },
+    {
+      "clip_id": "vf_test_4003452",
+      "video": "data/raw/videofeedback/videos/4003452.mp4",
+      "prompt": "about the mystique of the cosmos, highlighting its profound significance and comparing celestial bodies to beings like ourselves",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "lavie_base",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 3,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 5
+        },
+        "mean_score": 4.5,
+        "failure_labels": [
+          "low_quality"
+        ],
+        "model_failure_labels": [
+          "semantic_mismatch"
+        ],
+        "rationale": "画面无动态，未体现‘如我们自身’的类比，星系静态对比不满足prompt核心要求 | 画面无动态主体，未体现拟人化对比，仅静态星系图，不符合prompt核心要求 | 画面无‘类比自身’主体，仅呈现星系，未满足prompt类比要求",
+        "evidence": {
+          "prompt": "无文字，画面为宇宙星系，无动作，仅静态对比图，未体现‘如我们自身’的类比",
+          "subject": "无主体，仅星系图像，无角色或生物形态，无变化",
+          "temporal": "无帧间变化，所有帧完全相同，无运动或闪烁",
+          "artifact": "无伪影或畸形，画质清晰，无文字或错误"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 3.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面无动态，未体现‘如我们自身’的类比，星系静态对比不满足prompt核心要求",
+            "evidence": {
+              "prompt": "无文字，画面为宇宙星系，无动作，仅静态对比图，未体现‘如我们自身’的类比",
+              "subject": "无主体，仅星系图像，无角色或生物形态，无变化",
+              "temporal": "无帧间变化，所有帧完全相同，无运动或闪烁",
+              "artifact": "无伪影或畸形，画质清晰，无文字或错误"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无文字，画面为宇宙星系，无动作，仅静态对比图，未体现‘如我们自身’的类比\", \"subject\": \"无主体，仅星系图像，无角色或生物形态，无变化\", \"temporal\": \"无帧间变化，所有帧完全相同，无运动或闪烁\", \"artifact\": \"无伪影或畸形，画质清晰，无文字或错误\"}, \"scores\": {\"prompt_alignment\": 3, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面无动态，未体现‘如我们自身’的类比，星系静态对比不满足prompt核心要求\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 3.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面无动态主体，未体现拟人化对比，仅静态星系图，不符合prompt核心要求",
+            "evidence": {
+              "prompt": "画面为静态宇宙星系图，无动态主体或动作，未呈现‘如我们自身’的拟人化对比",
+              "subject": "画面无主体人物或生物，仅显示星系图像，无身份变化或结构变动",
+              "temporal": "所有帧为完全静止图像，无帧间运动或变化，无闪烁抖动",
+              "artifact": "画面清晰无伪影、穿模或畸形，仅背景星点分布略有差异"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面为静态宇宙星系图，无动态主体或动作，未呈现‘如我们自身’的拟人化对比\", \"subject\": \"画面无主体人物或生物，仅显示星系图像，无身份变化或结构变动\", \"temporal\": \"所有帧为完全静止图像，无帧间运动或变化，无闪烁抖动\", \"artifact\": \"画面清晰无伪影、穿模或畸形，仅背景星点分布略有差异\"}, \"scores\": {\"prompt_alignment\": 3, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面无动态主体，未体现拟人化对比，仅静态星系图，不符合prompt核心要求\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 3.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "画面无‘类比自身’主体，仅呈现星系，未满足prompt类比要求",
+            "evidence": {
+              "prompt": "无文字，画面为宇宙星系，未呈现‘如我们自身’的类比主体",
+              "subject": "星系主体一致，无变化，无动作或人物",
+              "temporal": "无帧间变化，画面静止，无闪烁或跳变",
+              "artifact": "无伪影、畸形、文字乱码"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"无文字，画面为宇宙星系，未呈现‘如我们自身’的类比主体\", \"subject\": \"星系主体一致，无变化，无动作或人物\", \"temporal\": \"无帧间变化，画面静止，无闪烁或跳变\", \"artifact\": \"无伪影、畸形、文字乱码\"}, \"scores\": {\"prompt_alignment\": 3, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [\"semantic_mismatch\"], \"rationale\": \"画面无‘类比自身’主体，仅呈现星系，未满足prompt类比要求\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 36.28
+      },
+      "elapsed_s": 36.47,
+      "human_scores": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      }
+    },
+    {
+      "clip_id": "vf_test_4000524",
+      "video": "data/raw/videofeedback/videos/4000524.mp4",
+      "prompt": "a beautiful woman wearing a futuristic purple outfit catwalking at new york fashion week",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "lavie_base",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 5
+        },
+        "mean_score": 5.0,
+        "failure_labels": [
+          "low_quality"
+        ],
+        "model_failure_labels": [],
+        "rationale": "模特动作连贯，服装一致，无伪影，符合猫步走秀场景，无文字错误。 | 模特动作连贯，服装一致，无伪影，帧间无跳变，符合猫步走秀要求。 | 模特动作连贯，服装符合描述，无伪影或变形，帧间自然过渡。",
+        "evidence": {
+          "prompt": "紫色未来感服装，猫步走秀，纽约时装周，无文字。",
+          "subject": "模特全身紫色亮面服装，无面部，动作连贯，无身份变化。",
+          "temporal": "无帧跳跃或抖动，运动流畅自然，帧间无明显变化。",
+          "artifact": "无伪影、畸形、文字乱码。"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "模特动作连贯，服装一致，无伪影，符合猫步走秀场景，无文字错误。",
+            "evidence": {
+              "prompt": "紫色未来感服装，猫步走秀，纽约时装周，无文字。",
+              "subject": "模特全身紫色亮面服装，无面部，动作连贯，无身份变化。",
+              "temporal": "无帧跳跃或抖动，运动流畅自然，帧间无明显变化。",
+              "artifact": "无伪影、畸形、文字乱码。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"紫色未来感服装，猫步走秀，纽约时装周，无文字。\", \"subject\": \"模特全身紫色亮面服装，无面部，动作连贯，无身份变化。\", \"temporal\": \"无帧跳跃或抖动，运动流畅自然，帧间无明显变化。\", \"artifact\": \"无伪影、畸形、文字乱码。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"模特动作连贯，服装一致，无伪影，符合猫步走秀场景，无文字错误。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "模特动作连贯，服装一致，无伪影，帧间无跳变，符合猫步走秀要求。",
+            "evidence": {
+              "prompt": "模特穿紫色未来感服装，猫步走秀，无文字。",
+              "subject": "模特全身紫色紧身衣，无变化，无身份改变。",
+              "temporal": "帧间平滑，无抖动或跳变。",
+              "artifact": "无伪影、畸形或文字乱码。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"模特穿紫色未来感服装，猫步走秀，无文字。\", \"subject\": \"模特全身紫色紧身衣，无变化，无身份改变。\", \"temporal\": \"帧间平滑，无抖动或跳变。\", \"artifact\": \"无伪影、畸形或文字乱码。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"模特动作连贯，服装一致，无伪影，帧间无跳变，符合猫步走秀要求。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "模特动作连贯，服装符合描述，无伪影或变形，帧间自然过渡。",
+            "evidence": {
+              "prompt": "紫色未来感服装，猫步走秀，纽约时装周，无文字。",
+              "subject": "模特全身紫色亮面服装，动作连贯，无身份变化。",
+              "temporal": "无帧跳跃或抖动，动作流畅连贯。",
+              "artifact": "无明显伪影、畸形或画质瑕疵。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"紫色未来感服装，猫步走秀，纽约时装周，无文字。\", \"subject\": \"模特全身紫色亮面服装，动作连贯，无身份变化。\", \"temporal\": \"无帧跳跃或抖动，动作流畅连贯。\", \"artifact\": \"无明显伪影、畸形或画质瑕疵。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"模特动作连贯，服装符合描述，无伪影或变形，帧间自然过渡。\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 33.5
+      },
+      "elapsed_s": 33.63,
+      "human_scores": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      }
+    },
+    {
+      "clip_id": "vf_test_9000025",
+      "video": "data/raw/videofeedback/videos/9000025.mp4",
+      "prompt": "a bowl and a remote",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "fastsvd",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 5
+        },
+        "mean_score": 5.0,
+        "failure_labels": [
+          "low_quality"
+        ],
+        "model_failure_labels": [],
+        "rationale": "画面稳定，主体清晰，无帧跳变或伪影，遥控器与碗位置微调但结构一致。 | 画面稳定无伪影，主体一致，符合prompt要求，无帧跳跃或变形。 | 画面稳定，主体清晰，无帧跳变或伪影，遥控器与碗位置一致，符合prompt要求。",
+        "evidence": {
+          "prompt": "画面中碗和遥控器，无动作变化，背景电视播放内容模糊。",
+          "subject": "碗与遥控器主体一致，无变化，位置微调但结构稳定。",
+          "temporal": "帧间无明显抖动或跳变，画面稳定。",
+          "artifact": "无伪影或画质异常，细节清晰。"
+        },
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "画面稳定，主体清晰，无帧跳变或伪影，遥控器与碗位置微调但结构一致。",
+            "evidence": {
+              "prompt": "画面中碗和遥控器，无动作变化，背景电视播放内容模糊。",
+              "subject": "碗与遥控器主体一致，无变化，位置微调但结构稳定。",
+              "temporal": "帧间无明显抖动或跳变，画面稳定。",
+              "artifact": "无伪影或画质异常，细节清晰。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面中碗和遥控器，无动作变化，背景电视播放内容模糊。\", \"subject\": \"碗与遥控器主体一致，无变化，位置微调但结构稳定。\", \"temporal\": \"帧间无明显抖动或跳变，画面稳定。\", \"artifact\": \"无伪影或画质异常，细节清晰。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面稳定，主体清晰，无帧跳变或伪影，遥控器与碗位置微调但结构一致。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "画面稳定无伪影，主体一致，符合prompt要求，无帧跳跃或变形。",
+            "evidence": {
+              "prompt": "画面中可见碗和遥控器，无动作变化，场景稳定。",
+              "subject": "碗与遥控器在所有帧中保持一致，无变形或消失。",
+              "temporal": "帧间无闪烁、抖动或跳变，画面稳定。",
+              "artifact": "无伪影、畸形或文字乱码。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面中可见碗和遥控器，无动作变化，场景稳定。\", \"subject\": \"碗与遥控器在所有帧中保持一致，无变形或消失。\", \"temporal\": \"帧间无闪烁、抖动或跳变，画面稳定。\", \"artifact\": \"无伪影、畸形或文字乱码。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面稳定无伪影，主体一致，符合prompt要求，无帧跳跃或变形。\"}"
+          },
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 5.0
+            },
+            "failure_labels": [],
+            "rationale": "画面稳定，主体清晰，无帧跳变或伪影，遥控器与碗位置一致，符合prompt要求。",
+            "evidence": {
+              "prompt": "画面中出现碗和遥控器，无明显动作变化，背景电视播放内容模糊。",
+              "subject": "碗和遥控器在所有帧中保持一致，无变形或数量变化。",
+              "temporal": "帧间无明显闪烁、抖动或跳变，画面稳定。",
+              "artifact": "无伪影、畸形或文字乱码，画质干净。"
+            },
+            "parse_ok": true,
+            "raw_output": "{\"evidence\": {\"prompt\": \"画面中出现碗和遥控器，无明显动作变化，背景电视播放内容模糊。\", \"subject\": \"碗和遥控器在所有帧中保持一致，无变形或数量变化。\", \"temporal\": \"帧间无明显闪烁、抖动或跳变，画面稳定。\", \"artifact\": \"无伪影、畸形或文字乱码，画质干净。\"}, \"scores\": {\"prompt_alignment\": 5, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面稳定，主体清晰，无帧跳变或伪影，遥控器与碗位置一致，符合prompt要求。\"}"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 12,
+        "n_samples": 3,
+        "evidence_first": true,
+        "elapsed_s": 34.6
+      },
+      "elapsed_s": 34.79,
+      "human_scores": {
+        "visual_quality": 4,
+        "temporal_consistency": 4,
+        "dynamic_degree": 4,
+        "text_to_video_alignment": 4,
+        "factual_consistency": 4
+      }
+    }
+  ]
+}

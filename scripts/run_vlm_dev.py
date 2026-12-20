@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -82,12 +83,14 @@ def build_markdown(payload: dict, out_md_arg: str, out_json_arg: str) -> str:
         f"> 生成时间：{payload['generated_at']}　|　样本：`{payload['human']}`（n={payload['n_clips']}，仅已人工初判 10 条）　|　"
         f"耗时 {payload['elapsed_s']}s"
     )
+    opts = payload.get("run_options") or {}
     L.append(
-        f"> 模型：`{payload['models']['vlm']}`（4-bit nf4，GPU）　|　每条 8 帧（max_side 480）　|　"
+        f"> 模型：`{payload['models']['vlm']}`（4-bit nf4，GPU）　|　每条 {opts.get('frames', 8)} 帧（max_side 480）　|　"
+        f"n_samples={opts.get('n_samples', 1)}（分数取中位数）　|　evidence_first={opts.get('evidence_first', False)}　|　"
         f"配置 `{payload['config']}` v{payload['config_version']}"
     )
     L.append(
-        "> T3.2 raw = `prompt_alignment`（1–5），normalized = (raw-1)/4；`flag_below` 暂设 null（dev10 上 ≤2 为 0 TP/3 FP）；"
+        "> T3.2 raw = `prompt_alignment`（1–5），normalized = (raw-1)/4；`flag_below` 暂设 null（Qwen2.5-VL-3B dev10 上 ≤2 为 0 TP/3 FP）；"
         "failure_labels 由各维度分数按阈值推导（prompt_alignment≤2→semantic_mismatch，subject_consistency≤2→subject_drift，"
         "temporal_quality≤2→flicker，artifact_level≥4→low_quality）；模型自报原始标签保留在 JSON 的 `model_failure_labels`。"
     )
@@ -138,7 +141,17 @@ def build_markdown(payload: dict, out_md_arg: str, out_json_arg: str) -> str:
         f"VLM labels = `{chk['flicker_labels']}`；其余均值 {chk['tq_nonflicker_mean']}"
     )
     L.append("")
-    L.append("**标签级对照（预测 = VLM failure_labels，人工 = P0）**")
+    if "align_pa_auc_lower" in chk:
+        L.append(
+            f"- **与数据集原始 `text_to_video_alignment` 分（1–4）对照**：≤2 分的 clips "
+            f"`{chk['align_low_clips']}` 的 prompt_alignment = `{chk['align_low_human_pa']}`；"
+            f"≥3 分的 clips `{chk['align_high_clips']}` = `{chk['align_high_human_pa']}`；"
+            f"AUC(lower) = **{chk['align_pa_auc_lower']}**。"
+            "（注：这是 VideoFeedback 的 5 维人工分之一，与下面 P0 单标签 failure_labels 不是同一口径；"
+            "单标签只记录主导问题，VLM 可能同时检出真实的次要问题）"
+        )
+    L.append("")
+    L.append("**标签级对照（预测 = VLM failure_labels，人工 = P0 单标签）**")
     L.append("")
     L.append("| 标签 | VLM 预测阳 | 人工阳 | TP | FP | FN | VLM 预测为阳的 clips |")
     L.append("|---|---|---|---|---|---|---|")
@@ -150,9 +163,13 @@ def build_markdown(payload: dict, out_md_arg: str, out_json_arg: str) -> str:
     L.append("")
     L.append("## 4. 口径与局限")
     L.append("")
-    L.append("- n=10 仅作方向/工程验证；VLM 存在位置/长度偏差与自洽性风险，n_samples=1（贪心解码），结论需扩标与多次采样复核。")
+    L.append(
+        f"- n=10 仅作方向/工程验证；n_samples={opts.get('n_samples', 1)}（分数取中位数），"
+        f"evidence_first={opts.get('evidence_first', False)}；"
+        f"parse 失败样本数 {chk.get('parse_bad_samples', 0)}；无人工一致性/微调，结论需扩标复核。"
+    )
     L.append("- artifact_level 为反向维度（1=干净，5=严重伪影），聚合时需反向；prompt_alignment 作 T3.2 raw 是当前临时约定。")
-    L.append("- 与 T2.1/T3.1 同一 evaluator 口径：8 帧均匀抽帧、max_side 480。")
+    L.append(f"- 与 T2.1/T3.1 同一 evaluator 口径：{opts.get('frames', 8)} 帧均匀抽帧、max_side 480。")
     L.append("")
     L.append("## 5. 原始产物")
     L.append("")
@@ -169,8 +186,22 @@ def main() -> int:
     ap.add_argument("--config", default="configs/metrics.yaml")
     ap.add_argument("--out-json", default="results/reports/p1_vlm_dev10.json")
     ap.add_argument("--out-md", default="results/reports/p1_vlm_dev10.md")
+    ap.add_argument("--model", default=None, help="模型名/本地目录（默认走 env VIDEOQC_VLM_MODEL）")
+    ap.add_argument("--n-samples", type=int, default=1, help="每条采样次数（>1 时温度 0.7，分数取中位数）")
+    ap.add_argument("--frames", type=int, default=8, help="每条抽帧数（8–16）")
+    ap.add_argument("--max-new-tokens", type=int, default=0, help="0=自动（evidence 模式 420，否则 256）")
+    ap.add_argument("--evidence-first", action="store_true", help="先输出 evidence 证据再打分")
     ap.add_argument("--resume", action="store_true", help="读取已有 out-json 跳过已完成 clip")
     args = ap.parse_args()
+    if args.max_new_tokens <= 0:
+        args.max_new_tokens = 420 if args.evidence_first else 256
+    run_options = {
+        "model": args.model or os.environ.get("VIDEOQC_VLM_MODEL"),
+        "n_samples": args.n_samples,
+        "frames": args.frames,
+        "evidence_first": bool(args.evidence_first),
+        "max_new_tokens": args.max_new_tokens,
+    }
 
     from videoqc.pipeline import load_config
 
@@ -202,14 +233,23 @@ def main() -> int:
             print(f"[{i}/{len(human_rows)}] {clip_id} cached")
             continue
         t1 = time.time()
-        frames = load_frames(video, num_frames=8, max_side=480)
-        vres = score_frames(frames, prompt)
+        frames = load_frames(video, num_frames=args.frames, max_side=480)
+        vres = score_frames(
+            frames,
+            prompt,
+            model=args.model,
+            n_samples=args.n_samples,
+            max_frames=args.frames,
+            max_new_tokens=args.max_new_tokens,
+            evidence_first=args.evidence_first,
+        )
         rec = {
             "clip_id": clip_id,
             "video": row["video"],
             "prompt": prompt,
             "verdict": row.get("verdict"),
             "failure_labels": row.get("failure_labels") or [],
+            "human_scores": row.get("human_scores") or {},
             "group": group_of(row),
             "note": row.get("note") or "",
             "source_model": clip.get("source_model") or row.get("source_model"),
@@ -230,6 +270,7 @@ def main() -> int:
             "config": args.config,
             "config_version": cfg.get("version"),
             "n_clips": len(results),
+            "run_options": run_options,
             "models": {"vlm": vres.get("model")},
             "clips": results,
         }
@@ -282,7 +323,24 @@ def main() -> int:
             "fn": len(human_clips) - tp,
             "pred_clips": pred_clips,
         }
+    align_pairs = []
+    for r in results:
+        a = (r.get("human_scores") or {}).get("text_to_video_alignment")
+        pa = r["vlm"]["scores"].get("prompt_alignment")
+        if a is not None and pa is not None:
+            align_pairs.append((float(a), float(pa), r["clip_id"]))
+    low_pa = [pa for a, pa, _ in align_pairs if a <= 2]
+    high_pa = [pa for a, pa, _ in align_pairs if a >= 3]
     checks = {
+        "align_low_clips": [cid for a, _, cid in align_pairs if a <= 2],
+        "align_high_clips": [cid for a, _, cid in align_pairs if a >= 3],
+        "align_low_human_pa": low_pa,
+        "align_high_human_pa": high_pa,
+        "align_pa_auc_lower": auc_lower(low_pa, high_pa),
+        "parse_ok_clips": sum(1 for r in results if r["vlm"].get("parse_ok")),
+        "parse_bad_samples": sum(
+            1 for r in results for s in r["vlm"].get("samples", []) if not s.get("parse_ok")
+        ),
         "sc_drift_values": sorted(sc_drift),
         "sc_usable_values": sorted(sc_usable),
         "sc_drift_mean": round(sum(sc_drift) / len(sc_drift), 3) if sc_drift else None,
@@ -296,6 +354,7 @@ def main() -> int:
         "flicker_tq": [r["vlm"]["scores"].get("temporal_quality") for r in flick_rows],
         "flicker_labels": [r["vlm"]["failure_labels"] for r in flick_rows],
         "tq_nonflicker_mean": round(sum(tq_nonflicker) / len(tq_nonflicker), 3) if tq_nonflicker else None,
+        "evidence_count": sum(1 for r in results if r["vlm"].get("evidence")),
         "label_table": label_table,
     }
     payload = {
@@ -305,6 +364,7 @@ def main() -> int:
         "human": args.human,
         "config": args.config,
         "config_version": cfg.get("version"),
+        "run_options": run_options,
         "models": {"vlm": results[0]["vlm"].get("model") if results else None},
         "note": "dev10：仅 P0 人工初判 10 条；n 小，仅用于方向/标签对照 sanity check",
         "summary_by_group": by_group,
