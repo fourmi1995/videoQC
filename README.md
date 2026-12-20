@@ -5,7 +5,7 @@
 > **当前状态：P1 链路已跑通，样本 60 条；P0 人工初判 10 条完成；T2.1/T2.2/T3.1（CLIP）与 T3.2（Qwen2.5-VL）实现并在 dev10 验证（2026-12-20）**
 > 已从开源数据集 **VideoFeedback**（Apache-2.0）拉取 **60 条**视频 → 写 manifest → 指标打分 → 自动报告；
 > T1/T4/T6 像素域指标已实现；T2.1/T2.2/T3.1 用 CLIP ViT-B/32 在 CPU 实现（缺 torch/权重时自动降级 `unavailable`）；T3.2 用 Qwen2.5-VL-3B 4-bit 在 3080Ti 上实现（默认关闭）；T5（OCR）待做。
-> P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值（[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)）；标注已迁移到**多标签 schema v2.0**（primary/secondary/candidate + 证据 + 1–5 rubric，规范见 [`docs/annotation_guide.md`](docs/annotation_guide.md)，`rubric_scores` 待人工复评）；
+> P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值（[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)）；标注已迁移到**多标签 schema v2.0** 并结合真实 mp4 抽帧完成 10 条 v2 复评（primary/secondary/candidate + 证据 + 1–5 rubric；v2 verdict usable 5/fixable 0/bad 5，见 [`results/reports/p0_human_init_v2_sheet.md`](results/reports/p0_human_init_v2_sheet.md)，规范见 [`docs/annotation_guide.md`](docs/annotation_guide.md)，待人工确认与二标）；
 > dev10：T2.1 区分 `subject_drift` vs `usable` AUC=0.875，T3.1 CLIP-I 未检出动作级 `semantic_mismatch`（[`results/reports/p1_t2t3_dev10.md`](results/reports/p1_t2t3_dev10.md)）；T3.2 Qwen2.5-VL-3B 零样本区分度不足（AUC=0.50、未检出 `5000831`，[`p1_vlm_dev10.md`](results/reports/p1_vlm_dev10.md)）；改用 **Qwen3-VL-4B + 12 帧 + 3 采样 + 先证据后打分** 复测：`prompt_alignment` 与数据集人工对齐分层 AUC=1.0、`5000831` 检出、usable 无误杀，但主体一致性 AUC=0.625 仍弱（[`p1_vlm_dev10_qwen3vl4b.md`](results/reports/p1_vlm_dev10_qwen3vl4b.md)）。
 
 ## 这是什么

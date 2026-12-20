@@ -1,7 +1,7 @@
 # VideoQC 标注规范（Annotation Guide）
 
 > 版本：v2.0（多标签 + 证据 + 评分对齐）· 更新：2026-12-20
-> 状态：P0 10 条已做 schema 迁移（secondary/candidate 为规则推导，rubric_scores 待人工复评）；P2 扩标按本规范执行。
+> 状态：P0 10 条已按本规范结合真实 mp4 抽帧完成 v2 复评（`rubric_scores/evidence/primary/secondary/candidate` 已填，待人工确认与二标）；P2 扩标按本规范执行。
 > 与 `videoqc/judge/rubric.py` 的 rubric / 失败标签集合保持同步；数据卡片见 `docs/dataset_card.md`。
 
 ## 1. 标注单元与标签结构
@@ -28,7 +28,8 @@
 | `text_error` | 画面文字错字/乱码/变形不可读 | 无文字记 N/A；水印模糊按程度判断 |
 | `other` | 以上未覆盖的问题（必须在 note 说明） | — |
 
-- 主/次划分：**阻断交付/需重做的放 primary，能容忍或可局部修的是 secondary**；verdict 与标签相互独立，允许 `fixable + subject_drift`（如 `4000159`），但必须在 `note` 说明为什么可修。
+- 主/次划分：**阻断交付/需重做的放 primary，能容忍或可局部修的是 secondary**；verdict 与标签相互独立，允许 `fixable + subject_drift`，但必须在 `note` 说明为什么可修。
+- 图库水印/平台 logo：文字清晰可读时不算 `text_error`（不属于 prompt 语义文字，`text_rendering` 可记 null 或按可读性给分并注明）；仅当文字乱码/错字/变形到影响内容时才标 `text_error`。
 - 每个 primary/secondary 标签必须有 `evidence`（见 §4）；指不出证据就不标，放 `candidate_labels`。
 
 ## 2. Rubric（1–5 分，与 VLM judge / `rubric.py` 完全同尺）
@@ -93,19 +94,32 @@
 - `rubric_scores` 未填时用 `null` + `rubric_scores_status="pending_human_review_v2"`，**不得用推导值伪装人工分**；
 - 兼容旧字段：`failure_labels` 仅作 legacy（=primary）；`human_scores` 保留原始 1–4 分。
 
-## 5. 对现有 P0 10 条的迁移（v1 → v2.0，2026-12-20）
+## 5. 对现有 P0 10 条的复评（v1 → v2.0，2026-12-20 已完成抽帧复评，待人工确认）
 
-- `primary_labels` = v1 `failure_labels`（人工原始输入，不改）；
-- `secondary_labels` 为**规则推导**并写入 `label_provenance=derived_from_v1_note_and_dataset_alignment_le2`：
-  - 若原始 `text_to_video_alignment ≤ 2` 且 primary 无 `semantic_mismatch` → 加 secondary `semantic_mismatch`（`1002899`、`8000234`、`4000159`、`6004924`）；
-  - 若 v1 备注含“闪烁/闪”且 primary 无 `flicker` → 加 secondary `flicker`（`1002899`）；
-  - 若 v1 备注含“变形/脸部/漂移”但 primary 非 `subject_drift` → 记 `candidate_labels`（`6004924`）；
-- `rubric_scores=null`（待按 §2 复评）；每条的 `review_questions` 列出 VLM/备注暴露的疑点；
-- 迁移后 `verdict` 分布不变（usable 4 / fixable 2 / bad 4）；旧脚本继续读 `failure_labels`（=primary），不受影响。
+按本规范并结合 `data/raw/videofeedback/videos/*.mp4` 真实抽帧（每条 12 帧，约 2–3s）完成 10 条复评，记录在 `data/processed/p0_human_init.jsonl`（v2.0 字段已填）与 `results/reports/p0_human_init_v2_sheet.md`；`annotator=assistant_frame_review`、`review_status=pending_human_confirmation`、`golden=false`，原始 v1 字段保留在 `verdict_v1 / failure_labels_v1 / note_v1`。
+
+**复评结果摘要（v1 → v2）**
+
+- verdict：usable 4→**5**、fixable 2→**0**、bad 4→**5**；
+  - `6004924` fixable→bad：抽帧见严重主体面部熔变+全片闪烁+场景切换，且图库水印按规则不计 text_error；primary=`subject_drift,flicker`，secondary=`semantic_mismatch,low_quality`；
+  - `4000159` fixable→bad：主体大部分一致（sc=3，仅 f10–f11 搂肩处局部变形），核心问题是完全缺失 prompt 要求的行为（pa=1）→ primary=`semantic_mismatch`，secondary=`subject_drift`；
+  - `2000623` bad→usable（**暂定，待人工完整播放确认**）：逐帧灰度裁剪查看 f0–f2 帽檐遮脸、f4–f14 同一男兵侧脸/帽/枪结构连贯，未见 v1 备注的“主体变形”（彩图受合规限制未直接查看）；`candidate_labels=["subject_drift"]`；
+  - 其余 7 条 verdict 不变。
+- primary：`subject_drift` 3（6004924/1002899/8000234）、`flicker` 1（6004924 叠加）、`semantic_mismatch` 2（5000831/4000159）；
+- secondary：`semantic_mismatch` 4（6004924/1002899/8000234/0000037）、`low_quality` 3（6004924/1002899/8000234）、`flicker` 1（1002899）、`subject_drift` 1（4000159）；
+- candidate：`2000623` subject_drift、`4003452` semantic_mismatch；
+- `failure_labels` 已更新为 `primary_labels`（兼容旧脚本）；多标签评估用 `primary ∪ secondary`；历史 `p1_vlm_dev10*.{md,json}` 仍按 v1 标签生成，需按 v2 口径重算后再引用标签级指标。
+- 关键复评证据：
+  - `1002899` f0–f6 中年眼镜男 → f8–f11 脸型/眼镜/发际线/胡须变成另一年轻人，确认 subject_drift；f2–f4 手/纸重影与 flicker 指标一致；
+  - `8000234` f2–f5 黑皮鞋 → f6–f11 灰帆布鞋、琴键透视逐帧变形，确认 subject_drift + artifact；
+  - `5000831` 幼象趴在树干/树旁而非坑中，无挣扎爬出、表情呆萌 → 仅语义缺失；近静止但仍有轻微象鼻/头部动作，不标 frozen；
+  - `0000037` 雪夜讲台+红衣人剪影构图在，但角色身份不可辨认 → usable + secondary semantic_mismatch；
+  - `2000623` 仅“部分对齐”（无明确调镜/开枪动作、画幅非 16:9），pa=3。
 
 ## 6. 待办（数据侧）
 
-- [ ] 用本规范复评 dev10：填 `rubric_scores`、`evidence`、确认 secondary/candidate 与 5 条 `review_questions`；
-- [ ] 第二标注者盲标（至少 5 条，优先 `1002899/6004924/0000037/5000831/8000234`），记录一致率/κ；
+- [x] 用本规范结合真实 mp4 抽帧复评 dev10：已填 `rubric_scores`、`evidence`、`time_ranges`，确认 primary/secondary/candidate（`assistant_frame_review`，见 §5 与 `results/reports/p0_human_init_v2_sheet.md`）；
+- [ ] 人工确认复评结果与 `review_questions`（优先 `2000623` verdict bad→usable、`6004924/4000159` fixable→bad、`0000037` 严格身份口径、`4003452` 抽象 prompt 候选）；
+- [ ] 第二标注者盲标（至少 5 条，优先 `1002899/6004924/0000037/5000831/2000623`），记录一致率/κ 后 `golden=true`；
 - [ ] 后续扩标按“primary + secondary + 证据”执行，评估同时报 primary-only 与 multi-label（union）两套口径；
-- [ ] 评估 VLM 时同时对照原始 `text_to_video_alignment`（1–4）与人工 `rubric_scores`，避免单标签误判 FP。
+- [ ] 评估 VLM 时同时对照原始 `text_to_video_alignment`（1–4）与人工 `rubric_scores`，避免单标签误判 FP；历史 dev10 报告按 v2 标签重算。
