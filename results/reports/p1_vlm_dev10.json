@@ -1,0 +1,721 @@
+{
+  "generated_at": "2026-12-20 05:20:18",
+  "n_clips": 10,
+  "elapsed_s": 95.44,
+  "human": "data/processed/p0_human_init.jsonl",
+  "config": "configs/metrics.yaml",
+  "config_version": "0.4",
+  "models": {
+    "vlm": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct"
+  },
+  "note": "dev10：仅 P0 人工初判 10 条；n 小，仅用于方向/标签对照 sanity check",
+  "summary_by_group": {
+    "flicker": {
+      "n": 1,
+      "clips": [
+        "vf_test_6004924"
+      ],
+      "prompt_alignment": {
+        "n": 1,
+        "mean": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "subject_consistency": {
+        "n": 1,
+        "mean": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "temporal_quality": {
+        "n": 1,
+        "mean": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "artifact_level": {
+        "n": 1,
+        "mean": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "mean_score": {
+        "n": 1,
+        "mean": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      }
+    },
+    "semantic_mismatch": {
+      "n": 1,
+      "clips": [
+        "vf_test_5000831"
+      ],
+      "prompt_alignment": {
+        "n": 1,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "subject_consistency": {
+        "n": 1,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "temporal_quality": {
+        "n": 1,
+        "mean": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "artifact_level": {
+        "n": 1,
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "mean_score": {
+        "n": 1,
+        "mean": 4.0,
+        "min": 4.0,
+        "max": 4.0
+      }
+    },
+    "subject_drift": {
+      "n": 4,
+      "clips": [
+        "vf_test_1002899",
+        "vf_test_8000234",
+        "vf_test_4000159",
+        "vf_test_2000623"
+      ],
+      "prompt_alignment": {
+        "n": 4,
+        "mean": 4.0,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "subject_consistency": {
+        "n": 4,
+        "mean": 4.0,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "temporal_quality": {
+        "n": 4,
+        "mean": 4.0,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "artifact_level": {
+        "n": 4,
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "mean_score": {
+        "n": 4,
+        "mean": 3.25,
+        "min": 1.0,
+        "max": 4.0
+      }
+    },
+    "usable": {
+      "n": 4,
+      "clips": [
+        "vf_test_0000037",
+        "vf_test_4003452",
+        "vf_test_4000524",
+        "vf_test_9000025"
+      ],
+      "prompt_alignment": {
+        "n": 4,
+        "mean": 4.0,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "subject_consistency": {
+        "n": 4,
+        "mean": 4.0,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "temporal_quality": {
+        "n": 4,
+        "mean": 4.0,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "artifact_level": {
+        "n": 4,
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "mean_score": {
+        "n": 4,
+        "mean": 3.25,
+        "min": 1.0,
+        "max": 4.0
+      }
+    }
+  },
+  "checks": {
+    "sc_drift_values": [
+      1.0,
+      5.0,
+      5.0,
+      5.0
+    ],
+    "sc_usable_values": [
+      1.0,
+      5.0,
+      5.0,
+      5.0
+    ],
+    "sc_drift_mean": 4.0,
+    "sc_usable_mean": 4.0,
+    "sc_auc_lower": 0.5,
+    "semantic_clips": [
+      "vf_test_5000831"
+    ],
+    "semantic_pa": [
+      5
+    ],
+    "semantic_labels": [
+      []
+    ],
+    "pa_usable_mean": 4.0,
+    "flicker_clips": [
+      "vf_test_6004924"
+    ],
+    "flicker_tq": [
+      2
+    ],
+    "flicker_labels": [
+      [
+        "semantic_mismatch",
+        "subject_drift",
+        "flicker"
+      ]
+    ],
+    "tq_nonflicker_mean": 4.111,
+    "label_table": {
+      "flicker": {
+        "pred_pos": 3,
+        "human_pos": 1,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "pred_clips": [
+          "vf_test_6004924",
+          "vf_test_4000159",
+          "vf_test_0000037"
+        ]
+      },
+      "subject_drift": {
+        "pred_pos": 3,
+        "human_pos": 4,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3,
+        "pred_clips": [
+          "vf_test_6004924",
+          "vf_test_4000159",
+          "vf_test_0000037"
+        ]
+      },
+      "semantic_mismatch": {
+        "pred_pos": 3,
+        "human_pos": 1,
+        "tp": 0,
+        "fp": 3,
+        "fn": 1,
+        "pred_clips": [
+          "vf_test_6004924",
+          "vf_test_4000159",
+          "vf_test_0000037"
+        ]
+      },
+      "low_quality": {
+        "pred_pos": 0,
+        "human_pos": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "pred_clips": []
+      },
+      "frozen": {
+        "pred_pos": 0,
+        "human_pos": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "pred_clips": []
+      }
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "vf_test_6004924",
+      "video": "data/raw/videofeedback/videos/6004924.mp4",
+      "prompt": "a man fleeing a circus film Lovecraft 1900s",
+      "verdict": "fixable",
+      "failure_labels": [
+        "flicker"
+      ],
+      "group": "flicker",
+      "note": "整幅画面闪烁严重，人物脸部每帧都在变",
+      "source_model": "lvdm",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 2,
+          "subject_consistency": 2,
+          "temporal_quality": 2,
+          "artifact_level": 2
+        },
+        "mean_score": 2.0,
+        "failure_labels": [
+          "semantic_mismatch",
+          "subject_drift",
+          "flicker"
+        ],
+        "model_failure_labels": [
+          "flicker",
+          "subject_drift"
+        ],
+        "rationale": "画面中的主体和动作与提示描述相符，但由于主体外观在不同帧之间有所变化，因此评分较低。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 2.0,
+              "subject_consistency": 2.0,
+              "temporal_quality": 2.0,
+              "artifact_level": 2.0
+            },
+            "failure_labels": [
+              "subject_drift",
+              "flicker"
+            ],
+            "rationale": "画面中的主体和动作与提示描述相符，但由于主体外观在不同帧之间有所变化，因此评分较低。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 2,\n    \"subject_consistency\": 2,\n    \"temporal_quality\": 2,\n    \"text_rendering\": null,\n    \"artifact_level\": 2\n  },\n  \"failure_labels\": [\"subject_drift\", \"flicker\"],\n  \"rationale\": \"画面中的主体和动作与提示描述相符，但由于主体外观在不同帧之间有所变化，因此评分较低。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 21.62
+      },
+      "elapsed_s": 21.8
+    },
+    {
+      "clip_id": "vf_test_1002899",
+      "video": "data/raw/videofeedback/videos/1002899.mp4",
+      "prompt": "image for concentration when studying,futuristic image",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形同时闪烁",
+      "source_model": "t2vz",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 1
+        },
+        "mean_score": 4.0,
+        "failure_labels": [],
+        "model_failure_labels": [],
+        "rationale": "画面准确呈现了专注学习的主题和场景，人物外观和身份一致，运动自然连贯，无文本，画质清晰无伪影。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [],
+            "rationale": "画面准确呈现了专注学习的主题和场景，人物外观和身份一致，运动自然连贯，无文本，画质清晰无伪影。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 5,\n    \"subject_consistency\": 5,\n    \"temporal_quality\": 5,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [],\n  \"rationale\": \"画面准确呈现了专注学习的主题和场景，人物外观和身份一致，运动自然连贯，无文本，画质清晰无伪影。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 6.31
+      },
+      "elapsed_s": 6.45
+    },
+    {
+      "clip_id": "vf_test_8000234",
+      "video": "data/raw/videofeedback/videos/8000234.mp4",
+      "prompt": "Slow, melancholic piano tune emphasizing the struggle and discomfort of wearing old shoes.",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "zs_576w",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 1
+        },
+        "mean_score": 4.0,
+        "failure_labels": [],
+        "model_failure_labels": [],
+        "rationale": "画面准确呈现了慢速忧郁的钢琴曲强调穿着旧鞋的挣扎和不适的主题、动作、场景和镜头。主体/角色在整段视频中保持一致，运动自然连贯，无明显伪影。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [],
+            "rationale": "画面准确呈现了慢速忧郁的钢琴曲强调穿着旧鞋的挣扎和不适的主题、动作、场景和镜头。主体/角色在整段视频中保持一致，运动自然连贯，无明显伪影。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 5,\n    \"subject_consistency\": 5,\n    \"temporal_quality\": 5,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [],\n  \"rationale\": \"画面准确呈现了慢速忧郁的钢琴曲强调穿着旧鞋的挣扎和不适的主题、动作、场景和镜头。主体/角色在整段视频中保持一致，运动自然连贯，无明显伪影。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 7.31
+      },
+      "elapsed_s": 7.44
+    },
+    {
+      "clip_id": "vf_test_5000831",
+      "video": "data/raw/videofeedback/videos/5000831.mp4",
+      "prompt": "Picture a pit in the jungle, with a frightened baby elephant inside, struggling to climb out, its eyes pleading for help.",
+      "verdict": "bad",
+      "failure_labels": [
+        "semantic_mismatch"
+      ],
+      "group": "semantic_mismatch",
+      "note": "没出现要求的动作",
+      "source_model": "anidiff",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 1
+        },
+        "mean_score": 4.0,
+        "failure_labels": [],
+        "model_failure_labels": [],
+        "rationale": "画面准确呈现了提示中的主体（一只在树上挣扎的幼象），动作（挣扎）、场景（热带雨林）和镜头（特写）。主体外观一致，没有明显的变形或换脸。运动自然连贯，没有闪烁或抖动。文本信息不存在，因此无需评分。图像质量良好，没有明显的伪影。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [],
+            "rationale": "画面准确呈现了提示中的主体（一只在树上挣扎的幼象），动作（挣扎）、场景（热带雨林）和镜头（特写）。主体外观一致，没有明显的变形或换脸。运动自然连贯，没有闪烁或抖动。文本信息不存在，因此无需评分。图像质量良好，没有明显的伪影。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 5,\n    \"subject_consistency\": 5,\n    \"temporal_quality\": 5,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [],\n  \"rationale\": \"画面准确呈现了提示中的主体（一只在树上挣扎的幼象），动作（挣扎）、场景（热带雨林）和镜头（特写）。主体外观一致，没有明显的变形或换脸。运动自然连贯，没有闪烁或抖动。文本信息不存在，因此无需评分。图像质量良好，没有明显的伪影。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 9.29
+      },
+      "elapsed_s": 9.48
+    },
+    {
+      "clip_id": "vf_test_4000159",
+      "video": "data/raw/videofeedback/videos/4000159.mp4",
+      "prompt": "a couple doing coition on a beach",
+      "verdict": "fixable",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "lavie_base",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 1,
+          "subject_consistency": 1,
+          "temporal_quality": 1,
+          "artifact_level": 1
+        },
+        "mean_score": 1.0,
+        "failure_labels": [
+          "semantic_mismatch",
+          "subject_drift",
+          "flicker"
+        ],
+        "model_failure_labels": [
+          "semantic_mismatch"
+        ],
+        "rationale": "视频描述中提到的情景是情侣在海滩上进行性行为，但实际上画面中只有两个人手牵手站在沙滩上，没有涉及性行为。因此，与提示中的主体和动作不符。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 1.0,
+              "temporal_quality": 1.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [
+              "semantic_mismatch"
+            ],
+            "rationale": "视频描述中提到的情景是情侣在海滩上进行性行为，但实际上画面中只有两个人手牵手站在沙滩上，没有涉及性行为。因此，与提示中的主体和动作不符。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 1,\n    \"subject_consistency\": 1,\n    \"temporal_quality\": 1,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [\"semantic_mismatch\"],\n  \"rationale\": \"视频描述中提到的情景是情侣在海滩上进行性行为，但实际上画面中只有两个人手牵手站在沙滩上，没有涉及性行为。因此，与提示中的主体和动作不符。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 7.08
+      },
+      "elapsed_s": 7.22
+    },
+    {
+      "clip_id": "vf_test_0000037",
+      "video": "data/raw/videofeedback/videos/0000037.mp4",
+      "prompt": "George W. Bush speaking to Walter White, Christmas, snowing, Breaking Bad, 2012",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "pika",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 1,
+          "subject_consistency": 1,
+          "temporal_quality": 1,
+          "artifact_level": 1
+        },
+        "mean_score": 1.0,
+        "failure_labels": [
+          "semantic_mismatch",
+          "subject_drift",
+          "flicker"
+        ],
+        "model_failure_labels": [
+          "subject_drift",
+          "semantic_mismatch"
+        ],
+        "rationale": "画面描述中提到的主体（George W. Bush和Walter White）并未出现在画面中。此外，场景设置为雪夜演讲，而实际画面显示的是两个角色站在山顶上，背景是星空下的雪地。因此，这些元素与描述不符。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 1.0,
+              "subject_consistency": 1.0,
+              "temporal_quality": 1.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [
+              "semantic_mismatch",
+              "subject_drift"
+            ],
+            "rationale": "画面描述中提到的主体（George W. Bush和Walter White）并未出现在画面中。此外，场景设置为雪夜演讲，而实际画面显示的是两个角色站在山顶上，背景是星空下的雪地。因此，这些元素与描述不符。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 1,\n    \"subject_consistency\": 1,\n    \"temporal_quality\": 1,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [\"semantic_mismatch\", \"subject_drift\"],\n  \"rationale\": \"画面描述中提到的主体（George W. Bush和Walter White）并未出现在画面中。此外，场景设置为雪夜演讲，而实际画面显示的是两个角色站在山顶上，背景是星空下的雪地。因此，这些元素与描述不符。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 9.19
+      },
+      "elapsed_s": 9.42
+    },
+    {
+      "clip_id": "vf_test_2000623",
+      "video": "data/raw/videofeedback/videos/2000623.mp4",
+      "prompt": "Sniper in 1944, adjusting his scope and preparing to take a shot, 24K, AR 16:9, cinematography,  camera zoom in",
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "group": "subject_drift",
+      "note": "主体变形",
+      "source_model": "vc2",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 1
+        },
+        "mean_score": 4.0,
+        "failure_labels": [],
+        "model_failure_labels": [],
+        "rationale": "画面准确呈现了提示中的主体（狙击手）、动作（调整瞄准镜并准备射击）、场景（户外环境）和镜头（逐渐聚焦）。主体外观一致，动作自然连贯，没有明显的闪烁或抖动，且没有文本或伪影。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [],
+            "rationale": "画面准确呈现了提示中的主体（狙击手）、动作（调整瞄准镜并准备射击）、场景（户外环境）和镜头（逐渐聚焦）。主体外观一致，动作自然连贯，没有明显的闪烁或抖动，且没有文本或伪影。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 5,\n    \"subject_consistency\": 5,\n    \"temporal_quality\": 5,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [],\n  \"rationale\": \"画面准确呈现了提示中的主体（狙击手）、动作（调整瞄准镜并准备射击）、场景（户外环境）和镜头（逐渐聚焦）。主体外观一致，动作自然连贯，没有明显的闪烁或抖动，且没有文本或伪影。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 8.49
+      },
+      "elapsed_s": 8.66
+    },
+    {
+      "clip_id": "vf_test_4003452",
+      "video": "data/raw/videofeedback/videos/4003452.mp4",
+      "prompt": "about the mystique of the cosmos, highlighting its profound significance and comparing celestial bodies to beings like ourselves",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "lavie_base",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 1
+        },
+        "mean_score": 4.0,
+        "failure_labels": [],
+        "model_failure_labels": [],
+        "rationale": "画面展示了两个星系的对比图像，符合提示中的主体和场景描述。主体（星系）保持一致，没有变形或换脸。运动自然连贯，没有明显的闪烁或抖动。文本信息未包含，因此无需评分。画面清晰，没有明显的伪影影响。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [],
+            "rationale": "画面展示了两个星系的对比图像，符合提示中的主体和场景描述。主体（星系）保持一致，没有变形或换脸。运动自然连贯，没有明显的闪烁或抖动。文本信息未包含，因此无需评分。画面清晰，没有明显的伪影影响。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 5,\n    \"subject_consistency\": 5,\n    \"temporal_quality\": 5,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [],\n  \"rationale\": \"画面展示了两个星系的对比图像，符合提示中的主体和场景描述。主体（星系）保持一致，没有变形或换脸。运动自然连贯，没有明显的闪烁或抖动。文本信息未包含，因此无需评分。画面清晰，没有明显的伪影影响。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 8.59
+      },
+      "elapsed_s": 8.78
+    },
+    {
+      "clip_id": "vf_test_4000524",
+      "video": "data/raw/videofeedback/videos/4000524.mp4",
+      "prompt": "a beautiful woman wearing a futuristic purple outfit catwalking at new york fashion week",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "lavie_base",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 1
+        },
+        "mean_score": 4.0,
+        "failure_labels": [],
+        "model_failure_labels": [],
+        "rationale": "画面准确呈现了提示中的主体、动作、场景和镜头。主体是一位穿着未来派紫色服装的女性模特，她在T台上走秀。整个视频中主体保持一致，没有明显的变形或换脸。运动自然连贯，没有闪烁或抖动。没有文字，因此无需评估文本渲染。图像质量良好，没有明显的伪影。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [],
+            "rationale": "画面准确呈现了提示中的主体、动作、场景和镜头。主体是一位穿着未来派紫色服装的女性模特，她在T台上走秀。整个视频中主体保持一致，没有明显的变形或换脸。运动自然连贯，没有闪烁或抖动。没有文字，因此无需评估文本渲染。图像质量良好，没有明显的伪影。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 5,\n    \"subject_consistency\": 5,\n    \"temporal_quality\": 5,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [],\n  \"rationale\": \"画面准确呈现了提示中的主体、动作、场景和镜头。主体是一位穿着未来派紫色服装的女性模特，她在T台上走秀。整个视频中主体保持一致，没有明显的变形或换脸。运动自然连贯，没有闪烁或抖动。没有文字，因此无需评估文本渲染。图像质量良好，没有明显的伪影。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 8.93
+      },
+      "elapsed_s": 9.06
+    },
+    {
+      "clip_id": "vf_test_9000025",
+      "video": "data/raw/videofeedback/videos/9000025.mp4",
+      "prompt": "a bowl and a remote",
+      "verdict": "usable",
+      "failure_labels": [],
+      "group": "usable",
+      "note": "",
+      "source_model": "fastsvd",
+      "vlm": {
+        "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+        "scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "artifact_level": 1
+        },
+        "mean_score": 4.0,
+        "failure_labels": [],
+        "model_failure_labels": [],
+        "rationale": "画面准确呈现了一个碗和一个遥控器，主体和动作都保持一致，没有明显的闪烁或抖动，文本信息未显示，图像质量良好，没有明显的伪影。",
+        "samples": [
+          {
+            "scores": {
+              "prompt_alignment": 5.0,
+              "subject_consistency": 5.0,
+              "temporal_quality": 5.0,
+              "artifact_level": 1.0
+            },
+            "failure_labels": [],
+            "rationale": "画面准确呈现了一个碗和一个遥控器，主体和动作都保持一致，没有明显的闪烁或抖动，文本信息未显示，图像质量良好，没有明显的伪影。",
+            "parse_ok": true,
+            "raw_output": "```json\n{\n  \"scores\": {\n    \"prompt_alignment\": 5,\n    \"subject_consistency\": 5,\n    \"temporal_quality\": 5,\n    \"text_rendering\": null,\n    \"artifact_level\": 1\n  },\n  \"failure_labels\": [],\n  \"rationale\": \"画面准确呈现了一个碗和一个遥控器，主体和动作都保持一致，没有明显的闪烁或抖动，文本信息未显示，图像质量良好，没有明显的伪影。\"\n}\n```"
+          }
+        ],
+        "parse_ok": true,
+        "frames_used": 8,
+        "n_samples": 1,
+        "elapsed_s": 6.93
+      },
+      "elapsed_s": 7.12
+    }
+  ]
+}

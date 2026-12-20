@@ -4,11 +4,14 @@ CPU 像素域（无需 torch）：T1.1 frame_ssim、T1.2 flow_warp_error、T1.3 
   T1.4 flicker、T4.1 sharpness、T4.2 frozen_ratio、T4.3 exposure、T6.1 flow_magnitude；
 CLIP（懒加载 torch/transformers；缺依赖或权重时自动降级 unavailable）：
   T2.1 frame_frame_similarity、T2.2 reference_similarity（需 ref_image）、T3.1 clip_i（需 prompt）；
-未实现：T3.2 vlm_rubric（Qwen-VL）、T5.1 ocr_cer，标为 unavailable。
+VLM rubric（可选，默认关闭；vlm=True / VIDEOQC_ENABLE_VLM=1 / config vlm_judge.enabled）：
+  T3.2 vlm_rubric（Qwen2.5-VL-3B-Instruct 4-bit，需 prompt）；
+未实现：T5.1 ocr_cer，标为 unavailable。
 """
 
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -108,6 +111,7 @@ def score_video(
     prompt: str | None = None,
     ref_image: str | Path | Any | None = None,
     config_path: str | Path | None = None,
+    vlm: bool | None = None,
 ) -> ClipReport:
     """对单个视频打分，返回 ClipReport（P1：无总分，decision 保持 unknown）。"""
     t0 = time.time()
@@ -248,12 +252,58 @@ def score_video(
                     details={"reason": "未提供 prompt", "model": clip_model},
                 )
 
+    # ---- T3.2 VLM rubric（可选，默认关闭；避免 CPU 每次加载 3B 模型）----
+    vlm_cfg = cfg.get("vlm_judge") or {}
+    use_vlm = (
+        bool(vlm)
+        if vlm is not None
+        else (os.environ.get("VIDEOQC_ENABLE_VLM") == "1" or bool(vlm_cfg.get("enabled")))
+    )
+    vlm_err: str | None = None
+    vlm_model: str | None = None
+    if "T3.2_vlm_rubric" in specs:
+        if not use_vlm:
+            vlm_err = (
+                "VLM judge 未启用（vlm_judge.enabled=false；"
+                "设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            )
+        elif not (prompt and str(prompt).strip()):
+            dims["T3.2_vlm_rubric"] = _score_dim(
+                "T3.2_vlm_rubric",
+                None,
+                specs["T3.2_vlm_rubric"],
+                flag="not_applicable",
+                details={"reason": "未提供 prompt"},
+            )
+        else:
+            try:
+                from .judge.vlm_judge import score_frames
+
+                vres = score_frames(
+                    frames,
+                    str(prompt),
+                    model=vlm_cfg.get("model"),
+                    n_samples=int(vlm_cfg.get("n_samples", 1)),
+                    max_frames=int(vlm_cfg.get("max_frames", 8)),
+                )
+                vlm_model = vres.get("model")
+                raw = (vres.get("scores") or {}).get("prompt_alignment")
+                if raw is None:
+                    raw = vres.get("mean_score")
+                dims["T3.2_vlm_rubric"] = _score_dim(
+                    "T3.2_vlm_rubric", raw, specs["T3.2_vlm_rubric"], details=vres
+                )
+            except Exception as exc:  # noqa: BLE001 - 缺依赖/显存不足时降级
+                vlm_err = f"VLM judge 失败: {type(exc).__name__}: {exc}"
+
     # ---- 其余维度：本机不可用 ----
     unavailable: dict[str, str] = {}
     for name, spec in specs.items():
         if name in dims:
             continue
         reason = clip_err if (clip_err and name in CLIP_DIMS) else UNAVAILABLE_REASON
+        if name == "T3.2_vlm_rubric" and vlm_err:
+            reason = vlm_err
         dims[name] = DimensionScore(
             name=name,
             raw=None,
@@ -285,6 +335,7 @@ def score_video(
         "models": {
             "flow": "skimage.registration.optical_flow_tvl1",
             "clip": clip_model if clip_err is None else None,
+            "vlm": vlm_model,
         },
         "unavailable": unavailable,
     }

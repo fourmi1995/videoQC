@@ -49,5 +49,6 @@
 ## 5. 下一步
 
 - 样本仍只有 10 条：证明旧 `frozen`/`exposure` 阈值误报明显，但不足以定最终阈值 → 下一批优先再标 **15–20 条**（覆盖 frozen_ratio 高、mean_luma 低、以及部分 usable 对照），合计 25–30 条后再收敛阈值；
-- T2.1（帧间 CLIP 相似度）与 T3.1（CLIP-I）已用 CLIP ViT-B/32 在 CPU 实现并在同一批 10 条上验证：T2.1 subject_drift vs usable AUC=0.875；T3.1 CLIP-I 未检出 `5000831` 的动作级 semantic_mismatch（升序 6/10）→ 语义细粒度待 T3.2 Qwen-VL rubric，见 `results/reports/p1_t2t3_dev10.md`；
+- T2.1（帧间 CLIP 相似度）与 T3.1（CLIP-I）已用 CLIP ViT-B/32 在 CPU 实现并在同一批 10 条上验证：T2.1 subject_drift vs usable AUC=0.875；T3.1 CLIP-I 未检出 `5000831` 的动作级 semantic_mismatch（升序 6/10），见 `results/reports/p1_t2t3_dev10.md`；
+- T3.2（Qwen2.5-VL-3B 4-bit）已在 3080Ti 上实现并跑 dev10：subject_consistency AUC=0.500、`5000831` 仍未检出（pa=5）、usable `0000037` 被误判全 1；工程链路可用但暂不作门禁，见 `results/reports/p1_vlm_dev10.md`；
 - 重跑 60 条 P1 报告，确认新阈值下 flag 分布变化：**flicker 9（不变）、frozen 21→1、low_quality 2→0**（见 `results/reports/p1_report.md` / `p1_scores.json`）。

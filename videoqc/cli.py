@@ -22,6 +22,7 @@ METRICS: list[tuple[str, str, str, str]] = [
     ("T2.1", "frame_frame_similarity", "主体一致性：帧间 CLIP/DINO 相似度", "done"),
     ("T2.2", "reference_similarity", "主体一致性：与参考图相似度（需 ref_image）", "done"),
     ("T3.1", "clip_i", "语义对齐：CLIP-I（帧 vs prompt）", "done"),
+    ("T3.2", "vlm_rubric", "语义对齐：Qwen2.5-VL rubric（默认关闭，需 prompt）", "done"),
     ("T4.1", "sharpness", "画质：清晰度（Laplacian 方差）", "done"),
     ("T4.2", "frozen_ratio", "画质：冻结帧比例", "done"),
     ("T4.3", "exposure", "画质：亮度/过曝欠曝", "done"),

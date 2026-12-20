@@ -26,6 +26,8 @@ results/reports/*
 !results/reports/p0_human_init_summary.md
 !results/reports/p1_t2t3_dev10.md
 !results/reports/p1_t2t3_dev10.json
+!results/reports/p1_vlm_dev10.md
+!results/reports/p1_vlm_dev10.json
 results/figures/*
 !results/figures/.gitkeep
 *.mp4

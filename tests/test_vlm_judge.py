@@ -1,0 +1,161 @@
+"""T3.2 VLM rubric 的纯逻辑单测（不加载 3B 模型）+ pipeline 集成（mock）。"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+
+from videoqc.judge.vlm_judge import (
+    _aggregate_labels,
+    _aggregate_scores,
+    build_prompt,
+    derive_failure_labels,
+    parse_judge_output,
+)
+from videoqc.judge.rubric import RUBRIC
+
+try:
+    import scipy  # noqa: F401
+    import skimage  # noqa: F401
+
+    HAVE_CV = True
+except Exception:  # noqa: BLE001
+    HAVE_CV = False
+
+
+class TestPromptAndParse(unittest.TestCase):
+    def test_build_prompt_contains_prompt_rubric_and_labels(self) -> None:
+        text = build_prompt("a red ball rolling on grass", 8, RUBRIC)
+        self.assertIn("a red ball rolling on grass", text)
+        self.assertIn("8 帧", text)
+        self.assertIn("prompt_alignment", text)
+        self.assertIn("semantic_mismatch", text)
+        self.assertIn("subject_drift", text)
+        self.assertIn("JSON", text)
+
+    def test_parse_valid_json_with_fence(self) -> None:
+        raw = """```json
+{"scores": {"prompt_alignment": 2, "subject_consistency": 4, "temporal_quality": 3,
+ "text_rendering": null, "artifact_level": 2}, "failure_labels": ["semantic_mismatch", "unknown_x"],
+ "rationale": "缺少动作"}
+```"""
+        d = parse_judge_output(raw, RUBRIC)
+        self.assertTrue(d["parse_ok"])
+        self.assertEqual(d["scores"]["prompt_alignment"], 2)
+        self.assertEqual(d["scores"]["subject_consistency"], 4)
+        self.assertNotIn("text_rendering", d["scores"])
+        self.assertEqual(d["failure_labels"], ["semantic_mismatch"])
+        self.assertEqual(d["rationale"], "缺少动作")
+
+    def test_parse_with_leading_text_and_clamp(self) -> None:
+        raw = '分析如下： {"scores": {"prompt_alignment": 9, "other": 3}, "failure_labels": "flicker, frozen", "rationale": "x"} 完毕'
+        d = parse_judge_output(raw, RUBRIC)
+        self.assertTrue(d["parse_ok"])
+        self.assertEqual(d["scores"], {"prompt_alignment": 5.0})
+        self.assertEqual(d["failure_labels"], ["flicker", "frozen"])
+
+    def test_parse_invalid_returns_false(self) -> None:
+        d = parse_judge_output("not a json at all", RUBRIC)
+        self.assertFalse(d["parse_ok"])
+        self.assertEqual(d["scores"], {})
+        self.assertEqual(d["failure_labels"], [])
+        self.assertIn("not a json", d["raw_output"])
+
+
+class TestAggregation(unittest.TestCase):
+    def test_scores_median_and_labels_majority(self) -> None:
+        s = _aggregate_scores(
+            [
+                {"prompt_alignment": 2, "subject_consistency": 4},
+                {"prompt_alignment": 3, "subject_consistency": 4},
+                {"prompt_alignment": 1, "subject_consistency": 2},
+            ],
+            RUBRIC,
+        )
+        self.assertEqual(s["prompt_alignment"], 2)
+        self.assertEqual(s["subject_consistency"], 4)
+        labels = _aggregate_labels([["flicker"], ["flicker", "frozen"], []], 3)
+        self.assertEqual(labels, ["flicker"])
+        self.assertEqual(_aggregate_labels([["flicker"], ["frozen"]], 2), [])
+
+    def test_derive_failure_labels(self) -> None:
+        self.assertEqual(
+            derive_failure_labels(
+                {"prompt_alignment": 2, "subject_consistency": 1, "temporal_quality": 5, "artifact_level": 4}
+            ),
+            ["semantic_mismatch", "subject_drift", "low_quality"],
+        )
+        self.assertEqual(
+            derive_failure_labels(
+                {"prompt_alignment": 5, "subject_consistency": 5, "temporal_quality": 5, "artifact_level": 1}
+            ),
+            [],
+        )
+
+
+@unittest.skipUnless(HAVE_CV and shutil.which("ffmpeg"), "需要 ffmpeg + scikit-image/scipy")
+class TestVlmPipelineIntegration(unittest.TestCase):
+    def _make_video(self, td: str) -> Path:
+        mp4 = Path(td) / "toy.mp4"
+        frames = np.zeros((8, 64, 64, 3), dtype=np.uint8)
+        for i in range(8):
+            x = 8 + i * 4
+            frames[i, 16:48, x : x + 8] = 200
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-v", "error", "-y",
+                "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "64x64", "-r", "8", "-i", "-",
+                "-c:v", "mpeg4", "-q:v", "3", str(mp4),
+            ],
+            input=frames.tobytes(),
+            capture_output=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "ignore")[:300])
+        return mp4
+
+    def test_t32_disabled_by_default_and_enabled_with_mock(self) -> None:
+        from videoqc.pipeline import score_video
+
+        fake = {
+            "model": "fake-vlm",
+            "scores": {"prompt_alignment": 4, "subject_consistency": 5, "temporal_quality": 4,
+                       "artifact_level": 4},
+            "mean_score": 4.25,
+            "failure_labels": [],
+            "rationale": "基本符合",
+            "frames_used": 8,
+            "n_samples": 1,
+            "parse_ok": True,
+            "elapsed_s": 0.1,
+        }
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = self._make_video(td)
+            # 默认关闭：T3.2 标 unavailable（不加载模型）
+            with patch("videoqc.metrics.encoders.embed_images", side_effect=RuntimeError("no clip")):
+                rep_off = score_video(mp4, prompt="a white square moving").to_dict()
+            t32_off = rep_off["dimensions"]["T3.2_vlm_rubric"]
+            self.assertEqual(t32_off["flag"], "unavailable")
+            self.assertIn("未启用", t32_off["details"]["reason"])
+
+            # vlm=True + mock score_frames
+            with patch("videoqc.metrics.encoders.embed_images", side_effect=RuntimeError("no clip")), patch(
+                "videoqc.judge.vlm_judge.score_frames", return_value=fake
+            ) as m:
+                rep_on = score_video(mp4, prompt="a white square moving", vlm=True).to_dict()
+            m.assert_called_once()
+            t32 = rep_on["dimensions"]["T3.2_vlm_rubric"]
+            self.assertEqual(t32["raw"], 4.0)
+            self.assertAlmostEqual(t32["normalized"], 0.75, places=4)
+            self.assertIsNone(t32["flag"])
+            self.assertEqual(t32["details"]["failure_labels"], [])
+            self.assertEqual(rep_on["meta"]["models"]["vlm"], "fake-vlm")
+
+
+if __name__ == "__main__":
+    unittest.main()

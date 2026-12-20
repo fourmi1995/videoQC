@@ -1,9 +1,9 @@
-# VideoQC 指标配置（v0.3 · P0 人工初判 n=10 + T2/T3 dev10 临时校准）
+# VideoQC 指标配置（v0.4 · 新增 T3.2 VLM rubric；P0 n=10 + T2/T3 dev10 临时校准）
 # 说明：normalization 区间与阈值均为初始建议值，待 P1 用样本分布、P3 用人工标注校准后更新；
 # 任何改动都要同步 docs/metric_definitions.md 的变更记录。
 # CLIP 模型默认 openai/clip-vit-base-patch32，可用环境变量 VIDEOQC_CLIP_MODEL（本地目录/模型名）覆盖；
 # 换权重即换口径，需重新校准 T2.1/T3.1 区间。
-version: "0.3"
+version: "0.4"
 
 frame_sampling:
   num_frames: 16          # 均匀抽帧；帧数不足则全取
@@ -47,6 +47,11 @@ metrics:
     direction: higher_is_better
     norm: [0.20, 0.38]     # dev10 观测 0.2535–0.3673；原 [0.15, 0.35] 区间偏窄
     flag_below: null       # dev10：semantic_mismatch 5000831 得 0.2799（升序 6/10），CLIP-I 未能检出；不设 flag，待 T3.2 VLM
+  T3.2_vlm_rubric:
+    module: judge
+    direction: higher_is_better
+    norm: [1.0, 5.0]       # raw = prompt_alignment（1–5 分）；details 含各维度分与失败标签
+    flag_below: null       # dev10（Qwen2.5-VL-3B 4-bit）：prompt_alignment≤2 对 semantic_mismatch 为 0 TP/3 FP，暂不设 flag，待调 prompt/多次采样/更大 VLM 后校准
   T4.1_sharpness:
     module: quality
     direction: higher_is_better
@@ -73,6 +78,13 @@ metrics:
     direction: higher_is_better
     norm: null             # 仅作特征，不参与门禁
     flag_above: null
+
+# T3.2 本地 Qwen2.5-VL judge（默认关闭，避免每次打分都加载 3B 模型）
+vlm_judge:
+  enabled: false          # GPU 机器可设 true，或环境变量 VIDEOQC_ENABLE_VLM=1 / score_video(vlm=True)
+  model: null             # null → 环境变量 VIDEOQC_VLM_MODEL → 默认 Qwen/Qwen2.5-VL-3B-Instruct（本地路径亦可）
+  n_samples: 1            # 多次采样时分数取中位数、失败标签取严格过半（> n/2）
+  max_frames: 8           # 抽稀到 8 帧送入 VLM（接受 8–16）
 
 # 仅用于 P1 调试的启发式权重；正式权重由 P3 在标注数据上学习（GBDT / 逻辑回归）
 heuristic_weights:
