@@ -146,6 +146,8 @@ python -m videoqc --list-metrics   # 列出 T1.1–T6.1 与实现状态
 | 解析失败样本 | 0 | 1/30（生成退化重复） |
 
 结论：证据式 prompt + 多采样 + 4B 让**语义对齐**（`prompt_alignment`）首次可用作特征/候选筛选，单标签人工 `failure_labels` 会把它在坏片上的真实次要问题误算成 FP；**主体一致性**仍不能作门禁（AUC 0.625、分数仍坍缩到 5），`flag_below` 保持 `null`。
+
+> **2026-12-20 按 v2 多标签口径（`primary ∪ secondary`，candidate 不计）重算 dev10**（详见 [`results/reports/p1_multilabel_v2_eval.md`](results/reports/p1_multilabel_v2_eval.md)）：T2.1 CLIP 帧间相似度对 `subject_drift`（4 正 vs 6 负）**AUC=1.0**（正 raw 0.8427–0.9721 < 负 0.9793–0.9965；阈值 0.97 漏 `4000159`，候选 0.976 可达 TP4/FP0）；**Qwen3-VL-8B 的 semantic_mismatch 标签级 P/R/F1=1.0/1.0/1.0（6/6）**、Qwen3-VL-4B 1.0/0.833/0.909（漏 `0000037`）、Qwen2.5-VL-3B 1.0/0.5/0.667；`subject_drift` VLM 仍弱（最佳标签 F1 0.572，最佳分数 AUC 4B 0.75）；T3.1 仍无效（AUC 0.542）；low_quality/text_error 仍有口径问题（4B 全标低质、水印致 text_error 误报）。
 - 详情：[`results/reports/p1_vlm_dev10_qwen3vl4b.md`](results/reports/p1_vlm_dev10_qwen3vl4b.md)
 
 **Qwen3-VL-8B 复测（2026-12-20，同 10 条 / 12 帧 / n_samples=3 / 证据式，416.6s，显存 7.1GB）**

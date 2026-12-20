@@ -99,3 +99,20 @@ dev10 上 Qwen2.5-VL-3B / Qwen3-VL-4B / Qwen3-VL-8B 的复测暴露了 v1 标注
 - `9000025`：雕花碗+遥控器清晰可辨，慢推镜头平滑 → usable（pa=5）。
 
 **注意**：历史 `results/reports/p1_vlm_dev10*.json/md` 的标签级对照仍按 v1 单标签计算；v2 复评后需要重算。待人工确认（尤其 `2000623`、`6004924/4000159` 的 verdict 变更与 `0000037` 严格身份口径）和第二标注者盲标后，再将 `golden=true`。
+
+## 8. 人工确认与多标签口径指标重算（2026-12-20）
+
+用户已确认 4 条关键判定的 v2 结论，已写入 `p0_human_init.jsonl`（`human_confirmed=true`，其余 6 条仍待确认/二标）：
+- `vf_test_2000623`：verdict=**usable**（保留 `candidate=subject_drift`）；
+- `vf_test_6004924`：verdict=**bad**（subject_drift+flicker 双主导）；
+- `vf_test_4000159`：verdict=**bad**（primary semantic_mismatch，secondary subject_drift）；
+- `vf_test_0000037`：verdict=**usable**（保留 secondary semantic_mismatch）。
+
+按多标签口径（真值 = `primary ∪ secondary`，`candidate` 不计入）重算 dev10，结果见 `results/reports/p1_multilabel_v2_eval.md` / `.json`（脚本 `scripts/eval_multilabel_v2.py`）：
+
+- **union 正样本**：semantic_mismatch 6、subject_drift 4、low_quality 3、flicker 2、text_error 0；usable 5 / bad 5。
+- **T2.1 CLIP 帧间相似度**对 subject_drift（4 正 vs 6 负）**AUC=1.0**（正样本 raw 0.8427–0.9721 < 负样本最小 0.9793；vs usable 5 条也 1.0）；现阈值 0.97 为 TP3/FP0/FN1（漏 `4000159`），候选阈值 0.976 为 TP4/FP0（n=10 仅建议）。
+- **T3.1 CLIP-I**：union AUC=0.542（primary-only 0.312）→ 仍不能检测语义/身份动作缺失。
+- **VLM semantic_mismatch（union，6 正）**：Qwen3-VL-8B **TP6/FP0/FN0（P/R/F1=1.0/1.0/1.0）**；Qwen3-VL-4B TP5/FP0/FN1（1.0/0.833/0.909，漏 `0000037`）；Qwen2.5-VL-3B TP3/FP0/FN3（1.0/0.5/0.667）。旧 primary-only 口径下多出的“FP”实为真实次要问题（4B FP3、8B FP4），推翻旧结论中“语义对齐只可当特征/误报多”的判断。
+- **VLM subject_drift（union，4 正）**：仍弱——标签 F1：2.5B 0.572（TP2/FP1/FN2）、4B 0.4（TP1/FN3）、8B 0.0（0/4）；分数 AUC：4B 0.75、2.5B 0.646、8B 0.625 → 主体漂移继续用 T2.1。
+- **VLM flicker / low_quality**：temporal_quality→flicker 分数 AUC 4B/8B=1.0、2.5B=0.563；8B 标签 TP1/FN1（漏 `1002899`）。low_quality：4B 全标（TP3/FP7/F1 0.462），8B TP1/FP0/FN2。text_error 真值 0，4B/8B 均在 `6004924` 水印误报 1 条。

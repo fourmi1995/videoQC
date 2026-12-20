@@ -18,7 +18,7 @@
 | 拉取方式 | `python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8`（hf-mirror + 远程 ZIP 按需读取 + 并发 8 线程；59 条约 27s） |
 | 获取时间 | 2026-12-19 |
 | 用途 | P1 指标链路验证 / 方向 sanity check；**不用于训练**（60 条仍偏少） |
-| 人工初判子集 | 10 条（低 3 / 中 4 / 高 3，含 5 条 auto frozen 复核），见 `data/processed/p0_human_init.jsonl`、`results/reports/p0_human_init_summary.md`、`results/reports/p0_human_init_v2_sheet.md`；v1 verdict usable 4/fixable 2/bad 4 → **v2 复评 usable 5/fixable 0/bad 5**（`assistant_frame_review`，待人工确认/二标）；**schema v2.0**：`primary_labels/secondary_labels/candidate_labels/rubric_scores(已填)/evidence/time_ranges/review_questions` 已填，v1 字段保留在 `verdict_v1/failure_labels_v1/note_v1` |
+| 人工初判子集 | 10 条（低 3 / 中 4 / 高 3，含 5 条 auto frozen 复核），见 `data/processed/p0_human_init.jsonl`、`results/reports/p0_human_init_summary.md`、`results/reports/p0_human_init_v2_sheet.md`；v1 verdict usable 4/fixable 2/bad 4 → **v2 复评 usable 5/fixable 0/bad 5**（`assistant_frame_review`；用户已确认 `2000623=usable`、`6004924/4000159=bad`、`0000037=usable`，其余 6 条待确认/二标）；**schema v2.0**：`primary_labels/secondary_labels/candidate_labels/rubric_scores(已填)/evidence/time_ranges/review_questions` 已填，v1 字段保留在 `verdict_v1/failure_labels_v1/note_v1` |
 
 ## 2. 已知局限
 

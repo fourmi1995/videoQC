@@ -119,7 +119,8 @@
 ## 6. 待办（数据侧）
 
 - [x] 用本规范结合真实 mp4 抽帧复评 dev10：已填 `rubric_scores`、`evidence`、`time_ranges`，确认 primary/secondary/candidate（`assistant_frame_review`，见 §5 与 `results/reports/p0_human_init_v2_sheet.md`）；
-- [ ] 人工确认复评结果与 `review_questions`（优先 `2000623` verdict bad→usable、`6004924/4000159` fixable→bad、`0000037` 严格身份口径、`4003452` 抽象 prompt 候选）；
+- [x] 人工确认关键 verdict（2026-12-20）：`2000623=usable`、`6004924/4000159=bad`、`0000037=usable` 已写入 `human_confirmed=true`；其余 6 条与剩余 `review_questions`（如 `4003452` 抽象 prompt 候选）待确认；
+- [x] 已按多标签口径重算 dev10 指标：`results/reports/p1_multilabel_v2_eval.{md,json}`（脚本 `scripts/eval_multilabel_v2.py`）；T2.1 对 subject_drift AUC=1.0，Qwen3-8B semantic_mismatch 标签 F1=1.0（n=10 方向验证）；
 - [ ] 第二标注者盲标（至少 5 条，优先 `1002899/6004924/0000037/5000831/2000623`），记录一致率/κ 后 `golden=true`；
 - [ ] 后续扩标按“primary + secondary + 证据”执行，评估同时报 primary-only 与 multi-label（union）两套口径；
 - [ ] 评估 VLM 时同时对照原始 `text_to_video_alignment`（1–4）与人工 `rubric_scores`，避免单标签误判 FP；历史 dev10 报告按 v2 标签重算。
