@@ -1,6 +1,6 @@
-# VideoQC 论文知识点整理（8 篇）
+# VideoQC 论文知识点整理（9 篇）
 
-> **来源**：`/Users/fourmi/Desktop/VideoQC_论文/`（7 篇 PDF）+ Qwen2.5-VL Technical Report（arXiv:2502.13923，补录；全文提取） · **整理**：2026-12-20
+> **来源**：`/Users/fourmi/Desktop/VideoQC_论文/`（7 篇 PDF）+ Qwen2.5-VL Technical Report（arXiv:2502.13923，补录）+ Qwen3-VL Technical Report（arXiv:2511.21631，补录）；均为全文提取 · **整理**：2026-12-20
 > **读法**：每篇固定「背景 → 方法 → 结果数据 → 意义（含局限）→ 对 VideoQC 的启发」。数字均核对原文表格/正文；原文未给出的不补造。
 > **项目现状锚点**：VideoQC = 本地视频质量评分 + 偏好 reward（T1 时序 / T2 主体 / T3 语义 / T4 画质 / T5 OCR / T6 运动 / T7 音画）；VideoFeedback 60 条（Apache-2.0）+ 10 条人工初判；dev10：T2.1（CLIP ViT-B/32）subject_drift vs usable AUC=0.875，T3.1 CLIP-I 未检出语义缺失，T3.2（Qwen2.5-VL-3B 4-bit）AUC=0.50；后续 P2 偏好数据、P3 GBDT+LoRA、P4 Best-of-N。
 
@@ -16,8 +16,9 @@
 | 6 | **Diffusion-DPO**（2311.12908） | 把 DPO 推到扩散模型，离线偏好优化且推理成本不变 | P3 的 pairwise loss、β/KL 正则、多维权衡、BoN 饱和与 SFT 风险 |
 | 7 | **Flow-GRPO**（2505.05470） | 首个 flow matching 在线 RL（ODE→SDE + GRPO），KL 抑制 reward hacking | P4 reward hacking 度量与控制；多奖励平衡；步数偏差 |
 | 8 | **Qwen2.5-VL 技术报告**（2502.13923） | 原生动态分辨率 ViT + 绝对时间 MRoPE，支持长视频与秒级定位；3B/7B/72B | T3.2 所用 VLM 的架构与训练配方；8 帧 dev 协议 vs 报告 768 帧/24,576 token；为何需视频偏好对齐 |
+| 9 | **Qwen3-VL 技术报告**（2511.21631） | 交错 MRoPE + DeepStack + 文本时间戳 + 原生 256K 上下文；2B/4B/8B/32B 稠密 + 30B-A3B/235B-A22B MoE | 12GB 下 4B/8B 是 T3.2 直接升级候选（8B Video-MME 71.4 vs 3B 61.5）；思考/非思考双版本与 RL 配方 |
 
-**建议阅读顺序**（从生成到评测再到对齐）：Flow Matching → Rectified Flow → DiT → VBench → VideoScore → Qwen2.5-VL → Diffusion-DPO → Flow-GRPO。
+**建议阅读顺序**（从生成到评测再到对齐）：Flow Matching → Rectified Flow → DiT → VBench → VideoScore → Qwen2.5-VL → Qwen3-VL → Diffusion-DPO → Flow-GRPO。
 
 ---
 
@@ -308,13 +309,61 @@ Flow matching 图像生成强，但复杂组合（多物体、属性绑定、空
 
 ---
 
-## 9. 横向总结：8 篇如何串成 VideoQC 的知识地图
+## 9. Qwen3-VL Technical Report
+
+> 文件：原 Desktop 文件夹未附，补自 arXiv:2511.21631（2025-12，Qwen Team；42 页）
+
+### 背景
+Qwen2.5-VL 之后，视觉语言模型需要同时做到：**不损失底层 LLM 的语言能力**（多模态模型应在语言基准上追平甚至超过纯文本基座）、**超长上下文**（长文档/长视频的保留、检索与交叉引用）、以及**更强的单图/多图/视频推理**（MMMU、MathVista、MathVision 等）。Qwen2.5-VL 的设计有三处瓶颈：① MRoPE 把维度分块成 temporal/height/width，频段不均衡，损害长视频理解；② 绝对时间对齐进位置编码，长视频下时间位置 ID 过大过稀，且需覆盖各 FPS 的均匀采样数据，训练成本高；③ 仅用单层/单一层级 ViT 特征，视觉-语言对齐不够充分。Qwen3-VL 在架构、数据、训练与后训练上整体升级。
+
+### 方法
+- **模型家族**：稠密 **2B / 4B / 8B / 32B** + MoE **30B-A3B / 235B-A22B**（235B 总参、22B 激活）；均为非思考（Instruct）与思考（Thinking）双版本；原生交错上下文 **256K tokens**，通过 YaRN 位置外推可到 **1M tokens（约 2 小时视频）**。
+- **三模块架构**：SigLIP-2 视觉编码器（默认 SigLIP2-SO-400M；2B/4B 小模型用 SigLIP2-Large 300M；继续动态分辨率训练，2D-RoPE + 按输入尺寸插值绝对位置嵌入，参考 CoMP）+ 2 层 MLP merger（2×2 视觉特征压成 1 个 token）+ Qwen3 LLM 骨干。
+- **三项架构升级**：
+  1. **Interleaved MRoPE**：把 t/h/w 三分量**交错**分布到低/高频段，频谱更均衡，改善长视频位置建模；
+  2. **DeepStack 跨层融合**：从 ViT **中间三层**抽取视觉特征，经专用 merger 投影后以轻量残差直接加到 LLM **前三层**的 hidden states，不增加上下文长度；
+  3. **文本时间戳**：放弃 Qwen2.5-VL 的「绝对时间位置编码」，在视频每个时间 patch 前加显式文本时间戳（如 `<3.0 seconds>`），训练时同时给秒与 HMS 格式，更简单直接地支持视频 grounding/稠密描述。
+- **训练目标细节**：从 per-sample loss 改为 **square-root-normalized per-token loss**，平衡文本与多模态 token 贡献。
+- **预训练四阶段（Table 1）**：
+  - S0 视觉-语言对齐：仅训 merger（ViT/LLM 冻结），**67B tokens**，seq 8192（caption/视觉知识/OCR）；
+  - S1 多模态预训练：全参，**~1T tokens**，seq 8192（交错图文、grounding、VQA、STEM、少量视频、纯文本）；
+  - S2 长上下文预训练：全参，**~1T tokens**，seq 32768（提高纯文本比例，加入更多视频与 Agent 指令数据）；
+  - S3 超长上下文适配：全参，**100B tokens**，seq **262,144**（长视频、长文档）。
+- **数据升级**：caption 监督增强；omni-recognition/OCR 覆盖扩大；grounding 归一化 + 3D/空间推理；代码、长文档、时序 grounding 视频语料；Chain-of-Thought 推理与高质量 GUI Agent 交互数据；长文档按最多 256K token 拼接多页保持自然页序。
+- **后训练三阶段**：
+  1. **SFT**：约 **120 万条**（约 1/3 纯文本、2/3 图文+视频）；非思考用标准格式、思考用 CoT；两阶段序列长度 32K → 256K（含数百页技术文档、教材、**最长 2 小时视频**）；数据经 Query Filtering + Response Filtering（规则 + Qwen2.5-VL 系列 reward 模型多维打分）；Long-CoT 冷启动约 1:1 多模态/文本，且做「多模态必要性过滤」（纯文本模型能答对的视觉数学题丢弃）。
+  2. **强到弱蒸馏**：off-policy 教师响应蒸馏 + on-policy 学生自采样与教师 logits 的 KL 对齐，主要用纯文本数据微调 LLM 骨干，提升轻量模型推理。
+  3. **RL**：Reasoning RL（约 **30K** 查询、每题 16 条 rollout、过滤通过率 >90% 的易题，**SAPO** 策略梯度算法，规则/代码可验证奖励）+ General RL（指令遵循含 JSON 结构化输出约束 + 偏好对齐；模型奖励用 Qwen2.5-VL-72B / Qwen3-32B），另有工具集成的多轮 RL。
+
+### 结果数据
+- **小模型（Table 4；列顺序：2B Thinking / 2B Instruct / 4B Thinking / 4B Instruct / 8B Thinking / 8B Instruct；对照组 GPT-5-Nano high/minimal）**：
+  - 视频：MVBench 64.5 / 61.7 / 69.3 / 68.9 / 69.0 / 68.7（对照未报）；**Video-MME w/o sub** 62.1 / 61.9 / 68.9 / 69.3 / **71.8 / 71.4**（GPT-5-Nano 66.2 / 49.4）；**MLVU M-Avg** 69.2 / 68.3 / 75.7 / 75.3 / 75.1 / **78.1**（69.2 / 52.6）；LVBench 47.6 / 47.4 / 53.5 / 56.2 / 55.8 / 58.0；Charades-STA mIoU 56.9 / 54.5 / 59.0 / 55.5 / 59.9 / 56.0；VideoMMMU 54.1 / 41.9 / …（4B/8B 行见原表）。
+  - 综合：MMMU 61.4 / 53.4 / 70.8 / 67.4 / 74.1 / 69.6（GPT-5-Nano high 75.8）；MathVista mini 73.6 / 61.3 / 79.5 / 73.7 / 81.4 / 77.2（71.5 / 40.9）。
+  - 对比：Qwen2.5-VL-3B（上一节 Table 8）Video-MME w/o sub 61.5、MVBench 67.0、MLVU 68.2；Qwen3-VL-8B-Instruct 为 71.4 / 68.7 / 78.1，**视频理解提升明显**。
+- **中模型（Table 3，32B 与 30B-A3B，Instruct/Thinking）**：Video-MME w/o sub 最高 **79.6**（其中 77.3 / 76.6 等）、MLVU M-Avg 最高 **82.3**、LVBench 最高 **64.5**、MVBench 最高 **73.2**、Charades-STA 最高 **63.5**；VideoMMMU 最高 **79.0**。文字侧：32B-Instruct 在 MMLU-Pro 78.6、AIME-25 66.2；30B-A3B-Instruct 在 AIME-25 69.3。
+- **旗舰（Table 2，235B-A22B Thinking / Instruct）**：MMMU **80.6 / 78.7**；MMMU-Pro 69.3 / 68.1；MathVista 85.8 / 84.9；MathVision 74.6 / 66.5；视频：MVBench **75.2 / 76.5**、Video-MME w/o sub **79.0 / 79.2**、MLVU M-Avg **83.8 / 84.3**、LVBench **63.6 / 67.7**、Charades-STA **63.5 / 64.8**、VideoMMMU **80.0 / 74.7**、MMVU 71.1 / 68.1。报告称在长视频评测（尤其 MLVU）上达到或超过 Gemini-2.5-Pro。
+- **评测细节**：视频评测中 Charades-STA 按 4 fps 采样，其余按 2 fps；长上下文可原生 256K，外推 1M（约 2 小时视频）。
+
+### 意义（含局限）
+- 意义：Qwen3-VL 把开源 VLM 推到「稠密 2B–32B + MoE 30B-A3B/235B」全家族，原生 256K 交错上下文；三项架构改动（交错 MRoPE、DeepStack、文本时间戳）都直接针对长视频/多层级对齐；后训练把 SFT、强到弱蒸馏、推理/通用 RL 结合，还保留思考/非思考双模式；小模型 4B/8B 在视频基准上大幅超过 Qwen2.5-VL-3B/7B，对 12GB 本地部署非常有吸引力。
+- 局限：① 报告为技术报告（厂商自评为主，部分对比基线数字标注来自其技术报告，存在口径差异）；② 超大模型（235B/32B）难以本地消费，小模型（2B/4B）在综合 MMMU 等仍明显低于旗舰（4B-Instruct MMMU 67.4 vs 235B-Instruct 78.7）；③ 思考模式输出长、延迟高，评测采样超参因模型尺度而不同（小模型 temperature=1.0 等），复现需严格对齐；④ 视频/多模态偏好与幻觉、安全等系统性分析仍有限；⑤ 文本时间戳增加少量上下文开销；长视频仍依赖帧率采样（2–4 fps）与 token 预算。
+
+### 对 VideoQC 的启发
+1. **12GB 机器上 4B/8B 是 T3.2 的直接升级路线**：Qwen3-VL-8B-Instruct 的 Video-MME w/o sub 71.4、MLVU 78.1、MVBench 68.7，显著高于现用 Qwen2.5-VL-3B（61.5 / 68.2 / 67.0）；4B 4-bit 约 2.5–3GB、8B 4-bit 约 5–6GB，均在 3080Ti 11.6GB 内，可先用 4B/8B 复跑 dev10 观察 AUC 与语义样本 `5000831` 是否改善。
+2. **文本时间戳比 8 帧无时间信息更适合视频 QC**：Qwen3-VL 改用 `<3.0 seconds>` 显式时间戳；我们的 `score_frames` 目前只传 PIL 帧列表，未带时间戳。升级时应改用 `qwen-vl-utils` 以视频/带 fps 的帧组输入，或在提示词中给每帧时间，才能让 flicker/frozen/subject_drift 判定利用时序结构。
+3. **DeepStack/多层级特征的启示**：Qwen3-VL 用 ViT 中间三层注入 LLM 前三层；映射到 VideoQC 的 P3 LoRA，可在 Qwen-VL 上做**分维度结构化适配**（如 T1–T7 各自轻量头/条件），而不是只把 7 维说明塞进 prompt——与 DiT 的 adaLN-Zero/条件注入结论一致。
+4. **思考/非思考与输出稳定性**：Qwen3-VL Thinking 推理更强但输出长、成本高；VideoQC 的 T3.2 需要稳定 JSON 与低延迟，优先试 Instruct 模式，并保留我们「分数→标签」确定性推导与 schema 校验；如需更强推理可试 Thinking 但必须控制 max tokens 与采样超参（报告对小模型用 temperature=1.0/top_p=1.0）。
+5. **蒸馏/RL 思路可复用到 P3/P4**：Qwen3-VL 用强到弱蒸馏 + 可验证奖励 RL + 模型奖励偏好对齐；VideoQC 样本很少，P3 可先用 GBDT/规则做弱监督（类比冷启动），再对 8B LoRA 做小规模 pairwise/DPO，并用 KL 约束防 reward hacking（与 Flow-GRPO 结论一致）。
+
+---
+
+## 10. 横向总结：9 篇如何串成 VideoQC 的知识地图
 
 1. **生成侧（为什么视频会有质量问题）**：Flow Matching / Rectified Flow 解释「路径弯曲 + 步数不足 → 离散化误差 → 细节/时序退化」，DiT 说明架构容量（Gflops）与条件注入决定上限；这给 VideoQC 的启示是**任何跨样本质量比较都要固定或记录 NFE/solver/模型容量**，否则 T1/T4/T6 的差异可能只是采样预算差异。
-2. **评测侧（质量怎么量、怎么信）**：VBench 提供 16 维拆解与逐维人工对齐范式；VideoScore 提供 37.6K 五维人工数据与训练出的 judge，且证明**纯 CLIP/SSIM 类特征只在少数维度有效、跨维度甚至负相关**；Qwen2.5-VL 报告说明强 VLM 依赖原生动态分辨率、绝对时间 MRoPE 与 768 帧级 token 预算，且其 DPO 只做图文、视频未做偏好对齐。我们的 dev10 结果正好复现这一点：T2.1 有方向（AUC 0.875），T3.1 失败，T3.2 3B 零样本不可靠 → 必须把指标当弱特征 + 人工对齐 + 分维度校准，并给 VLM 足够帧数/时间戳。
+2. **评测侧（质量怎么量、怎么信）**：VBench 提供 16 维拆解与逐维人工对齐范式；VideoScore 提供 37.6K 五维人工数据与训练出的 judge，且证明**纯 CLIP/SSIM 类特征只在少数维度有效、跨维度甚至负相关**；Qwen2.5-VL 报告说明强 VLM 依赖原生动态分辨率、原生动态帧率/时间建模与 768 帧级 token 预算，且其 DPO 只做图文、视频未做偏好对齐；Qwen3-VL 进一步用交错 MRoPE、DeepStack 与显式文本时间戳，并把小模型 4B/8B 的视频能力大幅推高（8B Video-MME 71.4 vs Qwen2.5-VL-3B 61.5）。我们的 dev10 结果正好复现这一点：T2.1 有方向（AUC 0.875），T3.1 失败，T3.2 3B 零样本不可靠 → 必须把指标当弱特征 + 人工对齐 + 分维度校准，同时给 VLM 足够帧数/时间戳，并优先尝试 4B/8B。
 3. **偏好与优化侧（怎么把指标变成 reward/选择）**：Diffusion-DPO 给出 pairwise loss、β/KL 正则与隐式 reward；Flow-GRPO 给出在线 RL、KL 抑制 reward hacking、多奖励平衡与步数偏差；VideoScore Table 8 / Diffusion-DPO Supp S8 给出 BoN 收益递减与条件性。对应 VideoQC 的 P3（GBDT→小 VLM LoRA）与 P4（Best-of-N、过优化）路线。
 
 ### 对当前项目的三条直接行动建议
-- **P1 收口**：T2.1/T3.1/T3.2 保持「弱特征 + 不进硬门禁」；T3.2 先按 Qwen2.5-VL 报告改成更多帧 + 带时间戳/视频输入，再比 3B vs 7B/Qwen3-VL 4B/8B、多次采样与 LoRA 消融，再扩标 15–20 条。
+- **P1 收口**：T2.1/T3.1/T3.2 保持「弱特征 + 不进硬门禁」；T3.2 先按 Qwen2.5-VL/Qwen3-VL 报告改成更多帧 + 带时间戳/视频输入，再在同一 dev10 上比 Qwen2.5-VL-3B vs **Qwen3-VL-4B/8B-Instruct**（4-bit）与多次采样，再扩标 15–20 条。
 - **P2 数据**：沿用 VideoScore/VBench 的标注规范（逐维单独标、预标注纠错、20% 抽检、IAA），用 60 条子集构造校准包，避免 10 条样本下直接定阈值。
 - **P3/P4**：reward 训练必须带 KL/β 或参考模型锚定；评测同时报 T1–T7 分项、跨 seed 多样性、NFE/步数分层；BoN 画「N vs 人工抽检胜率」与多样性曲线，设 N 上限与最低维度阈值。

@@ -1,7 +1,9 @@
 """本地 Qwen-VL judge（P1 T3.2 / P2 teacher 标注共用）。
 
-12GB 约束：使用 Qwen2.5-VL-3B-Instruct 4-bit（bitsandbytes nf4），视频抽稀到 8–16 帧。
-模型路径优先级：参数 `model` > 环境变量 `VIDEOQC_VLM_MODEL` > 默认 `Qwen/Qwen2.5-VL-3B-Instruct`。
+主评估默认（dev10 多标签验证）：Qwen3-VL-8B-Instruct 4-bit（bitsandbytes nf4）+ 12 帧 + n_samples=3（中位数）+ 先证据后打分（evidence_first）；
+语义检测口径：`prompt_alignment <= 2` → `semantic_mismatch`（dev10 union P/R/F1=1.0/1.0/1.0，n=10，待扩标复核）。
+12GB 约束：4-bit nf4；仍兼容 Qwen2.5-VL-3B（显式传 model 或改配置）。
+模型路径优先级：参数 `model` > 环境变量 `VIDEOQC_VLM_MODEL` > 默认 `Qwen/Qwen3-VL-8B-Instruct`。
 返回 `{"scores": {...}, "mean_score", "failure_labels": [...], "rationale", "model", ...}`。
 细节见 VideoQC_项目执行方案.md §0.5 与 docs/annotation_guide.md。
 """
@@ -18,7 +20,7 @@ from typing import Any
 
 from .rubric import FAILURE_LABELS, RUBRIC
 
-DEFAULT_VLM_MODEL = "Qwen/Qwen2.5-VL-3B-Instruct"
+DEFAULT_VLM_MODEL = "Qwen/Qwen3-VL-8B-Instruct"
 
 _CACHE: dict[str, dict[str, Any]] = {}
 
@@ -288,17 +290,19 @@ def score_frames(
     *,
     model: str | None = None,
     rubric: dict | None = None,
-    n_samples: int = 1,
-    max_frames: int = 8,
-    max_new_tokens: int = 256,
-    evidence_first: bool = False,
+    n_samples: int = 3,
+    max_frames: int = 12,
+    max_new_tokens: int | None = None,
+    evidence_first: bool = True,
 ) -> dict[str, Any]:
     """对抽帧 + prompt 做 rubric 打分，返回各维度 1–5 分与失败标签。
 
+    - 默认 Qwen3-VL-8B-Instruct 4-bit + 12 帧 + n_samples=3 + evidence_first（主评估口径）；
     - 支持 Qwen2.5-VL / Qwen3-VL；有 CUDA 时默认 4-bit（nf4），模型加载后会缓存在进程内；
     - evidence_first=True：先输出 evidence（直接观察到的证据）再给 rubric 分数；
     - n_samples > 1 时用温度 0.7 多次采样：分数取中位数、失败标签取严格过半（> n/2）；
-    - 返回 {"scores", "mean_score", "failure_labels", "rationale", "evidence", "model", "samples", ...}。
+    - max_new_tokens=None/0 → 自动（evidence_first 时 420，否则 256）；
+    - 返回 {"scores", "mean_score", "failure_labels", "semantic_mismatch", "rationale", "evidence", ...}。
     """
     t0 = time.time()
     if not prompt or not str(prompt).strip():
@@ -325,6 +329,8 @@ def score_frames(
     inputs = {k: v.to(device) if hasattr(v, "to") else v for k, v in inputs.items()}
     input_len = int(inputs["input_ids"].shape[1])
 
+    if not max_new_tokens or int(max_new_tokens) <= 0:
+        max_new_tokens = 420 if evidence_first else 256
     samples: list[dict[str, Any]] = []
     for _ in range(max(1, int(n_samples))):
         gen_kwargs: dict[str, Any] = {"max_new_tokens": int(max_new_tokens)}
@@ -354,6 +360,7 @@ def score_frames(
         "scores": scores,
         "mean_score": mean_score,
         "failure_labels": labels,
+        "semantic_mismatch": "semantic_mismatch" in labels,
         "model_failure_labels": model_labels,
         "rationale": rationale,
         "evidence": samples[0].get("evidence", {}),

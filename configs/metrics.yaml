@@ -1,9 +1,10 @@
-# VideoQC 指标配置（v0.4 · 新增 T3.2 VLM rubric；P0 n=10 + T2/T3 dev10 临时校准）
-# 说明：normalization 区间与阈值均为初始建议值，待 P1 用样本分布、P3 用人工标注校准后更新；
+# VideoQC 指标配置（v0.5 · 主评估接入 Qwen3-VL-8B 语义检测；按 v2 多标签 dev10 校准 T2.1/T3.2 阈值）
+# 说明：normalization 区间与阈值均为 dev10（n=10）临时值，待 P3 扩标后校准；
 # 任何改动都要同步 docs/metric_definitions.md 的变更记录。
 # CLIP 模型默认 openai/clip-vit-base-patch32，可用环境变量 VIDEOQC_CLIP_MODEL（本地目录/模型名）覆盖；
-# 换权重即换口径，需重新校准 T2.1/T3.1 区间。
-version: "0.4"
+# VLM 默认 Qwen/Qwen3-VL-8B-Instruct，可用环境变量 VIDEOQC_VLM_MODEL 指向本地模型目录（如远程 /model/...）；
+# 换权重即换口径，需重新校准 T2.1/T3.1/T3.2 区间与阈值。
+version: "0.5"
 
 frame_sampling:
   num_frames: 16          # 均匀抽帧；帧数不足则全取
@@ -36,7 +37,7 @@ metrics:
     module: identity
     direction: higher_is_better
     norm: [0.80, 1.00]     # dev10（CLIP ViT-B/32）：原 [0.65, 0.95] 会使 6/10 饱和到 1.0；改按观测分布 0.84–1.00 取下界 0.80
-    flag_below: 0.97       # dev10 临时：subject_drift 0.937/0.956/0.972/0.988 vs usable 0.979–0.995（AUC 0.875）；0.97 不误报 usable，漏 4000159/2000623
+    flag_below: 0.976      # v2 多标签 dev10（n=10）：subject_drift union 4 条 raw 0.8427–0.9721 vs 负样本最小 0.9793（AUC=1.0）；0.976 为间隔中点，TP4/FP0（旧 0.97 漏 4000159），待扩标复核
   T2.2_reference_similarity:
     module: identity
     direction: higher_is_better
@@ -50,8 +51,8 @@ metrics:
   T3.2_vlm_rubric:
     module: judge
     direction: higher_is_better
-    norm: [1.0, 5.0]       # raw = prompt_alignment（1–5 分）；details 含各维度分与失败标签
-    flag_below: null       # dev10（Qwen2.5-VL-3B 4-bit）：prompt_alignment≤2 对 semantic_mismatch 为 0 TP/3 FP，暂不设 flag，待调 prompt/多次采样/更大 VLM 后校准
+    norm: [1.0, 5.0]       # raw = prompt_alignment（1–5 分）；details 含各维度分、evidence、failure_labels
+    flag_below: 2.5        # 语义检测阈值：raw prompt_alignment ≤2（3 采样中位数为整数；<2.5 等价 ≤2）→ semantic_mismatch；Qwen3-VL-8B v2 多标签 dev10：TP6/FP0/FN0（P/R/F1=1.0，n=10）
   T4.1_sharpness:
     module: quality
     direction: higher_is_better
@@ -79,12 +80,15 @@ metrics:
     norm: null             # 仅作特征，不参与门禁
     flag_above: null
 
-# T3.2 本地 Qwen2.5-VL judge（默认关闭，避免每次打分都加载 3B 模型）
+# T3.2 本地 Qwen3-VL-8B judge / 语义检测（默认关闭，避免每次打分都加载 8B 模型）
+# 启用方式：run_p1_report.py --vlm-semantic / videoqc score --vlm / VIDEOQC_ENABLE_VLM=1 / score_video(vlm=True) / enabled: true
 vlm_judge:
-  enabled: false          # GPU 机器可设 true，或环境变量 VIDEOQC_ENABLE_VLM=1 / score_video(vlm=True)
-  model: null             # null → 环境变量 VIDEOQC_VLM_MODEL → 默认 Qwen/Qwen2.5-VL-3B-Instruct（本地路径亦可）
-  n_samples: 1            # 多次采样时分数取中位数、失败标签取严格过半（> n/2）
-  max_frames: 8           # 抽稀到 8 帧送入 VLM（接受 8–16）
+  enabled: false          # 主评估脚本传 --vlm-semantic 或环境变量/参数开启
+  model: null             # null → 环境变量 VIDEOQC_VLM_MODEL → 默认 Qwen/Qwen3-VL-8B-Instruct（本地路径亦可）
+  n_samples: 3            # 3 采样（温度 0.7）：分数取中位数、失败标签取严格过半（> n/2）
+  max_frames: 12          # 12 帧送入 VLM（dev10 验证口径；接受 8–16）
+  evidence_first: true    # 先写 evidence 证据再打分（Qwen3-VL-8B dev10 语义对齐 AUC=1.0 的关键）
+  max_new_tokens: null    # null/0 → 自动（evidence_first 时 420，否则 256）
 
 # 仅用于 P1 调试的启发式权重；正式权重由 P3 在标注数据上学习（GBDT / 逻辑回归）
 heuristic_weights:

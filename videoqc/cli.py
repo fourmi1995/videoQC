@@ -2,7 +2,7 @@
 
   - `videoqc --version` / `python -m videoqc --version`
   - `videoqc --list-metrics`：列出 docs/metric_definitions.md 中的指标与实现状态
-  - `videoqc score <video> [--prompt ...] [--json ...]`：P1 打分（T2/T3 需 torch+transformers+CLIP）
+  - `videoqc score <video> [--prompt ...] [--vlm] [--json ...]`：P1 打分（T2/T3 需 torch+transformers+CLIP；--vlm 启用 T3.2）
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ METRICS: list[tuple[str, str, str, str]] = [
     ("T2.1", "frame_frame_similarity", "主体一致性：帧间 CLIP/DINO 相似度", "done"),
     ("T2.2", "reference_similarity", "主体一致性：与参考图相似度（需 ref_image）", "done"),
     ("T3.1", "clip_i", "语义对齐：CLIP-I（帧 vs prompt）", "done"),
-    ("T3.2", "vlm_rubric", "语义对齐：Qwen2.5-VL rubric（默认关闭，需 prompt）", "done"),
+    ("T3.2", "vlm_rubric", "语义对齐：Qwen3-VL-8B rubric/语义检测（默认关闭，需 prompt，--vlm 启用）", "done"),
     ("T4.1", "sharpness", "画质：清晰度（Laplacian 方差）", "done"),
     ("T4.2", "frozen_ratio", "画质：冻结帧比例", "done"),
     ("T4.3", "exposure", "画质：亮度/过曝欠曝", "done"),
@@ -48,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     score_p.add_argument("video", help="视频文件路径")
     score_p.add_argument("--prompt", default=None, help="对应的生成 prompt（可选）")
     score_p.add_argument("--config", default="configs/metrics.yaml", help="指标配置文件")
+    score_p.add_argument("--vlm", action="store_true", help="启用 T3.2 VLM 语义/rubric 打分（默认 Qwen3-VL-8B，需 GPU/权重）")
     score_p.add_argument("--json", dest="json_out", default=None, help="输出 JSON 路径")
     return p
 
@@ -75,7 +76,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"[videoqc] 文件不存在: {video}", file=sys.stderr)
             return 1
         try:
-            report = score_video(video, prompt=args.prompt, config_path=args.config)
+            report = score_video(
+                video,
+                prompt=args.prompt,
+                config_path=args.config,
+                vlm=True if args.vlm else None,
+            )
         except Exception as e:  # noqa: BLE001
             print(f"[videoqc] 打分失败: {type(e).__name__}: {e}", file=sys.stderr)
             return 1

@@ -29,6 +29,26 @@ except Exception:  # noqa: BLE001
     HAVE_CV = False
 
 
+class TestDefaultsAndConfig(unittest.TestCase):
+    def test_default_model_is_qwen3_vl_8b(self) -> None:
+        from videoqc.judge import vlm_judge
+
+        self.assertEqual(vlm_judge.DEFAULT_VLM_MODEL, "Qwen/Qwen3-VL-8B-Instruct")
+
+    def test_config_v05_thresholds(self) -> None:
+        from videoqc.pipeline import load_config
+
+        cfg = load_config("configs/metrics.yaml")
+        self.assertEqual(cfg["version"], "0.5")
+        self.assertEqual(cfg["metrics"]["T3.2_vlm_rubric"]["flag_below"], 2.5)
+        self.assertEqual(cfg["metrics"]["T2.1_frame_frame_similarity"]["flag_below"], 0.976)
+        vlm = cfg["vlm_judge"]
+        self.assertEqual(vlm["n_samples"], 3)
+        self.assertEqual(vlm["max_frames"], 12)
+        self.assertTrue(vlm["evidence_first"])
+        self.assertFalse(vlm["enabled"])
+
+
 class TestPromptAndParse(unittest.TestCase):
     def test_build_prompt_contains_prompt_rubric_and_labels(self) -> None:
         text = build_prompt("a red ball rolling on grass", 8, RUBRIC)
@@ -169,6 +189,23 @@ class TestVlmPipelineIntegration(unittest.TestCase):
             self.assertIsNone(t32["flag"])
             self.assertEqual(t32["details"]["failure_labels"], [])
             self.assertEqual(rep_on["meta"]["models"]["vlm"], "fake-vlm")
+            # 主评估默认参数：12 帧 / 3 采样 / evidence-first / max_new_tokens 自动
+            kw = m.call_args.kwargs
+            self.assertEqual(kw["max_frames"], 12)
+            self.assertEqual(kw["n_samples"], 3)
+            self.assertTrue(kw["evidence_first"])
+            self.assertIsNone(kw["max_new_tokens"])
+
+            # 语义检测：prompt_alignment≤2 → semantic_mismatch flag（config flag_below=2.5）
+            fake_sem = dict(fake, scores=dict(fake["scores"], prompt_alignment=1), failure_labels=["semantic_mismatch"], semantic_mismatch=True)
+            with patch("videoqc.metrics.encoders.embed_images", side_effect=RuntimeError("no clip")), patch(
+                "videoqc.judge.vlm_judge.score_frames", return_value=fake_sem
+            ):
+                rep_sem = score_video(mp4, prompt="a white square moving", vlm=True).to_dict()
+            t32_sem = rep_sem["dimensions"]["T3.2_vlm_rubric"]
+            self.assertEqual(t32_sem["raw"], 1.0)
+            self.assertEqual(t32_sem["flag"], "semantic_mismatch")
+            self.assertIn("semantic_mismatch", rep_sem["dimensions"]["T3.2_vlm_rubric"]["details"]["failure_labels"])
 
 
 if __name__ == "__main__":

@@ -2,9 +2,9 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P1 链路已跑通，样本 60 条；P0 人工初判 10 条完成；T2.1/T2.2/T3.1（CLIP）与 T3.2（Qwen2.5-VL）实现并在 dev10 验证（2026-12-20）**
+> **当前状态：P1 链路已跑通，样本 60 条；P0 人工初判 10 条完成 v2 复评；T2.1/T2.2/T3.1（CLIP）与 T3.2（默认 Qwen3-VL-8B 语义检测）已接入主评估（2026-12-20）**
 > 已从开源数据集 **VideoFeedback**（Apache-2.0）拉取 **60 条**视频 → 写 manifest → 指标打分 → 自动报告；
-> T1/T4/T6 像素域指标已实现；T2.1/T2.2/T3.1 用 CLIP ViT-B/32 在 CPU 实现（缺 torch/权重时自动降级 `unavailable`）；T3.2 用 Qwen2.5-VL-3B 4-bit 在 3080Ti 上实现（默认关闭）；T5（OCR）待做。
+> T1/T4/T6 像素域指标已实现；T2.1/T2.2/T3.1 用 CLIP ViT-B/32 在 CPU 实现（缺 torch/权重时自动降级 `unavailable`）；T3.2 已把 **Qwen3-VL-8B 4-bit 语义检测（12 帧 + 3 采样 + evidence-first，`prompt_alignment≤2 → semantic_mismatch`）合并进主评估脚本**（默认关闭，`--vlm-semantic` 开启）；T5（OCR）待做。
 > P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值（[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)）；标注已迁移到**多标签 schema v2.0** 并结合真实 mp4 抽帧完成 10 条 v2 复评（primary/secondary/candidate + 证据 + 1–5 rubric；v2 verdict usable 5/fixable 0/bad 5，见 [`results/reports/p0_human_init_v2_sheet.md`](results/reports/p0_human_init_v2_sheet.md)，规范见 [`docs/annotation_guide.md`](docs/annotation_guide.md)，待人工确认与二标）；
 > dev10：T2.1 区分 `subject_drift` vs `usable` AUC=0.875，T3.1 CLIP-I 未检出动作级 `semantic_mismatch`（[`results/reports/p1_t2t3_dev10.md`](results/reports/p1_t2t3_dev10.md)）；T3.2 Qwen2.5-VL-3B 零样本区分度不足（AUC=0.50、未检出 `5000831`，[`p1_vlm_dev10.md`](results/reports/p1_vlm_dev10.md)）；改用 **Qwen3-VL-4B + 12 帧 + 3 采样 + 先证据后打分** 复测：`prompt_alignment` 与数据集人工对齐分层 AUC=1.0、`5000831` 检出、usable 无误杀，但主体一致性 AUC=0.625 仍弱（[`p1_vlm_dev10_qwen3vl4b.md`](results/reports/p1_vlm_dev10_qwen3vl4b.md)）。
 
@@ -42,21 +42,28 @@ python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8
 python -m videoqc score data/raw/videofeedback/videos/1001366.mp4 \
     --prompt "logo design for vegitable and fruits selling company" --json /tmp/one.json
 
-# 4) 批量跑 P1 报告（60 条，像素域 T1/T4/T6；启用 CLIP 后同时产出 T2.1/T3.1）
+# 4) 批量跑 P1 主评估报告（60 条，像素域 T1/T4/T6；启用 CLIP 后同时产出 T2.1/T3.1）
 python scripts/run_p1_report.py
 # -> results/reports/p1_report.md + results/reports/p1_scores.json
+
+# 4b) 主评估 + Qwen3-VL-8B 语义检测（需 GPU/权重；60 条约 40 分钟，dev10 约 7 分钟）
+VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-8B-Instruct \
+  python scripts/run_p1_report.py --vlm-semantic
+# 单条 CLI：python -m videoqc score <video> --prompt "..." --vlm
+# 阈值：configs/metrics.yaml v0.5（T3.2 flag_below=2.5 → prompt_alignment≤2 判 semantic_mismatch；T2.1 flag_below=0.976）
 
 # 5) T2/T3 dev10 验证（仅对 P0 已人工初判的 10 条）
 python scripts/run_t2t3_dev.py
 # -> results/reports/p1_t2t3_dev10.md + results/reports/p1_t2t3_dev10.json
 
-# 5b) T3.2 VLM rubric dev10（需 GPU + Qwen2.5-VL-3B-Instruct；4-bit 约占 2.25GB 显存）
-VIDEOQC_VLM_MODEL=/path/to/Qwen2.5-VL-3B-Instruct python scripts/run_vlm_dev.py --resume
+# 5b) T3.2 VLM rubric dev10（默认 Qwen3-VL-8B-Instruct 4-bit，约 7.1GB 显存）
+VIDEOQC_VLM_MODEL=/path/to/Qwen3-VL-8B-Instruct python scripts/run_vlm_dev.py --resume \
+  --frames 12 --n-samples 3 --evidence-first
 # -> results/reports/p1_vlm_dev10.md + .json
-# 在 pipeline 中默认关闭；需要时 score_video(..., vlm=True) 或 export VIDEOQC_ENABLE_VLM=1
+# 主评估管线默认关闭；run_p1_report.py --vlm-semantic / videoqc score --vlm / score_video(..., vlm=True) / export VIDEOQC_ENABLE_VLM=1 开启
 
 # 6) 测试（不依赖 GPU；skimage/scipy 缺失时相关用例自动跳过；T2/T3 与 T3.2 单测用 mock 无需模型权重）
-python -m unittest discover -s tests  # 38 tests
+python -m unittest discover -s tests  # 40 tests
 ```
 
 命令行概览：
@@ -174,7 +181,7 @@ videoqc/
 │   ├── io.py             # ffprobe/ffmpeg 解码、抽帧（无 torch 依赖）
 │   ├── pipeline.py       # P1 打分管线：解码 → 指标 → 归一化/flag → ClipReport
 │   ├── metrics/          # T1–T6 指标层（temporal/quality/motion/identity/semantic/encoders 已实现；text 待 OCR）
-│   ├── judge/            # VLM rubric 与本地 Qwen2.5-VL 打分（T3.2 已实现，默认关闭）
+│   ├── judge/            # VLM rubric 与本地 Qwen3-VL-8B 语义打分（T3.2 已接入主评估，默认关闭）
 │   ├── reward/           # GBDT + VLM LoRA + 校准（P3）
 │   ├── data/             # 降质候选生成器（P2）
 │   ├── bon/              # Best-of-N 选择与过优化实验（P4）
@@ -186,7 +193,7 @@ videoqc/
 │   ├── run_p1_report.py               # 批量打分 -> Markdown/JSON 报告
 │   ├── run_t2t3_dev.py                # T2/T3 dev10 验证 -> p1_t2t3_dev10.{md,json}
 │   └── run_vlm_dev.py                 # T3.2 VLM rubric dev10 -> p1_vlm_dev10.{md,json}
-├── tests/                # 不依赖 GPU 的单元测试（38 项；T2/T3、T3.2 单测用 mock）
+├── tests/                # 不依赖 GPU 的单元测试（40 项；T2/T3、T3.2 单测用 mock）
 ├── data/                 # raw（gitignore）/ processed/clips.jsonl（manifest 入库）
 └── results/reports/      # p1_report.md + p1_scores.json + p0 人工初判 + p1_t2t3_dev10.* + p1_vlm_dev10.*
 ```
@@ -195,8 +202,8 @@ videoqc/
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 8 篇论文笔记（含 Qwen2.5-VL 技术报告）） |
-| P1 | 指标层 + CLI + 报告 | 🟡 进行中：T1/T4/T6 已跑 60 条；T2.1/T2.2/T3.1（CLIP）与 T3.2（Qwen2.5-VL 4-bit）已实现并在 dev10 验证（T3.2 区分度不足待改）；待 T5（OCR）、扩标 25–30 条校准阈值、≥100 条样本 |
+| P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）） |
+| P1 | 指标层 + CLI + 报告 | 🟡 进行中：T1/T4/T6 已跑 60 条；T2.1/T2.2/T3.1（CLIP）与 T3.2（Qwen3-VL-8B 4-bit 语义检测）已接入主评估并在 dev10 验证（T2.1 subject_drift AUC=1.0、8B semantic P/R/F1=1.0，n=10）；待 T5（OCR）、扩标 25–30 条校准阈值、≥100 条样本 |
 | P2 | 偏好数据 + 标注规范 + teacher 标注 | ⬜ 未开始 |
 | P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ⬜ 未开始 |
 | P4 | Best-of-N + reward hacking 实验 | ⬜ 未开始 |

@@ -5,7 +5,7 @@ CPU 像素域（无需 torch）：T1.1 frame_ssim、T1.2 flow_warp_error、T1.3 
 CLIP（懒加载 torch/transformers；缺依赖或权重时自动降级 unavailable）：
   T2.1 frame_frame_similarity、T2.2 reference_similarity（需 ref_image）、T3.1 clip_i（需 prompt）；
 VLM rubric（可选，默认关闭；vlm=True / VIDEOQC_ENABLE_VLM=1 / config vlm_judge.enabled）：
-  T3.2 vlm_rubric（Qwen2.5-VL-3B-Instruct 4-bit，需 prompt）；
+  T3.2 vlm_rubric（默认 Qwen3-VL-8B-Instruct 4-bit + 12 帧 + 3 采样 + evidence-first，需 prompt）；
 未实现：T5.1 ocr_cer，标为 unavailable。
 """
 
@@ -252,7 +252,7 @@ def score_video(
                     details={"reason": "未提供 prompt", "model": clip_model},
                 )
 
-    # ---- T3.2 VLM rubric（可选，默认关闭；避免 CPU 每次加载 3B 模型）----
+    # ---- T3.2 VLM rubric（可选，默认关闭；避免 CPU 每次加载 8B 模型）----
     vlm_cfg = cfg.get("vlm_judge") or {}
     use_vlm = (
         bool(vlm)
@@ -279,12 +279,15 @@ def score_video(
             try:
                 from .judge.vlm_judge import score_frames
 
+                mnt = vlm_cfg.get("max_new_tokens")
                 vres = score_frames(
                     frames,
                     str(prompt),
                     model=vlm_cfg.get("model"),
-                    n_samples=int(vlm_cfg.get("n_samples", 1)),
-                    max_frames=int(vlm_cfg.get("max_frames", 8)),
+                    n_samples=int(vlm_cfg.get("n_samples", 3)),
+                    max_frames=int(vlm_cfg.get("max_frames", 12)),
+                    max_new_tokens=int(mnt) if mnt else None,
+                    evidence_first=bool(vlm_cfg.get("evidence_first", True)),
                 )
                 vlm_model = vres.get("model")
                 raw = (vres.get("scores") or {}).get("prompt_alignment")

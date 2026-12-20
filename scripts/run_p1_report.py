@@ -28,6 +28,7 @@ KEY_METRICS = [
     ("T4.1_sharpness", "sharp"),
     ("T4.2_frozen_ratio", "frozen"),
     ("T4.3_exposure", "luma"),
+    ("T3.2_vlm_rubric", "vlm_pa"),
 ]
 
 
@@ -71,6 +72,11 @@ def main() -> int:
     ap.add_argument("--out-json", default="results/reports/p1_scores.json")
     ap.add_argument("--out-md", default="results/reports/p1_report.md")
     ap.add_argument("--config", default="configs/metrics.yaml")
+    ap.add_argument(
+        "--vlm-semantic",
+        action="store_true",
+        help="启用 T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2→semantic_mismatch；需 GPU/权重）",
+    )
     args = ap.parse_args()
 
     manifest_path = ROOT / args.manifest
@@ -83,7 +89,12 @@ def main() -> int:
     for i, clip in enumerate(clips, 1):
         video = ROOT / clip["video"]
         t1 = time.time()
-        report = score_video(video, prompt=clip.get("prompt"), config_path=args.config)
+        report = score_video(
+            video,
+            prompt=clip.get("prompt"),
+            config_path=args.config,
+            vlm=True if args.vlm_semantic else None,
+        )
         d = report.to_dict()
         results.append({"clip": clip, "report": d})
         print(f"[{i}/{len(clips)}] {clip['clip_id']}  {time.time() - t1:.1f}s  "
@@ -102,11 +113,22 @@ def main() -> int:
         summary[dim_name] = _summ(vals)
 
     flag_counts: dict[str, int] = {}
+    vlm_flags: dict[str, int] = {}
+    vlm_labels_count: dict[str, int] = {}
+    vlm_model = None
     for r in results:
         for d in r["report"]["dimensions"].values():
             f = d.get("flag")
             if f and f != "unavailable":
                 flag_counts[f] = flag_counts.get(f, 0) + 1
+        t32 = r["report"]["dimensions"].get("T3.2_vlm_rubric") or {}
+        if t32.get("raw") is not None:
+            if t32.get("flag") and t32["flag"] != "unavailable":
+                vlm_flags[t32["flag"]] = vlm_flags.get(t32["flag"], 0) + 1
+            for lab in (t32.get("details") or {}).get("failure_labels") or []:
+                vlm_labels_count[lab] = vlm_labels_count.get(lab, 0) + 1
+            vlm_model = vlm_model or r["report"]["meta"].get("models", {}).get("vlm")
+    vlm_enabled = vlm_model is not None or args.vlm_semantic
 
     # exploratory sanity: human temporal_consistency vs temporal metrics; visual_quality vs sharpness
     human_tc = [float(r["clip"]["human_scores"].get("temporal_consistency", 0)) for r in results]
@@ -131,12 +153,28 @@ def main() -> int:
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_md.parent.mkdir(parents=True, exist_ok=True)
 
+    if vlm_enabled:
+        pipeline_note = (
+            "P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-8B 语义/rubric 检测"
+            "（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；T2/T3.1/T5 视依赖可用"
+        )
+    else:
+        pipeline_note = (
+            "P1 主评估：T1/T4/T6 像素域指标；T2/T3.1 需 CLIP 权重；"
+            "T3.2 语义检测未启用（加 --vlm-semantic 或配置 vlm_judge.enabled=true）；T5 待 OCR"
+        )
     payload = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "manifest": args.manifest,
         "n_clips": len(results),
         "elapsed_s": round(time.time() - t0, 2),
-        "pipeline_note": "P1 本地 CPU 档：仅 T1/T4/T6 像素域指标；T2/T3/T5 unavailable（需 GPU/模型）",
+        "pipeline_note": pipeline_note,
+        "vlm_semantic": {
+            "enabled": vlm_enabled,
+            "model": vlm_model,
+            "flagged": vlm_flags,
+            "labels_count": vlm_labels_count,
+        },
         "summary": summary,
         "flag_counts": flag_counts,
         "correlations_exploratory": correlations,
@@ -146,15 +184,20 @@ def main() -> int:
 
     # markdown
     lines: list[str] = []
-    lines.append("# VideoQC P1 报告（CPU 初始档）")
+    lines.append("# VideoQC P1 主评估报告")
     lines.append("")
     lines.append(f"> 生成时间：{payload['generated_at']}　|　manifest：`{args.manifest}`　|　n={len(results)}　|　耗时 {payload['elapsed_s']}s")
     lines.append(f"> 说明：{payload['pipeline_note']}。数据来自 TIGER-Lab/VideoFeedback（Apache-2.0），人工分为 1–4 维度评分。")
+    if vlm_enabled:
+        lines.append(
+            f"> T3.2 语义：模型 `{vlm_model or '未成功加载'}`；按标签计数 {vlm_labels_count or '{}'}；"
+            f"flag {vlm_flags or '{}'}（阈值 `prompt_alignment ≤ 2`，见 configs/metrics.yaml v0.5）。"
+        )
     lines.append("")
     lines.append("## 1. 逐条结果")
     lines.append("")
-    lines.append("| clip | model | 人工 vq/tc/align | 和 | ssim | flow_err | jitter | flicker | sharp | frozen | luma | flags |")
-    lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    lines.append("| clip | model | 人工 vq/tc/align | 和 | ssim | flow_err | jitter | flicker | sharp | frozen | luma | vlm_pa | vlm_labels | flags |")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in results:
         c = r["clip"]
         hs = c.get("human_scores", {})
@@ -163,11 +206,13 @@ def main() -> int:
         for name, _ in KEY_METRICS:
             v = dims[name]["raw"]
             vals.append("-" if v is None else (f"{v:.4g}" if isinstance(v, float) else str(v)))
+        vlm_labels = (dims.get("T3.2_vlm_rubric", {}).get("details") or {}).get("failure_labels") or []
         flags = sorted({d["flag"] for d in dims.values() if d.get("flag") and d["flag"] != "unavailable"})
         lines.append(
             f"| {c['clip_id']} | {c.get('source_model', '?')} | "
             f"{hs.get('visual_quality', '-')}/{hs.get('temporal_consistency', '-')}/{hs.get('text_to_video_alignment', '-')} | "
-            f"{c.get('human_score_sum', '-')} | " + " | ".join(vals) + f" | {', '.join(flags) or '-'} |"
+            f"{c.get('human_score_sum', '-')} | " + " | ".join(vals)
+            + f" | {', '.join(vlm_labels) or '-'} | {', '.join(flags) or '-'} |"
         )
     lines.append("")
     lines.append("## 2. 指标分布")
