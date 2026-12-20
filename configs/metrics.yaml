@@ -37,7 +37,7 @@ metrics:
     module: identity
     direction: higher_is_better
     norm: [0.80, 1.00]     # dev10（CLIP ViT-B/32）：原 [0.65, 0.95] 会使 6/10 饱和到 1.0；改按观测分布 0.84–1.00 取下界 0.80
-    flag_below: 0.976      # v2 多标签 dev10（n=10）：subject_drift union 4 条 raw 0.8427–0.9721 vs 负样本最小 0.9793（AUC=1.0）；0.976 为间隔中点，TP4/FP0（旧 0.97 漏 4000159），待扩标复核
+    flag_below: 0.976      # 临时：dev10(n=10) TP4/FP0；但全量 60 条 flag 24/60(40%) 且与人工 alignment ρ=0.135 → 只作连续特征，扩标校准前不作硬门禁（见 p1_report.md §4）
   T2.2_reference_similarity:
     module: identity
     direction: higher_is_better
@@ -52,7 +52,7 @@ metrics:
     module: judge
     direction: higher_is_better
     norm: [1.0, 5.0]       # raw = prompt_alignment（1–5 分）；details 含各维度分、evidence、failure_labels
-    flag_below: 2.5        # 语义检测阈值：raw prompt_alignment ≤2（3 采样中位数为整数；<2.5 等价 ≤2）→ semantic_mismatch；Qwen3-VL-8B v2 多标签 dev10：TP6/FP0/FN0（P/R/F1=1.0，n=10）
+    flag_below: 2.5        # 临时：raw prompt_alignment ≤2 → semantic_mismatch；dev10(n=10) P/R/F1=1.0 未泛化：全量 60 条 semantic flag 28/59(47.5%)、与人工对齐 ρ=0.266 → 只作候选筛选/弱特征，扩标校准前不作硬门禁
   T4.1_sharpness:
     module: quality
     direction: higher_is_better

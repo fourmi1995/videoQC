@@ -171,6 +171,24 @@ python -m videoqc --list-metrics   # 列出 T1.1–T6.1 与实现状态
 **结论：主体一致性不是换更大 VLM 就能解决。** 8B 的 evidence 把“一致”理解为身份/服装/物体类别不变（“戴眼镜男性衬衫领带一致”“同一只脚穿黑鞋无变化”），对 12 帧低分辨率里的面部局部变形不敏感；同一批标签上 T2.1 CLIP 帧间相似度已有 AUC 0.875。建议：主体漂移交给 T2.1（或专用帧间对比观测：并排帧/人脸裁剪/明确局部变形也扣分），8B 用于语义/闪烁/伪影判断或 P2 教师模型。
 - 详情：[`results/reports/p1_vlm_dev10_qwen3vl8b.md`](results/reports/p1_vlm_dev10_qwen3vl8b.md)
 
+### 全量 60 条主评估（`--vlm-semantic`，2026-12-20，RTX 3080 Ti）
+
+`VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-8B-Instruct python scripts/run_p1_report.py --vlm-semantic` 跑完全部 60 条，耗时 **2449.3s（约 40.8 分钟，均 40.8s/条）**，0 次显存不足，0 次解析失败；报告：[`results/reports/p1_report.md`](results/reports/p1_report.md) / [`p1_scores.json`](results/reports/p1_scores.json)。
+
+| 指标 | 全量 60 条结果 |
+|---|---|
+| T3.2 覆盖 | 59/60（`vf_test_7003885` 缺 prompt）；`prompt_alignment` 分布：1 分 18、2 分 10、3 分 7、4 分 2、5 分 22 |
+| T3.2 `semantic_mismatch` flag | **28/59（47.5%）**；全部 VLM 标签：semantic_mismatch 28、low_quality 6、text_error 5、flicker 3、subject_drift 2 |
+| T3.2 与人工对齐 | Spearman ρ=**0.266**（p=0.042）；人工 align≤2 平均 pa=2.54 vs >2 平均 3.31；VLM 判 semantic 但人工 align≥3 有 **12** 条，未判但人工 align≤2 有 **8** 条 |
+| T2.1 `subject_drift` flag | **24/60（40.0%）**；与人工 temporal_consistency ρ=0.605、visual_quality ρ=0.479、alignment ρ=0.135；总分≤10 阳性率 58% vs >10 28% |
+| T1/T4 像素 flag | flicker 9（T1.4 7 + T1.2 2）、frozen 1（`6004924`）、low_quality 0；39/60 条至少 1 个 flag |
+| 与其他人工分 | flow_warp_error vs temporal_consistency ρ=-0.556；jitter ρ=-0.527；flicker ρ=-0.452；ssim ρ=0.444；sharpness vs visual_quality ρ=-0.466 |
+
+**重要修正（全量揭示了 dev10 小样本过拟合）**：
+- dev10 上 Qwen3-VL-8B 的 semantic_mismatch P/R/F1=1.0 只适用于那 10 条；**全量 60 条下它把 47.5% 判为语义不匹配、与人工对齐分仅弱相关（ρ=0.266）**，且分数仍坍缩到 1/5 两档（1 分 18、5 分 22）；`flag_below=2.5` 阈值**不能直接当硬门禁**，只能作候选筛选/弱特征，需扩标后重新校准或改多采样一致性/更细 rubric。
+- T2.1 全量 `subject_drift` 阳性率 40%（24/60），阈值 0.976 也来自 n=10、全量偏激进；但连续分数与人工 temporal_consistency（ρ=0.605）/visual_quality（ρ=0.479）方向合理，适合作为 GBDT 特征而非硬阈值。
+- 唯一 `vf_test_7003885` 无 prompt → T3.1/T3.2 标 `not_applicable`；T2.2 全量 60 条无参考图 → `not_applicable`。
+
 ## 目录结构
 
 ```
@@ -204,7 +222,7 @@ videoqc/
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）；单篇精读见 `docs/papers/01_VBench.md` … `09_Qwen3-VL.md`） |
-| P1 | 指标层 + CLI + 报告 | 🟡 进行中：T1/T4/T6 已跑 60 条；T2.1/T2.2/T3.1（CLIP）与 T3.2（Qwen3-VL-8B 4-bit 语义检测）已接入主评估并在 dev10 验证（T2.1 subject_drift AUC=1.0、8B semantic P/R/F1=1.0，n=10）；待 T5（OCR）、扩标 25–30 条校准阈值、≥100 条样本 |
+| P1 | 指标层 + CLI + 报告 | 🟡 进行中：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-8B 语义检测）已按 `--vlm-semantic` 跑完全量 **60 条**（[`p1_report.md`](results/reports/p1_report.md)）；全量暴露 T3.2 语义 flag 47.5%、与人工对齐 ρ=0.266、T2.1 flag 40%，**临时阈值不可当硬门禁**；待 T5（OCR）、扩标 25–30 条+校准阈值、≥100 条样本 |
 | P2 | 偏好数据 + 标注规范 + teacher 标注 | ⬜ 未开始 |
 | P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ⬜ 未开始 |
 | P4 | Best-of-N + reward hacking 实验 | ⬜ 未开始 |

@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +67,13 @@ def spearman(xs: list[float], ys: list[float]):
         return None
 
 
+def spearman_valid(pairs: list[tuple]) -> dict | None:
+    vals = [(float(a), float(b)) for a, b in pairs if a is not None and b is not None]
+    if len(vals) < 3:
+        return None
+    return spearman([a for a, _ in vals], [b for _, b in vals])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default="data/processed/clips.jsonl")
@@ -77,28 +85,39 @@ def main() -> int:
         action="store_true",
         help="启用 T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2→semantic_mismatch；需 GPU/权重）",
     )
+    ap.add_argument(
+        "--reanalyze-only",
+        action="store_true",
+        help="不重新打分，仅读取已有 out-json 重算相关性/分析并重写 md/json（用于补全报告，不耗时）",
+    )
     args = ap.parse_args()
 
-    manifest_path = ROOT / args.manifest
-    clips = load_manifest(manifest_path)
-    if not clips:
-        raise SystemExit(f"manifest 为空: {manifest_path}")
-
-    results: list[dict] = []
-    t0 = time.time()
-    for i, clip in enumerate(clips, 1):
-        video = ROOT / clip["video"]
-        t1 = time.time()
-        report = score_video(
-            video,
-            prompt=clip.get("prompt"),
-            config_path=args.config,
-            vlm=True if args.vlm_semantic else None,
-        )
-        d = report.to_dict()
-        results.append({"clip": clip, "report": d})
-        print(f"[{i}/{len(clips)}] {clip['clip_id']}  {time.time() - t1:.1f}s  "
-              f"frames={d['meta']['frames_used']}")
+    if args.reanalyze_only:
+        prev = json.loads((ROOT / args.out_json).read_text(encoding="utf-8"))
+        results = prev["clips"]
+        t0 = time.time() - float(prev.get("elapsed_s", 0))
+        vlm_force_enabled = bool((prev.get("vlm_semantic") or {}).get("enabled"))
+    else:
+        manifest_path = ROOT / args.manifest
+        clips = load_manifest(manifest_path)
+        if not clips:
+            raise SystemExit(f"manifest 为空: {manifest_path}")
+        results: list[dict] = []
+        t0 = time.time()
+        for i, clip in enumerate(clips, 1):
+            video = ROOT / clip["video"]
+            t1 = time.time()
+            report = score_video(
+                video,
+                prompt=clip.get("prompt"),
+                config_path=args.config,
+                vlm=True if args.vlm_semantic else None,
+            )
+            d = report.to_dict()
+            results.append({"clip": clip, "report": d})
+            print(f"[{i}/{len(clips)}] {clip['clip_id']}  {time.time() - t1:.1f}s  "
+                  f"frames={d['meta']['frames_used']}")
+        vlm_force_enabled = args.vlm_semantic
 
     # aggregate
     summary: dict[str, dict] = {}
@@ -128,12 +147,14 @@ def main() -> int:
             for lab in (t32.get("details") or {}).get("failure_labels") or []:
                 vlm_labels_count[lab] = vlm_labels_count.get(lab, 0) + 1
             vlm_model = vlm_model or r["report"]["meta"].get("models", {}).get("vlm")
-    vlm_enabled = vlm_model is not None or args.vlm_semantic
+    vlm_enabled = vlm_model is not None or vlm_force_enabled
 
     # exploratory sanity: human temporal_consistency vs temporal metrics; visual_quality vs sharpness
     human_tc = [float(r["clip"]["human_scores"].get("temporal_consistency", 0)) for r in results]
     human_vq = [float(r["clip"]["human_scores"].get("visual_quality", 0)) for r in results]
     human_dd = [float(r["clip"]["human_scores"].get("dynamic_degree", 0)) for r in results]
+    human_align = [r["clip"]["human_scores"].get("text_to_video_alignment") for r in results]
+    human_sum = [r["clip"].get("human_score_sum") for r in results]
     correlations: dict[str, dict | None] = {}
     for dim_name in ["T1.1_frame_ssim", "T1.2_flow_warp_error", "T1.3_temporal_jitter", "T1.4_flicker"]:
         xs = [r["report"]["dimensions"][dim_name]["raw"] for r in results]
@@ -147,6 +168,123 @@ def main() -> int:
         xs = [r["report"]["dimensions"][dim_name]["raw"] for r in results]
         if all(v is not None for v in xs):
             correlations[f"human_dynamic_degree_vs_{dim_name}"] = spearman(human_dd, [float(v) for v in xs])
+
+    # 额外：T2.1 / T3.2 与人工分的探索性相关（缺失值跳过）
+    extra_pairs = {
+        "human_t2v_alignment_vs_T3.2_vlm_prompt_alignment": (
+            human_align,
+            [(r["report"]["dimensions"].get("T3.2_vlm_rubric") or {}).get("raw") for r in results],
+        ),
+        "human_t2v_alignment_vs_T2.1_frame_frame_similarity": (
+            human_align,
+            [(r["report"]["dimensions"].get("T2.1_frame_frame_similarity") or {}).get("raw") for r in results],
+        ),
+        "human_temporal_consistency_vs_T2.1_frame_frame_similarity": (
+            human_tc,
+            [(r["report"]["dimensions"].get("T2.1_frame_frame_similarity") or {}).get("raw") for r in results],
+        ),
+        "human_visual_quality_vs_T2.1_frame_frame_similarity": (
+            human_vq,
+            [(r["report"]["dimensions"].get("T2.1_frame_frame_similarity") or {}).get("raw") for r in results],
+        ),
+        "human_score_sum_vs_T2.1_frame_frame_similarity": (
+            human_sum,
+            [(r["report"]["dimensions"].get("T2.1_frame_frame_similarity") or {}).get("raw") for r in results],
+        ),
+        "human_score_sum_vs_T3.2_vlm_prompt_alignment": (
+            human_sum,
+            [(r["report"]["dimensions"].get("T3.2_vlm_rubric") or {}).get("raw") for r in results],
+        ),
+    }
+    for name, (xs, ys) in extra_pairs.items():
+        c = spearman_valid(list(zip(xs, ys)))
+        if c:
+            correlations[name] = c
+
+    # T3.2 / T2.1 全量分析
+    def _t32_raw(r: dict):
+        return (r["report"]["dimensions"].get("T3.2_vlm_rubric") or {}).get("raw")
+
+    def _t32_flag(r: dict):
+        return (r["report"]["dimensions"].get("T3.2_vlm_rubric") or {}).get("flag")
+
+    def _t21_raw(r: dict):
+        return (r["report"]["dimensions"].get("T2.1_frame_frame_similarity") or {}).get("raw")
+
+    def _t21_flag(r: dict):
+        return (r["report"]["dimensions"].get("T2.1_frame_frame_similarity") or {}).get("flag")
+
+    vlm_analysis: dict = {}
+    if any(_t32_raw(r) is not None for r in results):
+        scored = [r for r in results if _t32_raw(r) is not None]
+        missing = [
+            {
+                "clip_id": r["clip"]["clip_id"],
+                "reason": ((r["report"]["dimensions"].get("T3.2_vlm_rubric") or {}).get("details") or {}).get("reason"),
+            }
+            for r in results
+            if _t32_raw(r) is None
+        ]
+        pa_vals = [float(_t32_raw(r)) for r in scored]
+        pa_dist = Counter(pa_vals)
+        sem_pos = [r for r in scored if _t32_flag(r) == "semantic_mismatch"]
+        sem_anchor = {
+            "human_align_le_1": [float(_t32_raw(r)) for r in scored if (r["clip"]["human_scores"].get("text_to_video_alignment") or 0) and r["clip"]["human_scores"]["text_to_video_alignment"] <= 1],
+            "human_align_le_2": [float(_t32_raw(r)) for r in scored if (r["clip"]["human_scores"].get("text_to_video_alignment") or 0) and r["clip"]["human_scores"]["text_to_video_alignment"] <= 2],
+            "human_align_gt_2": [float(_t32_raw(r)) for r in scored if (r["clip"]["human_scores"].get("text_to_video_alignment") or 0) and r["clip"]["human_scores"]["text_to_video_alignment"] > 2],
+        }
+        sem_anchor_mean = {k: {"n": len(v), "mean_pa": round(sum(v) / len(v), 2) if v else None} for k, v in sem_anchor.items()}
+        buckets = {}
+        for cut in (10, 14):
+            lo = [r for r in scored if (r["clip"].get("human_score_sum") or 0) <= cut]
+            hi = [r for r in scored if (r["clip"].get("human_score_sum") or 0) > cut]
+            buckets[f"sum_le_{cut}_vs_gt_{cut}"] = {
+                "low_n": len(lo),
+                "low_rate": round(sum(1 for r in lo if _t32_flag(r) == "semantic_mismatch") / len(lo), 3) if lo else None,
+                "high_n": len(hi),
+                "high_rate": round(sum(1 for r in hi if _t32_flag(r) == "semantic_mismatch") / len(hi), 3) if hi else None,
+            }
+        t21_scored = [r for r in results if _t21_raw(r) is not None]
+        t21_pos = [r for r in t21_scored if _t21_flag(r) == "subject_drift"]
+        t21_buckets = {}
+        for cut in (10, 14):
+            lo = [r for r in t21_scored if (r["clip"].get("human_score_sum") or 0) <= cut]
+            hi = [r for r in t21_scored if (r["clip"].get("human_score_sum") or 0) > cut]
+            t21_buckets[f"sum_le_{cut}_vs_gt_{cut}"] = {
+                "low_n": len(lo),
+                "low_rate": round(sum(1 for r in lo if _t21_flag(r) == "subject_drift") / len(lo), 3) if lo else None,
+                "high_n": len(hi),
+                "high_rate": round(sum(1 for r in hi if _t21_flag(r) == "subject_drift") / len(hi), 3) if hi else None,
+            }
+        vlm_analysis = {
+            "n_scored": len(scored),
+            "n_missing": len(missing),
+            "missing": missing,
+            "pa_dist": {str(k): v for k, v in sorted(pa_dist.items())},
+            "semantic_mismatch_count": len(sem_pos),
+            "semantic_mismatch_rate": round(len(sem_pos) / len(scored), 3),
+            "anchor_mean_pa": sem_anchor_mean,
+            "flag_rate_by_human_sum": buckets,
+            "disagreements": {
+                "semantic_flag_and_human_align_ge_3": sum(
+                    1 for r in sem_pos if (r["clip"]["human_scores"].get("text_to_video_alignment") or 0) >= 3
+                ),
+                "non_semantic_and_human_align_le_2": sum(
+                    1
+                    for r in scored
+                    if _t32_flag(r) != "semantic_mismatch"
+                    and (r["clip"]["human_scores"].get("text_to_video_alignment") or 3) <= 2
+                ),
+            },
+            "label_counts": vlm_labels_count,
+            "T2.1": {
+                "n_scored": len(t21_scored),
+                "flagged_subject_drift": len(t21_pos),
+                "flag_rate": round(len(t21_pos) / len(t21_scored), 3) if t21_scored else None,
+                "flag_rate_by_human_sum": t21_buckets,
+            },
+            "note": "n=60 且全量无人工单条标签（只有 1–4 维度分），flag 阳性率只说明触发频率，不等于准确率；T3.2 在 dev10 的 P/R/F1=1.0 属 n=10 过拟合，全量下与人工对齐分仅弱相关。",
+        }
 
     out_json = ROOT / args.out_json
     out_md = ROOT / args.out_md
@@ -178,6 +316,7 @@ def main() -> int:
         "summary": summary,
         "flag_counts": flag_counts,
         "correlations_exploratory": correlations,
+        "vlm_analysis": vlm_analysis,
         "clips": results,
     }
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -239,7 +378,56 @@ def main() -> int:
         "（如 flow_err 应与人工 temporal_consistency 负相关），不能直接作为最终结论。"
     )
     lines.append("")
-    lines.append("## 4. 原始产物")
+    if vlm_analysis:
+        a = vlm_analysis
+        lines.append("## 4. 全量 T3.2 语义检测与 T2.1 主体漂移 flag 分析")
+        lines.append("")
+        lines.append(
+            f"- **T3.2 覆盖**：{a['n_scored']}/{len(results)} 条有 prompt 并完成打分"
+            f"（缺 {a['n_missing']} 条：{[m['clip_id'] for m in a['missing']]} "
+            f"{(a['missing'][0].get('reason') if a['missing'] else '')}）；`prompt_alignment` 分布 {a['pa_dist']}。"
+        )
+        lines.append(
+            f"- **T3.2 semantic_mismatch flag**：**{a['semantic_mismatch_count']}/{a['n_scored']}**"
+            f"（{a['semantic_mismatch_rate'] * 100:.1f}%）；VLM 全部标签计数 {a['label_counts']}。"
+        )
+        am = a["anchor_mean_pa"]
+        lines.append(
+            f"- **按人工 text_to_video_alignment 分桶的均值 pa**："
+            f"≤1 分 n={am['human_align_le_1']['n']} mean={am['human_align_le_1']['mean_pa']}；"
+            f"≤2 分 n={am['human_align_le_2']['n']} mean={am['human_align_le_2']['mean_pa']}；"
+            f">2 分 n={am['human_align_gt_2']['n']} mean={am['human_align_gt_2']['mean_pa']}；"
+            f"Spearman ρ={correlations.get('human_t2v_alignment_vs_T3.2_vlm_prompt_alignment', {}).get('rho') if correlations.get('human_t2v_alignment_vs_T3.2_vlm_prompt_alignment') else None}。"
+        )
+        b = a["flag_rate_by_human_sum"]
+        lines.append(
+            "- **按人工总分分桶的 flag 阳性率**："
+            + "；".join(
+                f"总分≤{k.split('_')[2]} n={v['low_n']} {v['low_rate'] * 100:.0f}% / "
+                f"> {k.split('_')[2]} n={v['high_n']} {v['high_rate'] * 100:.0f}%"
+                for k, v in b.items()
+            )
+            + "。"
+        )
+        d = a["disagreements"]
+        lines.append(
+            f"- **分歧**：VLM 判 semantic_mismatch 但人工 align≥3 的有 **{d['semantic_flag_and_human_align_ge_3']}** 条；"
+            f"VLM 未判 semantic_mismatch 但人工 align≤2 的有 **{d['non_semantic_and_human_align_le_2']}** 条。"
+            "说明全量分布下 T3.2 语义检测与人工对齐分只有弱相关，**不能直接当硬门禁**；dev10 的 P/R/F1=1.0 是小样本过拟合。"
+        )
+        t21 = a["T2.1"]
+        lines.append(
+            f"- **T2.1 subject_drift flag**：**{t21['flagged_subject_drift']}/{t21['n_scored']}**"
+            f"（{t21['flag_rate'] * 100:.1f}%）；按人工总分≤10 / >10 阳性率 "
+            f"{t21['flag_rate_by_human_sum']['sum_le_10_vs_gt_10']['low_rate'] * 100:.0f}% / "
+            f"{t21['flag_rate_by_human_sum']['sum_le_10_vs_gt_10']['high_rate'] * 100:.0f}%；"
+            f"与人工 temporal_consistency ρ={correlations.get('human_temporal_consistency_vs_T2.1_frame_frame_similarity', {}).get('rho') if correlations.get('human_temporal_consistency_vs_T2.1_frame_frame_similarity') else None}、"
+            f"与人工 alignment ρ={correlations.get('human_t2v_alignment_vs_T2.1_frame_frame_similarity', {}).get('rho') if correlations.get('human_t2v_alignment_vs_T2.1_frame_frame_similarity') else None}；"
+            "阈值 0.976 来自 dev10（n=10），全量 60 条阳性率偏高，需扩标后重新校准（不建议未校准前当硬门禁）。"
+        )
+        lines.append(f"- **结论**：{a['note']}")
+        lines.append("")
+    lines.append("## 5. 原始产物" if vlm_analysis else "## 4. 原始产物")
     lines.append("")
     lines.append(f"- 逐条 JSON：`{args.out_json}`")
     lines.append(f"- 视频：`data/raw/videofeedback/videos/`（已 gitignore，不入库）")
