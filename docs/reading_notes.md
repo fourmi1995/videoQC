@@ -1,6 +1,6 @@
-# VideoQC 论文知识点整理（7 篇）
+# VideoQC 论文知识点整理（8 篇）
 
-> **来源**：`/Users/fourmi/Desktop/VideoQC_论文/`（7 篇 PDF 全文提取） · **整理**：2026-12-20
+> **来源**：`/Users/fourmi/Desktop/VideoQC_论文/`（7 篇 PDF）+ Qwen2.5-VL Technical Report（arXiv:2502.13923，补录；全文提取） · **整理**：2026-12-20
 > **读法**：每篇固定「背景 → 方法 → 结果数据 → 意义（含局限）→ 对 VideoQC 的启发」。数字均核对原文表格/正文；原文未给出的不补造。
 > **项目现状锚点**：VideoQC = 本地视频质量评分 + 偏好 reward（T1 时序 / T2 主体 / T3 语义 / T4 画质 / T5 OCR / T6 运动 / T7 音画）；VideoFeedback 60 条（Apache-2.0）+ 10 条人工初判；dev10：T2.1（CLIP ViT-B/32）subject_drift vs usable AUC=0.875，T3.1 CLIP-I 未检出语义缺失，T3.2（Qwen2.5-VL-3B 4-bit）AUC=0.50；后续 P2 偏好数据、P3 GBDT+LoRA、P4 Best-of-N。
 
@@ -15,8 +15,9 @@
 | 5 | **DiT**（2212.09748） | 用 Transformer 替换 U-Net；Gflops 而非参数量决定 FID | 容量轴用有效算力；条件注入与 CFG 的保真度/多样性权衡类比 reward 过优化 |
 | 6 | **Diffusion-DPO**（2311.12908） | 把 DPO 推到扩散模型，离线偏好优化且推理成本不变 | P3 的 pairwise loss、β/KL 正则、多维权衡、BoN 饱和与 SFT 风险 |
 | 7 | **Flow-GRPO**（2505.05470） | 首个 flow matching 在线 RL（ODE→SDE + GRPO），KL 抑制 reward hacking | P4 reward hacking 度量与控制；多奖励平衡；步数偏差 |
+| 8 | **Qwen2.5-VL 技术报告**（2502.13923） | 原生动态分辨率 ViT + 绝对时间 MRoPE，支持长视频与秒级定位；3B/7B/72B | T3.2 所用 VLM 的架构与训练配方；8 帧 dev 协议 vs 报告 768 帧/24,576 token；为何需视频偏好对齐 |
 
-**建议阅读顺序**（从生成到评测再到对齐）：Flow Matching → Rectified Flow → DiT → VBench → VideoScore → Diffusion-DPO → Flow-GRPO。
+**建议阅读顺序**（从生成到评测再到对齐）：Flow Matching → Rectified Flow → DiT → VBench → VideoScore → Qwen2.5-VL → Diffusion-DPO → Flow-GRPO。
 
 ---
 
@@ -265,13 +266,55 @@ Flow matching 图像生成强，但复杂组合（多物体、属性绑定、空
 
 ---
 
-## 8. 横向总结：7 篇如何串成 VideoQC 的知识地图
+## 8. Qwen2.5-VL Technical Report
+
+> 文件：原 Desktop 文件夹未附，补自 arXiv:2502.13923（2025-03，Qwen Team, Alibaba Group；23 页）
+
+### 背景
+视觉语言模型（LVLM）取得进展，但仍面临**计算复杂度、上下文理解有限、细粒度视觉感知弱、不同序列长度下表现不一致**等瓶颈。已有工作多在分辨率缩放、视觉编码器、数据质量上改进；对视频，Qwen2-VL 的 MRoPE 时间位置 ID 绑定「输入帧数」，不反映真实事件节奏与绝对时间，难以做长视频与秒级时间定位；同时原生高分辨率输入带来二次方计算开销。Qwen2.5-VL 要同时解决效率、原生动态分辨率/帧率、长视频时间建模与高质量数据/对齐。
+
+### 方法
+- **整体框架**：Qwen2.5 LLM 解码器 + 重设计 ViT 编码器 + MLP 视觉-语言 merger。3B/7B/72B 三档；3B 配置（Table 1）：ViT hidden 1280、32 层、16 头、intermediate 3456、patch 14、window 112；LLM hidden 2048、36 层、2 KV 头、head 128、intermediate 4864、词表 151646；三档训练 token 均约 4.1T。
+- **高效 ViT**：2D-RoPE + window attention；仅 4 层 full attention（索引 {7,15,23,31}），其余 window attention（最大 112×112 对应 8×8 patch），使计算随 patch 数线性增长；输入高宽 resize 到 28 的倍数；RMSNorm + SwiGLU；ViT 从零训练（DataComp + 自采数据）；视频按 14×14 patch 做 3D patch partition，相邻两帧一组以减 token。
+- **MLP Merger**：把空间相邻 4 个 patch 特征拼接，过 2 层 MLP 投影到 LLM 维度（3B 为 2048）。
+- **MRoPE aligned to absolute time**：位置分解为 temporal/height/width 三分量；图像 temporal ID 恒定、高宽按空间位置；视频把 temporal ID 与**绝对时间戳**对齐——通过 temporal ID 间隔表达真实时间流速，在不同 FPS 采样下保持一致时间语义，无需额外时间戳文本或额外预测头。
+- **原生动态分辨率 + 动态 FPS**：图像直接映射为变长 token 序列；grounding 使用输入图像**绝对像素坐标**（非归一化相对坐标）；视频训练动态采样 FPS，并构造 >30 分钟长视频 caption 与秒/时分秒帧两种时间戳格式的 grounding 数据。
+- **预训练（三阶段，约 4.1T tokens，Qwen2-VL 为 1.2T）**：① 视觉预训练（1.5T tokens，seq 8192，只训 ViT；caption/知识/OCR）；② 多模态预训练（2T tokens，seq 8192，ViT+LLM 全解冻；交错图文、VQA、数学、Agent、视频、纯文本）；③ 长上下文预训练（0.6T tokens，seq 32768；长视频、长 Agent、长文档）。
+- **预训练数据**：交错图文（四阶段打分：文本质量、图文相关性、互补性、信息密度平衡）；grounding（>10,000 物体类别、绝对坐标、公开+合成 bbox/point）；文档 omni-parsing（表格/图表/公式/乐谱/化学式统一为带 bbox 的 HTML）；OCR（多语言合成+真实数据；100 万合成图表、600 万真实表格经离线端到端表格识别模型过滤）；视频（动态 FPS、长视频）；Agent（手机/网页/桌面截图 + 统一动作空间 + 人工/模型写的逐步推理）。
+- **后训练**：SFT + DPO 两阶段，**ViT 冻结**。SFT 数据约 **200 万条**，纯文本 50% / 多模态 50%（中英为主 + 多语言，单/多轮、单图/多图）；数据过滤用 Qwen2-VL-Instag 分 8 个主域/30 个子域，再做规则+模型过滤。DPO **只针对图文数据**，未覆盖视频偏好对齐。
+
+### 结果数据
+- **视频理解（Table 8，Qwen2.5-VL-3B / 7B / 72B；对照 GPT-4o / Gemini 1.5-Pro）**：
+  - Video-MME w/o sub：61.5 / 65.1 / 73.3（GPT-4o 71.9；Gemini 1.5-Pro 75.0）；w sub：67.6 / 71.6 / 79.1（77.2 / 81.3）。
+  - MVBench：67.0 / 69.6 / 70.4（GPT-4o 64.6；Gemini 60.5）。
+  - LongVideoBench val：54.2 / 56.0 / 60.7（66.7 / 64.0）；LVBench：43.3 / 45.3 / 47.3（GPT-4o 30.8；Gemini 33.1）。
+  - EgoSchema test：64.8 / 65.0 / 76.2（72.2 / 71.2）；MLVU M-Avg：68.2 / 70.2 / 74.6（64.6 / 未给出）。
+  - TempCompass Avg：64.4 / 71.7 / 74.8（73.8 / 67.1）；Video-MMMU：未给出 / 47.4 / 60.2（61.2 / 53.9）；MMVU val：未给出 / 50.1 / 62.9（67.4 / 65.4）；MMBench-Video：1.63 / 1.79 / 2.02（1.63 / 1.30）。
+  - 视频 grounding：Charades-STA mIoU 38.8 / 43.6 / 50.9（GPT-4o 35.7）。
+  - 评测协议：**每视频最多 768 帧，视频总 token 不超过 24,576**。
+- **Grounding / 计数（Table 6/7）**：RefCOCO val：3B 89.1 / 7B 90.0 / 72B 92.7（InternVL2.5-78B 93.7；Grounding DINO 90.6；Gemini 1.5 Pro 73.2）；ODinW：37.5 / 37.3 / 43.1；PointGrounding：58.3 / 67.3 / 67.5；CountBench 72B 93.6（GPT-4o 87.9、Claude-3.5 Sonnet 89.7、Molmo-72B 91.2）。
+- **多模态综合**：Qwen2.5-VL-72B MMMU 70.2、MMMU-Pro 51.1、MathVista/MATH-Vision/MathVerse 见 §3.3；72B 在文档/OCR/图表等多项超过同规模开源与闭源模型（Table 3/5）。
+
+### 意义（含局限）
+- 意义：把「原生动态分辨率 + 窗口注意力」做到高效视觉编码；以**绝对时间 MRoPE + 动态 FPS** 原生支持小时级视频和秒级事件定位；3B/7B/72B 开源权重覆盖边缘到云端；三阶段预训练 4.1T tokens + SFT 2M + DPO 的配方完整公开，为 VideoQC 这类下游评测/微调提供基座。
+- 局限：① 评测最多 768 帧/24,576 video tokens，超长视频仍需抽帧，细节可能被采样漏掉；② **DPO 仅图片-文本**，视频输出未做偏好对齐，视频质量/时序判断与人类偏好不保证一致；③ 3B 与 72B 差距明显（如 Charades-STA 38.8 vs 50.9、MLVU 68.2 vs 74.6，Video-MMMU 3B 未报数），小模型细粒度能力有限；④ 报告未给系统性的失败模式/幻觉/安全分析；⑤ 本文是技术报告（模型与数据细节有选择性披露），非独立同行评审论文。
+
+### 对 VideoQC 的启发
+1. **T3.2 dev10 的 8 帧协议严重低估了模型时序能力**：报告评测用最多 768 帧、≤24,576 tokens；我们只用 8 帧 × 480px。后续优先改成 16/24 帧或按 `qwen-vl-utils` 以视频（含 fps/时间戳）输入，给足 token 预算；这很可能直接改善 `subject_drift`/`flicker` 判别。
+2. **利用绝对时间 MRoPE**：抽帧时要保留真实时间戳/FPS（或直接传 video 路径），不要只喂无时间信息的 PIL 图像列表——否则 Qwen 的绝对时间编码优势用不上，`flicker`/`frozen` 等时间相关判断退化。
+3. **3B 只是低成本基线，容量是硬约束**：报告里 3B 在多个视频基准显著低于 7B/72B；12GB 显存下 **7B 4-bit 约 5GB 可跑**，机器上还有 Qwen3-VL-4B/8B，可作为 T3.2 下一轮对比。当前 3B 4-bit 零样本 AUC=0.5 与「模型容量+帧数+文本解析」都有关。
+4. **DPO 只做图文 → 视频需要自己的偏好对齐**：开源 Qwen2.5-VL 的视频质量观与人工视频偏好有 gap；这正好支撑 VideoQC 的 P2/P3（用 VideoFeedback/人工初判做视频偏好数据、GBDT + LoRA 校准），而不是直接拿 3B 的 rubric 分当 reward。
+5. **复刻其数据质量思路**：SFT 200 万条要过 8 域/30 子域分类 + 规则/模型过滤；我们扩标 25–30 条时同样应按维度分域、做预标注纠错与抽检（与 VBench/VideoScore 规则一致）。
+
+---
+
+## 9. 横向总结：8 篇如何串成 VideoQC 的知识地图
 
 1. **生成侧（为什么视频会有质量问题）**：Flow Matching / Rectified Flow 解释「路径弯曲 + 步数不足 → 离散化误差 → 细节/时序退化」，DiT 说明架构容量（Gflops）与条件注入决定上限；这给 VideoQC 的启示是**任何跨样本质量比较都要固定或记录 NFE/solver/模型容量**，否则 T1/T4/T6 的差异可能只是采样预算差异。
-2. **评测侧（质量怎么量、怎么信）**：VBench 提供 16 维拆解与逐维人工对齐范式；VideoScore 提供 37.6K 五维人工数据与训练出的 judge，且证明**纯 CLIP/SSIM 类特征只在少数维度有效、跨维度甚至负相关**。我们的 dev10 结果正好复现这一点：T2.1 有方向（AUC 0.875），T3.1 失败，T3.2 3B 零样本不可靠 → 必须把指标当弱特征 + 人工对齐 + 分维度校准。
+2. **评测侧（质量怎么量、怎么信）**：VBench 提供 16 维拆解与逐维人工对齐范式；VideoScore 提供 37.6K 五维人工数据与训练出的 judge，且证明**纯 CLIP/SSIM 类特征只在少数维度有效、跨维度甚至负相关**；Qwen2.5-VL 报告说明强 VLM 依赖原生动态分辨率、绝对时间 MRoPE 与 768 帧级 token 预算，且其 DPO 只做图文、视频未做偏好对齐。我们的 dev10 结果正好复现这一点：T2.1 有方向（AUC 0.875），T3.1 失败，T3.2 3B 零样本不可靠 → 必须把指标当弱特征 + 人工对齐 + 分维度校准，并给 VLM 足够帧数/时间戳。
 3. **偏好与优化侧（怎么把指标变成 reward/选择）**：Diffusion-DPO 给出 pairwise loss、β/KL 正则与隐式 reward；Flow-GRPO 给出在线 RL、KL 抑制 reward hacking、多奖励平衡与步数偏差；VideoScore Table 8 / Diffusion-DPO Supp S8 给出 BoN 收益递减与条件性。对应 VideoQC 的 P3（GBDT→小 VLM LoRA）与 P4（Best-of-N、过优化）路线。
 
 ### 对当前项目的三条直接行动建议
-- **P1 收口**：T2.1/T3.1/T3.2 保持「弱特征 + 不进硬门禁」；先把 T3.2 prompt/多次采样/更大 Qwen3-VL 或 LoRA 的消融做出来，再扩标 15–20 条。
+- **P1 收口**：T2.1/T3.1/T3.2 保持「弱特征 + 不进硬门禁」；T3.2 先按 Qwen2.5-VL 报告改成更多帧 + 带时间戳/视频输入，再比 3B vs 7B/Qwen3-VL 4B/8B、多次采样与 LoRA 消融，再扩标 15–20 条。
 - **P2 数据**：沿用 VideoScore/VBench 的标注规范（逐维单独标、预标注纠错、20% 抽检、IAA），用 60 条子集构造校准包，避免 10 条样本下直接定阈值。
 - **P3/P4**：reward 训练必须带 KL/β 或参考模型锚定；评测同时报 T1–T7 分项、跨 seed 多样性、NFE/步数分层；BoN 画「N vs 人工抽检胜率」与多样性曲线，设 N 上限与最低维度阈值。
