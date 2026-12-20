@@ -1,38 +1,277 @@
-# VideoQC 阅读笔记（Reading Notes）
+# VideoQC 论文知识点整理（7 篇）
 
-> 状态：P0-4 待填（模板已就绪）· 更新：2026-12-19
-> 每篇按「要解决的问题 → 核心公式/直觉 → 我们的实验怎么验证」三行写。
+> **来源**：`/Users/fourmi/Desktop/VideoQC_论文/`（7 篇 PDF 全文提取） · **整理**：2026-12-20
+> **读法**：每篇固定「背景 → 方法 → 结果数据 → 意义（含局限）→ 对 VideoQC 的启发」。数字均核对原文表格/正文；原文未给出的不补造。
+> **项目现状锚点**：VideoQC = 本地视频质量评分 + 偏好 reward（T1 时序 / T2 主体 / T3 语义 / T4 画质 / T5 OCR / T6 运动 / T7 音画）；VideoFeedback 60 条（Apache-2.0）+ 10 条人工初判；dev10：T2.1（CLIP ViT-B/32）subject_drift vs usable AUC=0.875，T3.1 CLIP-I 未检出语义缺失，T3.2（Qwen2.5-VL-3B 4-bit）AUC=0.50；后续 P2 偏好数据、P3 GBDT+LoRA、P4 Best-of-N。
 
-## 1. VBench / VBench-2.0
-- 要解决的问题：
-- 核心维度与指标：
-- 对 VideoQC 的启发（哪些维度抄/哪些不抄，为什么）：
-- 对应实验：
+## 0. 一页速览
 
-## 2. VideoScore / VideoFeedback
-- 要解决的问题：
-- 数据集与标注协议：
-- 对 VLM judge / 偏好数据的启发：
-- 对应实验：
+| # | 论文（文件） | 一句话结论 | 对 VideoQC 最直接用在哪 |
+|---|---|---|---|
+| 1 | **VBench**（2311.17982） | 把视频生成质量拆成 16 个可解释维度，并逐维用人工偏好验证 | T1–T7 维度设计与人工对齐协议；防「静态视频刷高时序分」（配合 T6） |
+| 2 | **VideoScore / VideoFeedback**（2406.15252） | 37.6K 条五维人工评分训练出与人类最相关的视频评价模型 | 我们的数据源；回归头、标注规范、Best-of-N 条件收益、IAA 风险 |
+| 3 | **Flow Matching**（2210.02747） | 用条件向量场回归做无模拟、无偏的 CNF 训练 | 解释采样步数→画质/时序退化；reward 需记录 NFE |
+| 4 | **Rectified Flow**（2209.03003） | 学习直线 ODE 输运，可 reflow 直线化→少步/单步生成 | 少步退化来自路径弯曲（直线度 S(Z)）；P4 少步粗筛+多步复核 |
+| 5 | **DiT**（2212.09748） | 用 Transformer 替换 U-Net；Gflops 而非参数量决定 FID | 容量轴用有效算力；条件注入与 CFG 的保真度/多样性权衡类比 reward 过优化 |
+| 6 | **Diffusion-DPO**（2311.12908） | 把 DPO 推到扩散模型，离线偏好优化且推理成本不变 | P3 的 pairwise loss、β/KL 正则、多维权衡、BoN 饱和与 SFT 风险 |
+| 7 | **Flow-GRPO**（2505.05470） | 首个 flow matching 在线 RL（ODE→SDE + GRPO），KL 抑制 reward hacking | P4 reward hacking 度量与控制；多奖励平衡；步数偏差 |
 
-## 3. Flow Matching / Rectified Flow
-- 公式与直觉：
-- 与 DDPM 的关系：
-- 对「视频质量为何与采样步数相关」的解释：
-- 对应实验：
+**建议阅读顺序**（从生成到评测再到对齐）：Flow Matching → Rectified Flow → DiT → VBench → VideoScore → Diffusion-DPO → Flow-GRPO。
 
-## 4. RLHF / DPO（Bradley-Terry 偏好建模）
-- 损失与推导要点：
-- pointwise vs pairwise：
-- 对 reward 模型损失选择的启发：
-- 对应实验：
+---
 
-## 5. Best-of-N / rejection sampling / reward hacking
-- compute-optimal N 的直觉：
-- over-optimization 现象与度量：
-- 对闸门阈值/重试策略的启发：
-- 对应实验：
+## 1. VBench: Comprehensive Benchmark Suite for Video Generative Models
 
-## 6. 其它（LLM-as-judge bias / 校准）
-- 关键论文与结论：
-- 对应实现：
+> 文件：`VBench_2311.17982.pdf` · arXiv:2311.17982（2023）
+
+### 背景
+视频生成模型迭代快，但常用指标 IS / FID / FVD / CLIPSIM 与人类判断不一致；传统 VQA 面向真实视频，忽略生成视频特有伪影；单一分数既掩盖模型强弱项，也无法指导数据/架构选择。VBench 要回答：如何把「视频生成质量」拆成层级化、去耦合的多维分数，并**逐维证明与人类感知对齐**。
+
+### 方法
+- **两级维度、共 16 维**：
+  - **Video Quality**（不看文本）：Temporal Quality 5 项——Subject Consistency（DINO 跨帧特征相似）、Background Consistency（CLIP 跨帧）、Temporal Flickering（静态帧间 MAE 归一化 `(255 - S_flicker)/255`）、Motion Smoothness（丢奇帧后插帧重建 MAE）、Dynamic Degree（RAFT 光流幅度）；Frame-Wise Quality 2 项——Aesthetic Quality（LAION predictor）、Imaging Quality（MUSIQ/SPAQ）。
+  - **Video-Condition Consistency**：Semantics 6 项——Object Class、Multiple Objects（GRiT）、Human Action（UMT）、Color（GRiT 颜色描述）、Spatial Relationship（规则匹配）、Scene（Tag2Text）；Style 2 项——Appearance Style（CLIP）、Temporal Style（ViCLIP）；再加 Overall Consistency（ViCLIP）。
+- **Prompt Suite**：每维约 100 条专属 prompt；另从 800 条人工 prompt 清洗为 8 类内容（Animal / Architecture / Food / Human / Lifestyle / Plant / Scenery / Vehicles）各 100 条。
+- **评测归一**：每个维度设 Empirical Max（WebVid-10M 检索片段）、Empirical Min（高斯噪声/帧拼接等）、WebVid-Avg 三个参考，将各维映射到可比的 0–1 区间。
+- **人类对齐验证**：4 个模型（LaVie、ModelScope、VideoCrafter、CogVideo）各生成视频，每 prompt 5 组、组内 6 个两两配对；标注员只看**当前维度**、忽略其他维度质量；算模型胜率与 VBench 分数的 Spearman ρ。标注质检：每维独立说明 → 60 条预标注逐条纠错 → 修订说明 → 60 条一包、随机 20% 自查（误差率 >10% 整包重标）→ 作者复查。
+
+### 结果数据
+- 规模：16 维 × 约 100 prompt/维；8×100 条内容 prompt；4 个模型（§3、§4）。
+- **Table 1（部分）**：LaVie Subject Consistency 91.41%、Background Consistency 97.47%、Motion Smoothness 96.38%、Dynamic Degree 49.72%；VideoCrafter Dynamic Degree 89.72% 但 Motion Smoothness 91.79%；CogVideo Imaging Quality 41.03%（LaVie 61.90%）；Multiple Objects LaVie 33.32% vs CogVideo 18.11%；Overall Consistency CogVideo 7.70%（Empirical Max 36.40%）。
+- **Fig. 5 逐维 Spearman ρ**：Temporal Flickering **0.9980**、Appearance Style **0.9965**、Aesthetic Quality 0.9865、Dynamic Degree 0.8209、Object Class 0.8037、**Color 0.6073（最低）**、Subject Consistency 0.9651、Background Consistency 0.9480。
+- 例：LaVie Subject Consistency 的 VBench 胜率/人类胜率 = 67.87% / 69.95%。
+- 附录 I.2：用 30,000 条 instruction pairs 微调 VideoChat-embed（3 epoch、lr 2e-5、batch 64，8×A100-80GB 约 1 小时）。
+
+### 意义（含局限）
+- 首次把视频生成评测做成**可解释、逐维对齐人类**的基准；揭示「时序一致性 vs 动态度」的取舍——**静态视频可在时序维度作弊拿高分**；T2V 在多物体/空间关系上明显弱于 T2I；Human 类别数据占比高但表现最差。
+- 局限：作者提到将扩展更多模型与 I2V 任务，未评估安全/公平维度；Color（ρ=0.6073）、Object Class（0.8037）、Dynamic Degree（0.8209）等维度对齐偏弱，是自报数据中可见的薄弱点。
+
+### 对 VideoQC 的启发
+1. **维度分工**：T1 时序可参考其「主体/背景/闪烁/平滑/运动」拆法；VBench 主体用 DINO、背景用 CLIP——VideoQC 当前 T2.1 与 T3.1 都用 CLIP ViT-B/32，主体与背景会共线，后续可补 DINO 特征并在 P3 中让 T1/T2 特征独立入模。
+2. **防静态作弊**：VideoQC 的 T1 与 T6（flow_magnitude）需联动约束（T6 过低时惩罚/联合建模），避免 reward 被静止视频刷高——这与我们 dev10 中 `frozen`/低运动样本的观察一致。
+3. **人工对齐协议**：10 条人工初判可先照搬「逐维单独标注、只关注该维」+「60 条预标注校准包」规则；后续扩标按维度分别算胜率/Spearman ρ，而不是只算总分相关。
+4. **量纲锚定**：VBench 用 Empirical Min/Max 做跨维归一化；VideoQC 合成 reward 前可给 T1–T7 设经验上下界/锚点样本，避免不同维度量纲不同导致加权失真。
+
+---
+
+## 2. VideoScore / VideoFeedback: Building Automatic Metrics to Simulate Fine-grained Human Feedback for Video Generation
+
+> 文件：`VideoScore_2406.15252.pdf` · EMNLP 2024 · arXiv:2406.15252
+
+### 背景
+T2V 模型爆发，但自动指标落后：FVD/IS 等分布指标不能评价单个输出；CLIP/DINO/BRISQUE 只覆盖视觉质量或文本对齐单一面向，缺运动平滑、事实一致性；T2VQA/FastVQA/DOVER 只给单一 MOS；GPT-4o、Gemini-1.5 直接提示打分与人类相关性仍低；VBench 的 DINO/光流类指标对人类相关性也偏低（多数模型 subject/background consistency 超 97%，存在明显高估）。根因是缺少大规模**人工分项标注数据**。
+
+### 方法
+- **数据集 VideoFeedback**：从 VidProM 的 1.04M prompt 经长度（5–100 词）与 NSFW 过滤、下采样到 44.5K（实际生成 31.6K）；用 11 个 T2V 模型（Pika、Text2Video-Zero、VideoCrafter2、ModelScope、LaVie-base、AnimateDiff、LVDM、Hotshot-XL、ZeroScope-576w、Fast-SVD、SoRA-Clip）产出 33.6K 视频（统一 8fps、裁水印）；再补 4K 真实视频（DiDeMo 2k、Panda70M 2k，各维直接 4 分）→ **37.6K** 条评分视频。
+- **五个评价维度**（1 Bad – 4 Perfect）：Visual Quality (VQ)、Temporal Consistency (TC)、Dynamic Degree (DD)、Text-to-Video Alignment (TVA)、Factual Consistency (FC)；先标 1–3，4 分由复审给出；每维附错误检查清单（Table 9）。
+- **标注**：20 名专家，人均 1K–2K 条，历时约 4 周；试标算 IAA（Match Ratio、Fleiss' κ、Krippendorff's α），随机抽检纠偏。
+- **模型 VideoScore**：基座 Mantis-Idefics2-8B（最多 128 帧、原生分辨率），在 VideoFeedback-train 微调；两种打分头——**generative**（输出文本用正则抽分数）与 **regression**（LM head 换线性层输出 5 个 logits，MSE 损失）；lr 1e-5、1 epoch、8×A100-80G 约 6 小时。
+- **评测**：VideoFeedback-test（760 条 = 680 标注 + 80 增强）与 EvalCrafter（2,541 视频、5 模型，3 位标注者均分归一化）用 Spearman ρ；GenAI-Bench 与 VBench 5 个方面用 pairwise 准确率。
+
+### 结果数据
+- 规模：37.6K 评分视频（33.6K 生成 + 4K 真实）、11 个生成模型、20 名标注员、760 条测试（Table 1、§3）。
+- **Table 4（VideoFeedback-test，Spearman ρ）**：VideoScore(gen) 五维 VQ 86.2 / TC 80.3 / DD 77.6 / TVA 59.4 / FC 82.1，平均 **77.1**；VideoScore(reg) 平均 **75.7**（VQ 84.7、TC 81.5、DD 68.4、TVA 59.5、FC 84.6）；GPT-4o 平均 23.0、Gemini-1.5-Flash 20.8；CLIP-sim 8.9、SSIM-sim 13.4。
+- **Table 5（pairwise 准确率）**：GenAI-Bench 上 VideoScore(reg) **78.5** vs Gemini-1.5-Flash 67.1（gen 版仅 59.0）；VBench 5 方面 reg 均值 72.1（Technical Quality 78.2、Subject Consistency 71.5、Dynamic Degree 68.0、Motion Smoothness 74.0、Overall Consistency 69.0），其中 DD 一项被 SSIM-dyn 反超（84.2，Δ −16.2）。
+- **Table 6（EvalCrafter）**：reg 版 Visual 42.4 / Temporal 51.3 / Text Align 59.5（TVA +4.4）；但 Visual、Temporal 分别低于官方指标 55.4、56.7（Δ −13.1、−5.4）。
+- **Table 7（消融）**：Mantis-Idefics2-8B+regression 四基准均值 69.6，高于 Idefics2-8B(gen) 47.5、Mantis(gen) 55.6、Idefics2-8B(reg) 57.5、VideoLLaVA-7B(gen) 42.7。
+- **Table 8（Best-of-5，700 prompts）**：HotShot-XL 46.83→69.52、LaVie 66.99→69.86、ZeroScope 50.39→59.12；但 **AnimateDiff 72.79→70.83、VideoCrafter2 61.23→60.77 反而下降**。
+- **Table 3（IAA）**：Trial 2（100 条）DD 的 Match Ratio 0.913，但 VQ 的 Fleiss' κ 仅 0.088、FC 为 −0.089。
+
+### 意义（含局限）
+- 首次用 37.6K 级多维度人工评分训练出与人类高度相关的视频评价模型，并明确将其定位为 RLHF / 偏好优化的「人类反馈模拟器」。
+- 局限/边界：作者自述标注仍含错误、IAA 仅基于少量试标、模型仍会给出不符预期的分数；跨数据集泛化有限（EvalCrafter 的 Visual/Temporal 不如专用指标）、DD 被 SSIM-dyn 反超、Best-of-5 并非对每个模型都提升（Table 5/6/8）；生成式与回归式互有胜负（Table 4/7：VideoFeedback 上 gen 77.1 > reg 75.7，但 GenAI-Bench 上 reg 78.5 > gen 59.0）。
+
+### 对 VideoQC 的启发
+1. **回归头 vs 文本解析**：generative 在 GenAI-Bench 只有 59.0 而 regression 78.5；VideoQC 的 T3.2 Qwen2.5-VL 目前靠文本 JSON 解析分数，低比特量化下波动大（dev10 几乎全 1/5），后续应尝试回归头/期望分，并记录生成式一致性。
+2. **纯 CLIP/像素特征只能作弱特征**：Table 4 中 CLIP-sim 在 TC 29.1 但对 DD 为 −34.4、TVA 仅 2.0；SSIM-dyn 在 DD 31.5 但其余维度多负相关。这验证了 VideoQC 把 T2.1/T3.1 当 GBDT 弱特征、而非单独门禁的路线（dev10 T2.1 AUC 0.875、T3.1 失败）。
+3. **Best-of-N 收益是条件性的**：Best-of-5 有升有降，且用五维简单平均；P4 必须复现「多采样 + reward 选优」的小规模校核，并比较等权 vs 按 T1–T7 加权/最低维度阈值。
+4. **标注与 IAA**：20 人、760 条测试、60 条/包 20% 抽检、κ 约 0.4–0.5 才敢扩标；VideoQC 现有 10 条只够冒烟，60 条子集可作首个校准包，扩标前必须做预标注纠错与抽检。
+
+---
+
+## 3. Flow Matching for Generative Modeling
+
+> 文件：`FlowMatching_2210.02747.pdf` · arXiv:2210.02747（2022，Meta AI / Weizmann）
+
+### 背景
+CNF 能建模任意概率路径，但最大似然训练需要逐步 ODE 模拟并反传，代价高；已有 simulation-free 方法或含难解积分、或梯度有偏。扩散模型虽可扩展，却被限制在简单扩散路径，训练耗时且依赖专门快速采样器。本文要给出**可扩展、无模拟、无偏**的 CNF 训练目标，并支持扩散以外的路径。
+
+### 方法
+- CNF：`dφ_t(x)/dt = v_t(φ_t(x))`，`φ_0(x)=x`。
+- Flow Matching 目标：`L_FM(θ)=E_{t~U[0,1], x~p_t(x)} ||v_t(x) − u_t(x)||²`，边缘场 `u_t(x)=∫u_t(x|x1) p_t(x|x1) q(x1)/p_t(x) dx1`。
+- **Theorem 1**：由条件场聚合的边缘场可生成边缘路径；**Theorem 2**：条件目标 `L_CFM(θ)=E_{t,q(x1),p_t(x|x1)}||v_t(x) − u_t(x|x1)||²` 与 `L_FM` 只差与 θ 无关常数，梯度相同——训练不需知道边缘路径/边缘场。
+- 取高斯路径 `p_t(x|x1)=N(x|μ_t(x1), σ_t(x1)²I)`、仿射流 `ψ_t(x)=σ_t(x)x+μ_t(x)`，**Theorem 3** 给出 `u_t(x|x1) = [σ'_t/σ_t](x−μ_t) + μ'_t`；VE/VP 扩散是特例。
+- **OT 条件路径**：取 `μ_t = t x1`、`σ_t = 1−(1−σ_min)t`，得 `u_t(x|x1) = [x1 − (1−σ_min)x] / [1 − (1−σ_min)t]`——方向恒定、轨迹为直线；CFM 损失为 `E||v_t(ψ_t(x0)) − (x1 − (1−σ_min)x0)||²`。训练只回归条件向量场、无需模拟；采样解 ODE（dopri5，atol=rtol=1e-5）。
+
+### 结果数据
+同架构 U-Net，报告 NLL / FID / NFE（**Table 1**，50k 样本平均）：
+- CIFAR-10：DDPM 3.12 / 7.48 / 274；Score Matching 3.16 / 19.94 / 242；FM w/ Diffusion 3.10 / 8.06 / 183；**FM w/ OT 2.99 / 6.35 / 142**。
+- ImageNet 32×32：DDPM 3.54 / 6.99 / 262，FM w/ OT **3.53 / 5.02 / 122**。
+- ImageNet 64×64：DDPM 3.32 / 17.36 / 264，FM w/ OT **3.31 / 14.45 / 138**。
+- ImageNet 128×128：FM w/ OT NLL **2.90**、FID **20.9**，优于表列 GAN（如 PGMGAN 21.7）。
+- 效率：ImageNet-32 上 FM-OT 达同数值误差阈值只需扩散模型约 **60% 的 NFE**（§6.2、Fig. 7）；ImageNet-128 训练用 500k 迭代、batch 1.5k（基线 4.36M 迭代、batch 256，FM 模型大 25%，图像吞吐少 33%）。
+- 超分 64→256（**Table 2**）：FM-OT FID **3.4**、IS 200.8、PSNR 24.7、SSIM 0.747；SR3 5.2 / 180.1 / 26.4 / 0.762。
+
+### 意义（含局限）
+- 把 CNF 训练从依赖扩散/得分匹配转为「选路径 + 回归条件向量场」；扩散路径成为特例且训练更稳；OT 路径更直、训练与采样更快、质量更好，并打开非扩散路径空间。
+- 局限：条件流最优不代表边缘向量场最优；仍需 ODE 求解，低 NFE 有离散化误差；仅图像实验，未涉及视频、时序、音画；CIFAR-10 FID 偏高作者归因于架构未针对性优化；无独立局限章节。
+
+### 对 VideoQC 的启发
+1. **步数→质量解释**：低 NFE 时 ODE 离散化误差大、去噪不充分，FID/数值误差随 NFE 变化（Table 1、Fig. 7）；视频少步时 T4 画质、T5 OCR、T6 运动细节下降是可预期结果——VideoQC 必须固定 NFE/solver/tolerance，或报告「步数—各维度分」曲线。
+2. **P3 reward**：把 NFE 作条件输入或分层归一化，防止 reward 把高步数锐度/低步数伪影当质量偏好；T1/T6 的步数敏感度需在视频上实测（原文无视频）。
+3. **P4 Best-of-N**：用同一初始噪声生成不同步数对照，奖励相近时加维度一致性/步数匹配约束，防止选出「锐利但时序漂移」的候选。
+
+---
+
+## 4. Rectified Flow: Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow
+
+> 文件：`RectifiedFlow_2209.03003.pdf` · arXiv:2209.03003（2022，UT Austin）
+
+### 背景
+目标是把 `π0` 输运到 `π1`，统一生成建模与域迁移。GAN 不稳定、易模式塌缩；MLE 难解；扩散/SDE 推理需多步求解器、超参复杂；传统 OT 高维慢且输运代价与学习性能不完全一致。
+
+### 方法
+- 学习 ODE `dZ_t = v(Z_t, t) dt`，最小二乘回归线性插值方向：
+  `min_v ∫_0^1 E||(X1 − X0) − v(X_t, t)||² dt`，其中 `X_t = t X1 + (1−t) X0`。
+  最优解 `v_X(x,t) = E[X1 − X0 | X_t = x]`，把非因果线性插值「因果化、去随机化」。
+- **Algorithm 1**：采 `(X0, X1)` 训练，前向/后向解 ODE；可选 **Reflow** `Z^{k+1} = RectFlow((Z^k_0, Z^k_1))`（1-RF→2/3-RF）；可选蒸馏 `T̂(z0) ≈ z^k_1`。
+- 非线性扩展将 `X1−X0` 换成 `Ẋ_t`（式 6）；Proposition 3.11 证明 PF-ODE/DDIM 是其特例。
+- 理论：Thm 3.3 `Law(Z_t)=Law(X_t)`；Thm 3.5 对任意凸 c，`E[c(Z1−Z0)] ≤ E[c(X1−X0)]`；Thm 3.6 直线耦合四条件等价；**Thm 3.7** `min_{k≤K} S(Z^k) ≤ E||X1−X0||² / K`，直线度 `S(Z)=∫E||(Z1−Z0) − Ż_t||² dt`，即 reflow 以 O(1/K) 直线化；Thm 3.8 对严格凸 c 为 c-最优必直线（高维反向不成立）；一维直线耦合唯一且对所有凸 c 同时最优（Thm 3.10）。
+
+### 结果数据
+CIFAR-10，DDPM++ 架构（**Table 1**，FID / Recall / NFE）：
+- RK45 全解：1-RF NFE **127**、FID **2.58**、Recall **0.57**、IS 9.60；VP ODE 140 / 3.93 / 0.51；sub-VP ODE 146 / 3.16 / 0.55；VP SDE、sub-VP SDE（NFE 2000）FID 2.55 / 2.61。
+- 单步 N=1（+蒸馏）：1-RF FID 6.18；**2-RF 4.85**、Recall 0.50；3-RF 5.21；VP ODE 16.23、sub-VP ODE 14.32；DDIM Distillation 9.36、TDPM 8.91；StyleGAN2+ADA Recall 0.49。未蒸馏单步：1-RF FID 378 / Recall 0.0、2-RF 12.21、3-RF 8.15。
+- Reflow 设置：生成 4M 对样本，再微调 300k 步；1-RF 蒸馏用 LPIPS。
+- 域自适应（**Table 2**）：OfficeHome Ours **69.2±0.5** vs CORAL 68.7±0.3 / ERM 66.5±0.3；DomainNet Ours 41.4±0.1 vs CORAL 41.5±0.2 / ERM 40.9±0.1 / IRM 33.9±2.8。
+- 图像翻译（AFHQ 15,000 张 512×512、MetFace、CelebA-HQ；batch 4、1000 epoch）：2-RF 在 N=1/100 均有图（定性为主，FID 文中未给出）；Fig. 8 显示 reflow 在 N≲80 改善 FID/Recall，大步区间因 `v_x` 估计误差累积而变差。
+
+### 意义（含局限）
+- 统一生成与域迁移，无需对抗训练/循环一致性（ODE 可逆自动满足）；指出 PF-ODE/DDIM 为特例；以直线路径 + O(1/K) 直线化实现少步/单步采样（1-RF FID 2.58，蒸馏 2-RF 单步 FID 4.85）。
+- 局限：作者明确不宜过多 reflow（累积 `v_x` 估计误差），大步数区间会变差；高维直线耦合不保证 c-最优（仅一维同时最优）；Rectify 不针对特定 c 优化；非线性扩展丧失凸代价下降与直线化保证；图像翻译以定性为主。
+
+### 对 VideoQC 的启发
+1. **步数退化归因**：1-RF 单步 FID 378/Recall 0 → 2-RF 蒸馏 4.85，说明少步退化源于路径弯曲造成的离散化误差（S(Z)）。视频少步时 T1 时序、T2 主体、T6 运动易出现拖影/漂移/模糊（属迁移推断，原文为图像）；VideoQC 须记录 NFE/solver 并报告不同步数下的各维度分。
+2. **P3 无参考探针**：用外推终点一致性 `ẑ1 = z_t + (1−t)v(z_t,t)` 随 t 的变化衡量直线度（Fig. 10 思路），可作视频质量/步数敏感度的辅助特征，解释 T1/T6 退化，但需在视频上校准。
+3. **P4 Best-of-N**：少步伪影会误导奖励；用「少步粗筛 → 多步复核」，并惩罚跨步数输出不一致与跨 seed 多样性塌缩，降低 reward hacking。
+
+---
+
+## 5. DiT: Scalable Diffusion Models with Transformers
+
+> 文件：`DiT_2212.09748_Scalable_Diffusion_Models_with_Transformers.pdf` · arXiv:2212.09748（2022，UC Berkeley / NYU / Meta AI）
+
+### 背景
+扩散模型（DDPM）默认用卷积 U-Net（ResNet 块 + 低分辨率稀疏空间自注意力），继承自 PixelCNN++；Dhariwal & Nichol 只调 U-Net 细节，高层设计几乎未动。作者要回答：**U-Net 的归纳偏置是否必要？能否用标准 Transformer 替换并接入 scaling 能力？** 同时批评用参数量衡量模型复杂度（忽略分辨率影响），主张用理论 **Gflops** 作复杂度标尺。
+
+### 方法
+- **Latent Diffusion + Patchify**：冻结 Stable Diffusion VAE（下采样 8×；`256×256×3 → 32×32×4`）；把 `I×I×C` 潜变量按 `p×p` 切块线性嵌入为 `T=(I/p)²` 个 `d` 维 token，加正弦位置编码；`p∈{2,4,8}`（`p` 减半使 `T` 变 4 倍、Gflops 至少 4 倍，但几乎不改变参数量）。
+- **条件注入 4 种变体**：in-context（t、c 嵌入作额外 token）、cross-attention（self-attention 后加交叉注意力，约 +15% Gflops）、adaLN（用 t/c 嵌入之和回归 γ, β）、**adaLN-Zero**（再回归残差缩放 α，MLP 零初始化 α，整个 block 初始为恒等映射，几乎不增 Gflops）。最终全采用 adaLN-Zero。
+- **输出**：末层自适应 LayerNorm 后线性解码每 token 为 `p×p×2C`，重排得到 `ε_θ` 与对角协方差 `Σ_θ`。
+- **损失**：`L_simple = ||ε_θ(x_t) − ε_t||²` 用简单 MSE；`Σ_θ` 用完整 `D_KL` 项（沿用 Nichol & Dhariwal）。
+- **训练**：AdamW、恒定 lr 1e-4、无 weight decay、batch 256、仅水平翻转、EMA 0.9999、无 warmup/正则、未观察 loss spike；t_max=1000 线性 β∈[1e-4, 2e-2]；CFG 通过随机丢弃 c 为 null 嵌入；末层线性零初始化；JAX + TPU v3-256（DiT-XL/2 约 5.7 iter/s）。
+- **规模**：DiT-S/B/L/XL（层数 12/12/24/28，隐藏维 384/768/1024/1152，头数 6/12/16/16；参数 33M / 130–131M / 458–459M / 675–676M；I=32,p=4 下 1.4 / 5.6 / 19.7 / 29.1 Gflops；覆盖 0.36–524.6 Gflops）。评测用 FID-50K、250 步 DDPM、ADM 的 TensorFlow 评测套件。
+
+### 结果数据
+- **条件机制对比**（256×256、400K 步、无 CFG）：adaLN-Zero FID-50K **19.47**（118.64 Gflops，675M）vs adaLN 25.21 vs cross-attn 26.14（137.62 Gflops）vs in-context 35.24；adaLN-Zero 用最低计算取得不到 in-context 一半的 FID。
+- **缩放**：12 个模型（S/B/L/XL × p=8/4/2，400K 步）的 Gflops 与 FID-50K 相关系数 **−0.93**（Fig. 8）。无 CFG：DiT-S/8 153.60 → DiT-XL/2 19.47；XL/8 106.41、XL/4 43.01、XL/2 19.47；Gflops 相近则 FID 相近（DiT-S/2 6.06 Gflops→68.40 vs DiT-B/4 5.56 Gflops→68.38）；总算力视角下大模型更省（Fig. 9）。
+- **ImageNet 256×256 SOTA**（Table 2，ft-EMA 解码器）：DiT-XL/2 无 CFG FID **9.62**（IS 121.50）；CFG=1.25 → 3.22；CFG=1.50 → **2.27**（sFID 4.60、IS 278.24、Precision 0.83、Recall 0.57），优于 LDM-4-G(1.50) 3.60、ADM-G+ADM-U 3.94、ADM-G 4.59；仅训 2.35M 步时 FID 2.55 仍超先验扩散模型。
+- **ImageNet 512×512**（Table 3，3M 步，1024 token、524.6 Gflops）：无 CFG **12.03**；CFG=1.25 → 4.64；CFG=1.50 → **3.04**（IS 240.82），优于 ADM-G+ADM-U 3.85；同分辨率 ADM 1983 Gflops、ADM-U 2813 Gflops。
+- **解码器/引导细节**：Table 5 original 2.46 / ft-MSE 2.30 / ft-EMA 2.27；App. A 仅引导前 3 通道 scale 1.5 → FID 2.27，等价 4 通道 scale 1.375 → **2.20**。
+- **采样算力 vs 模型算力**（Fig. 10）：DiT-L/2 1000 步（80.7 Tflops/图）FID-10K **25.9**，不敌 DiT-XL/2 128 步（15.2 Tflops/图，5× 更少算力）的 **23.7**。
+
+### 意义（含局限）
+- 证明扩散模型不必依赖 U-Net 归纳偏置；**Gflops 而非参数量是质量主因**（同 Gflops 跨配置 FID 接近），为架构统一、跨领域复用训练配方提供基线；loss 随规模下降趋势与 LM scaling 一致。
+- 局限：仅 ImageNet 类别条件生成，**文生图实验文中未给出**；依赖冻结 VAE，质量受解码器影响（Table 5）；CFG 越大保真度越高、多样性越低（Recall 0.62→0.57）；超参沿用 ADM 未调；只引导 3/4 通道原因留作未来工作；无独立 limitations 章节。
+
+### 对 VideoQC 的启发
+1. **容量轴用有效算力**：P3 的 GBDT 基线别只看「模型大小」，应记录树数/深度/特征数/min_child_weight 等有效容量，在 60 条子集上画「容量 vs 与人工初判一致性/排序相关」曲线，再决定改 GBDT 还是上 Qwen-VL LoRA。
+2. **推理端加算力救不了弱模型**：15.2 Tflops 的 XL/2 胜过 80.7 Tflops 的 L/2。映射到 P4：N 从 4 加到 16/64 只线性烧预算，reward 本身有偏时 N 再大也补不回来；应先投 reward 训练，并设 N 上限、画「N vs 人工抽检胜率」饱和曲线。
+3. **条件注入决定上限**：adaLN-Zero 19.47 远优于 in-context 35.24；Qwen-VL LoRA 的 T1–T7 应作为结构化条件（分维度头 / FiLM 式缩放偏移 / 零初始化残差）注入，而不是只塞 prompt；LoRA 的 B 零初始化/残差零初始化可避免小数据破坏预训练先验。
+4. **标量引导的保真度-多样性权衡 = 过优化前兆**：CFG 1.25→1.50 FID 3.22→2.27 但 Recall 0.62→0.57；P4 不应把 7 维加权总分当唯一标量反复放大，需监控各分项分布与候选多样性/方差。
+
+---
+
+## 6. Diffusion-DPO: Diffusion Model Alignment Using Direct Preference Optimization
+
+> 文件：`DiffusionDPO_2311.12908.pdf` · arXiv:2311.12908（2023，Salesforce AI + Stanford）
+
+### 背景
+文生图扩散模型多为单阶段 web-scale 训练，或再加「高质量/美学阈值」微调，缺 LLM 式「预训练 → 偏好对齐」第二阶段。既有偏好对齐方法的缺陷：DPOK / DDPO 为 RL，只在有限 prompt 集有效、词表扩大后退化；DRaFT / AlignProp 直接反传像素梯度、无分布约束、过训 mode collapse、只支持可微 reward；DOODL 推理时逐图优化，推理开销高一个数量级；RLHF 类开销大、超参难调、易 reward hacking。目标：**开放词表 + 推理成本不变 + 有分布/散度约束**，且同时提升美学与图文对齐。
+
+### 方法
+- 数据 `D = {(c, x0^w, x0^l)}`，参考模型 `p_ref` 生成、人工标注 `x0^w ≻ x0^l`；Bradley–Terry：`p(x0^w ≻ x0^l | c) = σ(r(c,x0^w) − r(c,x0^l))`；RLHF 目标 `max_p E[r(c,x0)] − β D_KL[p_θ || p_ref]`。
+- 难点：`p_θ(x0|c)` 需边缘化 T=1000 步扩散路径，不可解。作者定义整链奖励 `r(c,x0)=E_{p_θ(x1:T|x0)}[R(c,x0:T)]`，用联合 KL `D_KL[p_θ(x0:T|c) || p_ref(x0:T|c)]` 作上界，把 DPO 重参数化直接作用于路径分布（Eq 9–11）；再用 Jensen 不等式与 −log σ 的凸性把期望外移（Eq 12），并以**前向过程 `q(x1:T|x0)` 近似逆向 `p_θ(x1:T|x0)`**，最终化简为噪声预测 MSE 之差（Eq 14 主损失）：
+  `L(θ) = −E log σ( −βT ω(λ_t) [ (||ε^w − ε_θ(x_t^w,t)||² − ||ε^w − ε_ref(x_t^w,t)||²) − (||ε^l − ε_θ(x_t^l,t)||² − ||ε^l − ε_ref(x_t^l,t)||²) ] )`
+  其中 `x_t* = α_t x0* + σ_t ε*`，`λ_t = α_t²/σ_t²`，`ω(λ_t)` 实际取常数、T 并入 β。
+- 直观：让 `ε_θ` 相对参考模型对 winner 的去噪改进幅度大于 loser（Fig. 2 损失面可视化，β 越大曲面越弯）；文中还给出其为同 MDP 下的 off-policy 多步 RL（Supp S3）与 noisy preference model（Supp S4）的等价推导。
+- 隐式 reward：`r(c,x0^A) − r(c,x0^B) = β[(SE_θ^A − SE_ref^A) − (SE_θ^B − SE_ref^B)]`（Eq 48–49），估计时对 t 取平均（§5.5 取 10 个随机 t）。
+- 训练：SD1.5（AdamW）与 SDXL-1.0 base（Adafactor）；Pick-a-Pic v2，剔除约 12% 平局后 **851,293 对、58,960 条唯一 prompt**；有效 batch 2048 对（16×A100，local batch 1 对、梯度累积 128）；lr `(2000/β)×2.048e-8`、25% 线性 warmup；β∈[2000,5000]（SD1.5 2000，SDXL 5000）。
+- AI feedback 变体：用 PickScore / HPSv2 / OpenCLIP ViT-H/14 / Aesthetic Predictor 对生成对排序得 `(y_w,y_l)` 再套同一损失（SD1.5、β=5000、1000 步）。
+
+### 结果数据
+- **主结果·人工评测**（MTurk，每对 5 人多数票，Q1 总体偏好 / Q2 视觉吸引力 / Q3 文本对齐；PartiPrompts 1,632、HPSv2 3,200 prompts）：
+  - DPO-SDXL vs SDXL-base：PartiPrompts Q1 胜率 **70.0%**，HPSv2 Q1 **64.7%**；HPSv2 奖励模型给 DPO-SDXL 生成图平均分 **28.16**（§5.2）。
+  - DPO-SDXL（仅 base，3.5B 参数）vs 完整 SDXL（base+refiner，6.6B，仅 53% 参数）：PartiPrompts / HPSv2 总体偏好胜率 **69% / 64%**（§6、Fig. 4、Abstract）；People 类别 67.2%（相对 base 73.4%）。
+- **图生图编辑**（§5.3）：TEdBench 100 对真实图文、SDEdit noise 0.6，DPO-SDXL 胜率 **65%** vs SDXL **24%**，平局 11%。
+- **隐式 reward 判别准确率**（Table 2，Pick-a-Pic v2 验证集）：DPO-SDXL **72.0**、DPO-SD1.5 **60.8**；各评分器 PS/HPS/CLIP/Aes. 为 64.2 / 59.3 / 57.1 / 51.4（提取文本行列对应略模糊，引用宜核对原表）。
+- **AI feedback 与伪标注**（§5.4、Fig. 6）：SD1.5 仅用单一评分器偏好训练会此消彼长（Aesthetics 升但 CLIP 对齐降）；用伪标注 PickScore 替代原始标签（β=5000、2000 步）后，PartiPrompts Q1 胜率 **59.8% → 63.3%**。
+- **SFT 消融**（§5.5）：在 `(x,y_w)` 上 SFT 可把 SD1.5 提到 **55.5%** 胜率，但任何程度 SFT 都损害 SDXL。
+- **推理时拒绝采样对比**（Supp S8）：PickScore 从 100 样本选优人类偏好率 **71.4%**；要让参考模型拒绝采样超过单次 DPO 生成，平均需 **10×** 推理算力（均值/中位采样数：SDXL 13.7/3，SD1.5 25.6/7）；**7%（SDXL）/ 16%（SD1.5）** 的 prompt 即使 100 次采样仍不足。
+
+### 意义（含局限）
+- 首次把 DPO 推广到扩散模型：开放词表、推理成本不变、以 β 提供分布/散度控制、无需显式 reward model；隐式 reward 分类准确率（72.0）与经典 reward modeling 相当；AI feedback 也能工作。
+- 作者自述局限：偏好不普适（有人喜欢 energetic/dramatic，也有人喜欢安静/细腻）；Diffusion-DPO 是 **offline** 算法，期待 online；数据清洗/扩规模待研究；web 数据与标注者偏差会被学习放大，模型暂不开源。
+- 明显局限：仅在 Pick-a-Pic（SDXL-beta 与 Dreamlike 生成）上训练，偏好分布与 SDXL-1.0 自身输出有偏移；β 敏感（Supp S5：太小退化为纯打分、太大 KL 压制适配）；缺开放词表下与 DPOK/DDPO 的公平数值对照。
+
+### 对 VideoQC 的启发
+1. **β/KL 正则**：VideoQC 只有 10 条人工初判，直接照搬 851K 偏好对不现实；但 Eq 14 的「相对参考模型的误差差」结构可迁移——Qwen-VL LoRA 用同 prompt 两候选的 pair logit 差 + KL/β 约束；β 太小退化为纯打分、太大不允许适配，正对应 P3 小样本 LoRA 的正则选择区间。
+2. **隐式 reward 作第二信号**：Eq 49 表明 reward 差可由 `SE_θ − SE_ref` 之差估计，多 t 平均降方差；P4 可把 GBDT 分、Qwen-VL 分、隐式分并列，用分歧度筛「可能被 hack 的候选」再送人工抽检。
+3. **多维权衡是硬约束**：Fig. 6 只优化 Aesthetics 会牺牲 CLIP；映射到 T1–T7：若 reward 只由单维代理分驱动，训练后 T3/T7 等会回退；可先用 GBDT 基线对 60 条做伪标注扩偏好对（类比 PickScore 伪标注 59.8%→63.3%），但必须为 7 维各设 hold-out 与分项前后对比。
+4. **BoN 饱和与 SFT 风险**：拒绝采样要 10× 算力、7%/16% prompt 100 次仍不达标；SFT 对 SD1.5 有益（55.5%）却损害更强 SDXL——P3 在 60 条上做偏好 SFT 前先测底座是否已强于标注数据；P4 画「N vs 人工抽检胜率」曲线，分数涨但候选多样性/T1–T7 方差下降即停（过训前兆）。
+
+---
+
+## 7. Flow-GRPO: Training Flow Matching Models via Online RL
+
+> 文件：`FlowGRPO_2505.05470.pdf` · arXiv:2505.05470（2025，NeurIPS 2025）
+
+### 背景
+Flow matching 图像生成强，但复杂组合（多物体、属性绑定、空间关系）与文字渲染弱。在线 RL 在 LLM 推理有效，此前 RL 多用于早期扩散、DPO 多离线用于 flow。挑战：flow 是确定性 ODE，缺 RL 所需随机探索；在线 RL 采样多，flow 多步去噪成本高；PPO 需价值网络，GRPO 去价值网络更省显存。本文首次将在线 GRPO 引入 flow matching。
+
+### 方法
+- Flow：`x_t = (1−t)x0 + t x1`，目标 `E||v − v_θ(x_t,t)||²`，`v = x1 − x0`。
+- 去噪建模为 MDP：`s_t = (c, t, x_t)`，动作 `x_{t−1}`，策略 `π_θ = p_θ(x_{t−1}|x_t,c)`，仅末步给奖励 `r(x0,c)`。每 prompt 采 G 个样本，组内标准化优势 `Â_i = (R_i − mean)/std`；目标 `J = E f(r_t^i, Â_i, θ, ε, β)`，含裁剪重要性比 `r_t^i = p_θ/p_θold` 与 `−β D_KL(π_θ || π_ref)`。
+- **ODE→SDE**：反向 SDE `dx_t = [v_t(x_t) − (σ_t²/2)∇log p_t]dt + σ_t dw` 匹配所有 t 的边缘分布；对 rectified flow 化为 `dx_t = [v_t(x_t) + (σ_t²/2t)(x_t + (1−t)v_t(x_t))]dt + σ_t dw`，Euler–Maruyama 得 `x_{t+Δt} = x_t + [...]Δt + σ_t√Δt·ε`，取 `σ_t = a√(t/(1−t))`；由此策略为各向同性高斯，KL 与 `||v_θ − v_ref||²` 有闭式。
+- **Denoising Reduction**：训练 T=10、推理保持 T=40，降采样成本。
+- 设置：SD3.5-M + LoRA（r=32、α=64）、G=24、a=0.7、512 分辨率、24×A800；β=0.04（GenEval/OCR）、0.01（PickScore）；奖励含 GenEval 规则、OCR 编辑距离 `r=max(1−N_e/N_ref,0)`（20K 训练 / 1K 测试 prompt）、PickScore。
+
+### 结果数据
+- **GenEval（Table 1）**：SD3.5-M Overall **0.63→0.95**，Position 0.24→0.99、Counting 0.50→0.95、Attr. Binding 0.52→0.86、Colors 0.81→0.92；高于 GPT-4o 0.84、FLUX.1 Dev 0.66、SANA-1.5 4.8B 0.81。
+- **OCR（Table 2）**：准确率 **0.59→0.92**（含 KL；无 KL 0.93）。
+- **人类偏好（Table 2）**：PickScore 任务奖励 21.72→23.31（含 KL）/ 23.41（无 KL）；DrawBench 偏好分 22.34→23.53（含 KL）。
+- **Reward hacking（Table 2）**：GenEval 无 KL 时 DrawBench Aesthetic 5.39→4.93、DeQA 4.07→2.77、ImageReward 0.87→0.44；含 KL 为 5.25 / 4.01 / 1.03（PickScore 22.34→22.37、UniRwd 3.33→3.51）。PickScore 任务无 KL 画质不降但多样性塌缩（不同 seed 近乎相同）。
+- **消融**：去噪 40→10 步三任务均 **>4× 加速**且最终奖励不降，减到 5 步未必更快；10/5 步 SDE 有色偏、细节模糊却加速优化。噪声 a=0.1 探索不足，0.7 最优，0.7→1.0 无额外收益，过大导致零奖励/训练失败；G=24 稳定，G=12/6 训练不稳并塌缩。
+- **泛化（Table 4）**：未见物体 Overall 0.64→0.90；计数训练 2–4 个、测 5–6 个 0.13→0.48、12 个 0.02→0.12。T2I-CompBench++（Table 3）：2D-Spatial 0.2850→0.5447，Texture 0.7338→0.7236（小降）。FLUX.1-Dev PickScore 21.94→23.43（Fig. 11）。
+
+### 意义（含局限）
+- 首个将在线 GRPO 引入 flow matching；ODE→SDE 同时满足随机探索与 `p(x_{t−1}|x_t)` 可算、KL 有闭式；Denoising Reduction 大幅降低采样成本，适配不可微奖励（VLM/规则）；KL 可显著抑制 reward hacking，但不等价于早停且需更长训练。
+- 作者自述局限：仅 T2I；视频方向需解决奖励设计（检测器/跟踪器规则可鼓励物理真实与时序一致但不够，需更强奖励模型）、多目标平衡（真实感/平滑/连贯）、规模化与数据效率；KL 仍偶发 reward hacking；无 KL 时 GenEval/OCR 掉画质、PickScore 掉多样性；G 过小优势估计不准导致崩溃。
+
+### 对 VideoQC 的启发
+1. **P3 reward hacking 与锚定**：无 KL 时 DeQA 4.07→2.77、ImageReward 0.87→0.44，PickScore 下多样性塌缩；VideoQC 用偏好 reward 微调/重排时应有参考策略约束（KL 或等价锚定），并把 T1–T7 与跨 seed 多样性作为独立护栏；BoN 不能只最大化 reward。
+2. **多奖励平衡**：作者明确指出视频需同时优化真实感、平滑、连贯，单靠检测器/跟踪器规则不够；对应 T1 时序、T2 主体、T4 画质、T6 运动、T7 音画应分层加权并设最低阈值，P4 用多维 Pareto 或门槛筛选，防止总分掩盖维度崩塌。
+3. **步数偏差与两阶段筛选**：训练 T=10、推理 T=40，10/5 步 SDE 有色偏与细节模糊；低步数草稿视频系统性拉低 T4/T5，但相对偏好仍可用。VideoQC 的 reward 模型需步数自适应校准；P4 可「少步粗筛 + 全步复核」，并固定/报告 G、初始噪声与 a，避免把 seed 方差当质量提升。
+
+---
+
+## 8. 横向总结：7 篇如何串成 VideoQC 的知识地图
+
+1. **生成侧（为什么视频会有质量问题）**：Flow Matching / Rectified Flow 解释「路径弯曲 + 步数不足 → 离散化误差 → 细节/时序退化」，DiT 说明架构容量（Gflops）与条件注入决定上限；这给 VideoQC 的启示是**任何跨样本质量比较都要固定或记录 NFE/solver/模型容量**，否则 T1/T4/T6 的差异可能只是采样预算差异。
+2. **评测侧（质量怎么量、怎么信）**：VBench 提供 16 维拆解与逐维人工对齐范式；VideoScore 提供 37.6K 五维人工数据与训练出的 judge，且证明**纯 CLIP/SSIM 类特征只在少数维度有效、跨维度甚至负相关**。我们的 dev10 结果正好复现这一点：T2.1 有方向（AUC 0.875），T3.1 失败，T3.2 3B 零样本不可靠 → 必须把指标当弱特征 + 人工对齐 + 分维度校准。
+3. **偏好与优化侧（怎么把指标变成 reward/选择）**：Diffusion-DPO 给出 pairwise loss、β/KL 正则与隐式 reward；Flow-GRPO 给出在线 RL、KL 抑制 reward hacking、多奖励平衡与步数偏差；VideoScore Table 8 / Diffusion-DPO Supp S8 给出 BoN 收益递减与条件性。对应 VideoQC 的 P3（GBDT→小 VLM LoRA）与 P4（Best-of-N、过优化）路线。
+
+### 对当前项目的三条直接行动建议
+- **P1 收口**：T2.1/T3.1/T3.2 保持「弱特征 + 不进硬门禁」；先把 T3.2 prompt/多次采样/更大 Qwen3-VL 或 LoRA 的消融做出来，再扩标 15–20 条。
+- **P2 数据**：沿用 VideoScore/VBench 的标注规范（逐维单独标、预标注纠错、20% 抽检、IAA），用 60 条子集构造校准包，避免 10 条样本下直接定阈值。
+- **P3/P4**：reward 训练必须带 KL/β 或参考模型锚定；评测同时报 T1–T7 分项、跨 seed 多样性、NFE/步数分层；BoN 画「N vs 人工抽检胜率」与多样性曲线，设 N 上限与最低维度阈值。
