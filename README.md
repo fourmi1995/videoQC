@@ -11,7 +11,7 @@
 ## 这是什么
 
 给一段视频（可选 prompt / 参考图），输出多维质量分、失败原因与建议动作；后续训练小 reward 模型对多个候选排序（Best-of-N）。
-完整计划见仓库外的 `VideoQC_项目执行方案.md`；指标口径见 [`docs/metric_definitions.md`](docs/metric_definitions.md)；常用生成评测指标（IS / FID / FVD / CLIPSIM）术语与口径边界见 [`docs/metric_glossary.md`](docs/metric_glossary.md)。
+完整计划见仓库外的 `VideoQC_项目执行方案.md`；指标口径见 [`docs/metric_definitions.md`](docs/metric_definitions.md)；常用生成评测指标（IS / FID / FVD / CLIPSIM）术语与口径边界见 [`docs/metric_glossary.md`](docs/metric_glossary.md)；论文知识点总览见 [`docs/reading_notes.md`](docs/reading_notes.md)，9 篇单篇精读见 [`docs/papers/`](docs/papers/)。
 
 ## 硬件假设
 
@@ -188,6 +188,7 @@ videoqc/
 │   └── serve/            # FastAPI / Gradio（P5）
 ├── configs/metrics.yaml  # 区间 / 阈值 / 启发式权重 / 抽帧与光流配置
 ├── docs/                 # metric_definitions.md / metric_glossary.md / reading_notes.md / annotation_guide.md / dataset_card.md
+│   └── papers/           # 单篇论文精读 01_VBench.md … 09_Qwen3-VL.md（每篇：背景 / 方法 / 结果数据 / 意义与局限 / 对 VideoQC 的启发）
 ├── scripts/
 │   ├── fetch_videofeedback_subset.py  # P1 数据小样本：远程 ZIP 按需读取 + manifest
 │   ├── run_p1_report.py               # 批量打分 -> Markdown/JSON 报告
@@ -202,7 +203,7 @@ videoqc/
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）） |
+| P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）；单篇精读见 `docs/papers/01_VBench.md` … `09_Qwen3-VL.md`） |
 | P1 | 指标层 + CLI + 报告 | 🟡 进行中：T1/T4/T6 已跑 60 条；T2.1/T2.2/T3.1（CLIP）与 T3.2（Qwen3-VL-8B 4-bit 语义检测）已接入主评估并在 dev10 验证（T2.1 subject_drift AUC=1.0、8B semantic P/R/F1=1.0，n=10）；待 T5（OCR）、扩标 25–30 条校准阈值、≥100 条样本 |
 | P2 | 偏好数据 + 标注规范 + teacher 标注 | ⬜ 未开始 |
 | P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ⬜ 未开始 |

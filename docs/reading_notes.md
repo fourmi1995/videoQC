@@ -2,6 +2,7 @@
 
 > **来源**：`/Users/fourmi/Desktop/VideoQC_论文/`（7 篇 PDF）+ Qwen2.5-VL Technical Report（arXiv:2502.13923，补录）+ Qwen3-VL Technical Report（arXiv:2511.21631，补录）；均为全文提取 · **整理**：2026-12-20
 > **读法**：每篇固定「背景 → 方法 → 结果数据 → 意义（含局限）→ 对 VideoQC 的启发」。数字均核对原文表格/正文；原文未给出的不补造。
+> **单篇精读文档（独立成篇，含完整公式与实验表）**：[01 VBench](papers/01_VBench.md) · [02 VideoScore](papers/02_VideoScore.md) · [03 Flow Matching](papers/03_Flow_Matching.md) · [04 Rectified Flow](papers/04_Rectified_Flow.md) · [05 DiT](papers/05_DiT.md) · [06 Diffusion-DPO](papers/06_Diffusion_DPO.md) · [07 Flow-GRPO](papers/07_Flow_GRPO.md) · [08 Qwen2.5-VL](papers/08_Qwen2.5-VL.md) · [09 Qwen3-VL](papers/09_Qwen3-VL.md)
 > **项目现状锚点**：VideoQC = 本地视频质量评分 + 偏好 reward（T1 时序 / T2 主体 / T3 语义 / T4 画质 / T5 OCR / T6 运动 / T7 音画）；VideoFeedback 60 条（Apache-2.0）+ 10 条人工初判；dev10：T2.1（CLIP ViT-B/32）subject_drift vs usable AUC=0.875，T3.1 CLIP-I 未检出语义缺失，T3.2（Qwen2.5-VL-3B 4-bit）AUC=0.50；后续 P2 偏好数据、P3 GBDT+LoRA、P4 Best-of-N。
 
 ## 0. 一页速览
