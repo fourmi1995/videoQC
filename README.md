@@ -189,6 +189,14 @@ python -m videoqc --list-metrics   # 列出 T1.1–T6.1 与实现状态
 - T2.1 全量 `subject_drift` 阳性率 40%（24/60），阈值 0.976 也来自 n=10、全量偏激进；但连续分数与人工 temporal_consistency（ρ=0.605）/visual_quality（ρ=0.479）方向合理，适合作为 GBDT 特征而非硬阈值。
 - 唯一 `vf_test_7003885` 无 prompt → T3.1/T3.2 标 `not_applicable`；T2.2 全量 60 条无参考图 → `not_applicable`。
 
+### VBench 16 维指标测试（dev10，2026-12-21，RTX 3080 Ti）
+
+在远程 3080Ti 上安装官方 `Vchitect/VBench`（隔离 venv `/root/vbench_env`，timm 1.0.12）与全部所需权重（DINO/CLIP B32+L14/LAION-Aesthetic/MUSIQ-SPAQ/AMT-S/ViCLIP/UMT），对 dev10 跑通 VBench 16 维，结果见 [`results/reports/vbench_dev10.md`](results/reports/vbench_dev10.md)：
+
+- **11 维官方实现**：`subject_consistency` 0.912、`background_consistency` 0.935、`temporal_flickering` 0.926、`motion_smoothness` 0.946、`dynamic_degree` 0.70（7/10 动态）、`aesthetic_quality` 0.518、`imaging_quality` 0.598、`appearance_style` 0.244、`temporal_style` 0.148、`overall_consistency` 0.205、`human_action` 0.10；官方 11 维合计约 74s（权重已缓存）。
+- **5 维语义代理**（官方依赖 GRiT/Tag2Text+detectron2，当前 py3.12/torch2.13 不可装，改用 Qwen2.5-VL-3B 4-bit 逐帧判定）：`object_class` 0.736（9/10）、`multiple_objects` 0.083（3/10）、`color` 0.938（1/10）、`scene` 0.615（6/10）、`spatial_relationship` **N/A**（dev10 prompt 无显式空间关系，0/10 适用）。
+- **结论**：`subject_consistency`/`background_consistency`/`temporal_flickering`/`motion_smoothness` 四项都把 `6004924`（subject_drift+flicker）排在 10 条最低（0.562/0.776/0.672/0.696），`8000234` 的主体一致性 0.830 第二低；但 `5000831`/`4000159`（semantic_mismatch）在帧一致性上接近 0.95–0.99，仍无法捕获语义错配。`human_action` 因 prompt 非 Kinetics-400 模板而不可靠；`temporal_flickering` 在运动视频上会混入正常运动。脚本：`scripts/run_vbench_official.py`、`scripts/run_vbench_proxy.py`、`scripts/merge_vbench_report.py`。
+
 ## 目录结构
 
 ```
@@ -211,7 +219,10 @@ videoqc/
 │   ├── fetch_videofeedback_subset.py  # P1 数据小样本：远程 ZIP 按需读取 + manifest
 │   ├── run_p1_report.py               # 批量打分 -> Markdown/JSON 报告
 │   ├── run_t2t3_dev.py                # T2/T3 dev10 验证 -> p1_t2t3_dev10.{md,json}
-│   └── run_vlm_dev.py                 # T3.2 VLM rubric dev10 -> p1_vlm_dev10.{md,json}
+│   ├── run_vlm_dev.py                 # T3.2 VLM rubric dev10 -> p1_vlm_dev10.{md,json}
+│   ├── run_vbench_official.py         # VBench 11 维官方实现（dev10，远程 3080Ti）
+│   ├── run_vbench_proxy.py            # VBench 5 维语义代理（Qwen2.5-VL-3B 逐帧，dev10）
+│   └── merge_vbench_report.py         # 合并 VBench 16 维 -> vbench_dev10.{md,json}
 ├── tests/                # 不依赖 GPU 的单元测试（40 项；T2/T3、T3.2 单测用 mock）
 ├── data/                 # raw（gitignore）/ processed/clips.jsonl（manifest 入库）
 └── results/reports/      # p1_report.md + p1_scores.json + p0 人工初判 + p1_t2t3_dev10.* + p1_vlm_dev10.*

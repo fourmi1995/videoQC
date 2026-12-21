@@ -1,0 +1,504 @@
+{
+  "meta": {
+    "dataset": "VideoFeedback P1 子集 dev10（10 条已人工初判）",
+    "gpu": "RTX 3080 Ti 11.6GB (remote 117.50.160.117)",
+    "date": "2026-12-21",
+    "vbench_official_code": "/root/VBench (Vchitect/VBench)",
+    "official_seconds_sum": 74.1,
+    "proxy_model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+    "proxy_frames": 16,
+    "notes": [
+      "9 维直接调用 VBench 官方 compute 函数；dynamic_degree 用官方阈值/公式 + torchvision RAFT 权重（官方 Dropbox RAFT 不可达）；human_action 用官方 UMT 模型，但目标动作由 CLIP 把 prompt 映射到最接近的 Kinetics-400 类别（VideoFeedback prompt 非 K400 动作模板）。",
+      "5 个 prompt 依赖语义维度用 Qwen2.5-VL-3B 4-bit 逐帧代理（GRiT/Tag2Text + detectron2 在 py3.12/torch2.13 下不可用），auxiliary_info 为 dev10 按 prompt 人工抽取；空间关系 dev10 无显式关系 → N/A（0/10 适用）。",
+      "temporal_flickering 官方设计用于静态 prompt（frozen/still），对运动视频会把正常运动计入帧差，故数值只宜相对比较；appearance_style/temporal_style/overall_consistency 的 prompt 由 source prompt / style 短语构造，且 temporal_style 与 overall_consistency 官方实现相同，仅在 query 上不同。",
+      "所有数值仅用于工程链路验证，样本 n=10 且非 VBench 标准 prompt 套件，不构成官方榜单分数。"
+    ]
+  },
+  "dims": {
+    "subject_consistency": {
+      "name_cn": "主体一致性",
+      "score": 0.9116539205799158,
+      "per_clip": {
+        "vf_test_6004924": 0.5620502005020778,
+        "vf_test_1002899": 0.9256900707880656,
+        "vf_test_8000234": 0.8304259271725364,
+        "vf_test_5000831": 0.9889228284358978,
+        "vf_test_4000159": 0.9676383276780446,
+        "vf_test_0000037": 0.9853553460991901,
+        "vf_test_2000623": 0.9730583846569061,
+        "vf_test_4003452": 0.9808390100797018,
+        "vf_test_4000524": 0.9419153352578481,
+        "vf_test_9000025": 0.9462217623772828
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 4.3
+    },
+    "background_consistency": {
+      "name_cn": "背景一致性",
+      "score": 0.9351469894935345,
+      "per_clip": {
+        "vf_test_6004924": 0.77568359375,
+        "vf_test_1002899": 0.9287434895833333,
+        "vf_test_8000234": 0.8904551630434783,
+        "vf_test_5000831": 0.97607421875,
+        "vf_test_4000159": 0.9538736979166667,
+        "vf_test_0000037": 0.9810525645380435,
+        "vf_test_2000623": 0.9670084635416667,
+        "vf_test_4003452": 0.9782389322916667,
+        "vf_test_4000524": 0.9605794270833333,
+        "vf_test_9000025": 0.9377335258152174
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 4.9
+    },
+    "temporal_flickering": {
+      "name_cn": "时序闪烁",
+      "score": 0.9264191365709493,
+      "per_clip": {
+        "vf_test_6004924": 0.6717430563534007,
+        "vf_test_1002899": 0.8933232700123507,
+        "vf_test_8000234": 0.9284374835444432,
+        "vf_test_5000831": 0.991867924671547,
+        "vf_test_4000159": 0.9766773354773428,
+        "vf_test_0000037": 0.9962090609120388,
+        "vf_test_2000623": 0.9170702840767655,
+        "vf_test_4003452": 0.9929128109240064,
+        "vf_test_4000524": 0.9224320056391697,
+        "vf_test_9000025": 0.973518134098427
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 0.6
+    },
+    "motion_smoothness": {
+      "name_cn": "运动平滑",
+      "score": 0.9456739531916932,
+      "per_clip": {
+        "vf_test_6004924": 0.696046782563937,
+        "vf_test_1002899": 0.9427461682915353,
+        "vf_test_8000234": 0.9575234352515272,
+        "vf_test_5000831": 0.9939040774390812,
+        "vf_test_4000159": 0.9852856832837302,
+        "vf_test_0000037": 0.9963289760348584,
+        "vf_test_2000623": 0.9394852473867151,
+        "vf_test_4003452": 0.994535953867224,
+        "vf_test_4000524": 0.9633352436026493,
+        "vf_test_9000025": 0.987547964195674
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 4.6
+    },
+    "dynamic_degree": {
+      "name_cn": "动态程度",
+      "score": 0.7,
+      "per_clip": {
+        "vf_test_6004924": 1.0,
+        "vf_test_1002899": 1.0,
+        "vf_test_8000234": 1.0,
+        "vf_test_5000831": 0.0,
+        "vf_test_4000159": 1.0,
+        "vf_test_0000037": 0.0,
+        "vf_test_2000623": 1.0,
+        "vf_test_4003452": 0.0,
+        "vf_test_4000524": 1.0,
+        "vf_test_9000025": 1.0
+      },
+      "coverage": "10/10",
+      "source": "vbench_formula_torchvision_raft",
+      "seconds": 10.3
+    },
+    "aesthetic_quality": {
+      "name_cn": "美学质量",
+      "score": 0.5180852353572846,
+      "per_clip": {
+        "vf_test_6004924": 0.40042728185653687,
+        "vf_test_1002899": 0.5559521317481995,
+        "vf_test_8000234": 0.2924596667289734,
+        "vf_test_5000831": 0.5932149887084961,
+        "vf_test_4000159": 0.567821204662323,
+        "vf_test_0000037": 0.664537787437439,
+        "vf_test_2000623": 0.6256039142608643,
+        "vf_test_4003452": 0.45170849561691284,
+        "vf_test_4000524": 0.5357415676116943,
+        "vf_test_9000025": 0.49338531494140625
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 8.3
+    },
+    "imaging_quality": {
+      "name_cn": "成像质量",
+      "score": 0.5975680400530498,
+      "per_clip": {
+        "vf_test_6004924": 0.4548620581626892,
+        "vf_test_1002899": 0.7008645248413086,
+        "vf_test_8000234": 0.5344357124964396,
+        "vf_test_5000831": 0.6888533449172973,
+        "vf_test_4000159": 0.6716063976287842,
+        "vf_test_0000037": 0.6232747761408488,
+        "vf_test_2000623": 0.6482353019714355,
+        "vf_test_4003452": 0.4703322434425354,
+        "vf_test_4000524": 0.6688568544387817,
+        "vf_test_9000025": 0.5143591864903768
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 5.4
+    },
+    "object_class": {
+      "name_cn": "物体类别",
+      "score": 0.7361111111111112,
+      "per_clip": {
+        "vf_test_6004924": 0.75,
+        "vf_test_8000234": 0.25,
+        "vf_test_5000831": 0.75,
+        "vf_test_4000159": 0.875,
+        "vf_test_0000037": 1.0,
+        "vf_test_2000623": 1.0,
+        "vf_test_4003452": 0.0,
+        "vf_test_4000524": 1.0,
+        "vf_test_9000025": 1.0
+      },
+      "coverage": "9/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy",
+      "seconds": null
+    },
+    "multiple_objects": {
+      "name_cn": "多物体",
+      "score": 0.08333333333333333,
+      "per_clip": {
+        "vf_test_5000831": 0.0,
+        "vf_test_2000623": 0.0,
+        "vf_test_9000025": 0.25
+      },
+      "coverage": "3/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy",
+      "seconds": null
+    },
+    "human_action": {
+      "name_cn": "人物动作",
+      "score": 0.1,
+      "per_clip": {
+        "vf_test_6004924": 0.0,
+        "vf_test_1002899": 0.0,
+        "vf_test_8000234": 0.0,
+        "vf_test_5000831": 0.0,
+        "vf_test_4000159": 0.0,
+        "vf_test_0000037": 0.0,
+        "vf_test_2000623": 0.0,
+        "vf_test_4003452": 0.0,
+        "vf_test_4000524": 1.0,
+        "vf_test_9000025": 0.0
+      },
+      "coverage": "10/10",
+      "source": "vbench_human_action_umt_clip_target_map",
+      "seconds": 15.3
+    },
+    "color": {
+      "name_cn": "颜色",
+      "score": 0.9375,
+      "per_clip": {
+        "vf_test_4000524": 0.9375
+      },
+      "coverage": "1/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy",
+      "seconds": null
+    },
+    "spatial_relationship": {
+      "name_cn": "空间关系",
+      "score": null,
+      "per_clip": {},
+      "coverage": "0/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy",
+      "seconds": null
+    },
+    "scene": {
+      "name_cn": "场景",
+      "score": 0.6145833333333334,
+      "per_clip": {
+        "vf_test_6004924": 0.0625,
+        "vf_test_5000831": 0.75,
+        "vf_test_4000159": 0.875,
+        "vf_test_0000037": 0.0,
+        "vf_test_4003452": 1.0,
+        "vf_test_4000524": 1.0
+      },
+      "coverage": "6/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy",
+      "seconds": null
+    },
+    "appearance_style": {
+      "name_cn": "外观风格",
+      "score": 0.24408542798913035,
+      "per_clip": {
+        "vf_test_6004924": 0.264150390625,
+        "vf_test_1002899": 0.200947265625,
+        "vf_test_8000234": 0.21797526041666668,
+        "vf_test_5000831": 0.234501953125,
+        "vf_test_4000159": 0.26484375000000004,
+        "vf_test_0000037": 0.24026692708333333,
+        "vf_test_2000623": 0.22902343749999998,
+        "vf_test_4003452": 0.24430664062500002,
+        "vf_test_4000524": 0.306015625,
+        "vf_test_9000025": 0.25055338541666666
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 7.7
+    },
+    "temporal_style": {
+      "name_cn": "时序风格",
+      "score": 0.14822489470243455,
+      "per_clip": {
+        "vf_test_6004924": 0.17890577018260956,
+        "vf_test_1002899": 0.08183296769857407,
+        "vf_test_8000234": 0.13367140293121338,
+        "vf_test_5000831": 0.1551862359046936,
+        "vf_test_4000159": 0.18517659604549408,
+        "vf_test_0000037": 0.11522037535905838,
+        "vf_test_2000623": 0.12991294264793396,
+        "vf_test_4003452": 0.15572501718997955,
+        "vf_test_4000524": 0.17701509594917297,
+        "vf_test_9000025": 0.16960254311561584
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 6.1
+    },
+    "overall_consistency": {
+      "name_cn": "整体一致性",
+      "score": 0.2052098959684372,
+      "per_clip": {
+        "vf_test_6004924": 0.20158211886882782,
+        "vf_test_1002899": 0.173224076628685,
+        "vf_test_8000234": 0.2173883318901062,
+        "vf_test_5000831": 0.18509089946746826,
+        "vf_test_4000159": 0.2049025297164917,
+        "vf_test_0000037": 0.22781383991241455,
+        "vf_test_2000623": 0.23407626152038574,
+        "vf_test_4003452": 0.18550589680671692,
+        "vf_test_4000524": 0.2792239487171173,
+        "vf_test_9000025": 0.14329105615615845
+      },
+      "coverage": "10/10",
+      "source": "vbench_official",
+      "seconds": 6.6
+    }
+  },
+  "per_clip": {
+    "vf_test_6004924": {
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift",
+        "flicker"
+      ],
+      "subject_consistency": 0.5620502005020778,
+      "background_consistency": 0.77568359375,
+      "temporal_flickering": 0.6717430563534007,
+      "motion_smoothness": 0.696046782563937,
+      "dynamic_degree": 1.0,
+      "aesthetic_quality": 0.40042728185653687,
+      "imaging_quality": 0.4548620581626892,
+      "object_class": 0.75,
+      "multiple_objects": null,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": 0.0625,
+      "appearance_style": 0.264150390625,
+      "temporal_style": 0.17890577018260956,
+      "overall_consistency": 0.20158211886882782
+    },
+    "vf_test_1002899": {
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "subject_consistency": 0.9256900707880656,
+      "background_consistency": 0.9287434895833333,
+      "temporal_flickering": 0.8933232700123507,
+      "motion_smoothness": 0.9427461682915353,
+      "dynamic_degree": 1.0,
+      "aesthetic_quality": 0.5559521317481995,
+      "imaging_quality": 0.7008645248413086,
+      "object_class": null,
+      "multiple_objects": null,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": null,
+      "appearance_style": 0.200947265625,
+      "temporal_style": 0.08183296769857407,
+      "overall_consistency": 0.173224076628685
+    },
+    "vf_test_8000234": {
+      "verdict": "bad",
+      "failure_labels": [
+        "subject_drift"
+      ],
+      "subject_consistency": 0.8304259271725364,
+      "background_consistency": 0.8904551630434783,
+      "temporal_flickering": 0.9284374835444432,
+      "motion_smoothness": 0.9575234352515272,
+      "dynamic_degree": 1.0,
+      "aesthetic_quality": 0.2924596667289734,
+      "imaging_quality": 0.5344357124964396,
+      "object_class": 0.25,
+      "multiple_objects": null,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": null,
+      "appearance_style": 0.21797526041666668,
+      "temporal_style": 0.13367140293121338,
+      "overall_consistency": 0.2173883318901062
+    },
+    "vf_test_5000831": {
+      "verdict": "bad",
+      "failure_labels": [
+        "semantic_mismatch"
+      ],
+      "subject_consistency": 0.9889228284358978,
+      "background_consistency": 0.97607421875,
+      "temporal_flickering": 0.991867924671547,
+      "motion_smoothness": 0.9939040774390812,
+      "dynamic_degree": 0.0,
+      "aesthetic_quality": 0.5932149887084961,
+      "imaging_quality": 0.6888533449172973,
+      "object_class": 0.75,
+      "multiple_objects": 0.0,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": 0.75,
+      "appearance_style": 0.234501953125,
+      "temporal_style": 0.1551862359046936,
+      "overall_consistency": 0.18509089946746826
+    },
+    "vf_test_4000159": {
+      "verdict": "bad",
+      "failure_labels": [
+        "semantic_mismatch"
+      ],
+      "subject_consistency": 0.9676383276780446,
+      "background_consistency": 0.9538736979166667,
+      "temporal_flickering": 0.9766773354773428,
+      "motion_smoothness": 0.9852856832837302,
+      "dynamic_degree": 1.0,
+      "aesthetic_quality": 0.567821204662323,
+      "imaging_quality": 0.6716063976287842,
+      "object_class": 0.875,
+      "multiple_objects": null,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": 0.875,
+      "appearance_style": 0.26484375000000004,
+      "temporal_style": 0.18517659604549408,
+      "overall_consistency": 0.2049025297164917
+    },
+    "vf_test_0000037": {
+      "verdict": "usable",
+      "failure_labels": [],
+      "subject_consistency": 0.9853553460991901,
+      "background_consistency": 0.9810525645380435,
+      "temporal_flickering": 0.9962090609120388,
+      "motion_smoothness": 0.9963289760348584,
+      "dynamic_degree": 0.0,
+      "aesthetic_quality": 0.664537787437439,
+      "imaging_quality": 0.6232747761408488,
+      "object_class": 1.0,
+      "multiple_objects": null,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": 0.0,
+      "appearance_style": 0.24026692708333333,
+      "temporal_style": 0.11522037535905838,
+      "overall_consistency": 0.22781383991241455
+    },
+    "vf_test_2000623": {
+      "verdict": "usable",
+      "failure_labels": [],
+      "subject_consistency": 0.9730583846569061,
+      "background_consistency": 0.9670084635416667,
+      "temporal_flickering": 0.9170702840767655,
+      "motion_smoothness": 0.9394852473867151,
+      "dynamic_degree": 1.0,
+      "aesthetic_quality": 0.6256039142608643,
+      "imaging_quality": 0.6482353019714355,
+      "object_class": 1.0,
+      "multiple_objects": 0.0,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": null,
+      "appearance_style": 0.22902343749999998,
+      "temporal_style": 0.12991294264793396,
+      "overall_consistency": 0.23407626152038574
+    },
+    "vf_test_4003452": {
+      "verdict": "usable",
+      "failure_labels": [],
+      "subject_consistency": 0.9808390100797018,
+      "background_consistency": 0.9782389322916667,
+      "temporal_flickering": 0.9929128109240064,
+      "motion_smoothness": 0.994535953867224,
+      "dynamic_degree": 0.0,
+      "aesthetic_quality": 0.45170849561691284,
+      "imaging_quality": 0.4703322434425354,
+      "object_class": 0.0,
+      "multiple_objects": null,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": 1.0,
+      "appearance_style": 0.24430664062500002,
+      "temporal_style": 0.15572501718997955,
+      "overall_consistency": 0.18550589680671692
+    },
+    "vf_test_4000524": {
+      "verdict": "usable",
+      "failure_labels": [],
+      "subject_consistency": 0.9419153352578481,
+      "background_consistency": 0.9605794270833333,
+      "temporal_flickering": 0.9224320056391697,
+      "motion_smoothness": 0.9633352436026493,
+      "dynamic_degree": 1.0,
+      "aesthetic_quality": 0.5357415676116943,
+      "imaging_quality": 0.6688568544387817,
+      "object_class": 1.0,
+      "multiple_objects": null,
+      "human_action": 1.0,
+      "color": 0.9375,
+      "spatial_relationship": null,
+      "scene": 1.0,
+      "appearance_style": 0.306015625,
+      "temporal_style": 0.17701509594917297,
+      "overall_consistency": 0.2792239487171173
+    },
+    "vf_test_9000025": {
+      "verdict": "usable",
+      "failure_labels": [],
+      "subject_consistency": 0.9462217623772828,
+      "background_consistency": 0.9377335258152174,
+      "temporal_flickering": 0.973518134098427,
+      "motion_smoothness": 0.987547964195674,
+      "dynamic_degree": 1.0,
+      "aesthetic_quality": 0.49338531494140625,
+      "imaging_quality": 0.5143591864903768,
+      "object_class": 1.0,
+      "multiple_objects": 0.25,
+      "human_action": 0.0,
+      "color": null,
+      "spatial_relationship": null,
+      "scene": null,
+      "appearance_style": 0.25055338541666666,
+      "temporal_style": 0.16960254311561584,
+      "overall_consistency": 0.14329105615615845
+    }
+  }
+}

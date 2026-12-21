@@ -35,6 +35,10 @@ results/reports/*
 !results/reports/p1_vlm_dev10_qwen3vl4b.json
 !results/reports/p1_vlm_dev10_qwen3vl8b.md
 !results/reports/p1_vlm_dev10_qwen3vl8b.json
+!results/reports/vbench_dev10.md
+!results/reports/vbench_dev10.json
+!results/reports/vbench_dev10_official.json
+!results/reports/vbench_dev10_proxy.json
 results/figures/*
 !results/figures/.gitkeep
 *.mp4

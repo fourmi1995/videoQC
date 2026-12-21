@@ -1,0 +1,608 @@
+{
+  "clips": {
+    "vf_test_6004924": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "scene": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "scores": {
+        "object_class": 0.75,
+        "scene": 0.0625
+      },
+      "applicable": [
+        "object_class",
+        "scene"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 11.4
+    },
+    "vf_test_1002899": {
+      "raw": {},
+      "scores": {},
+      "applicable": []
+    },
+    "vf_test_8000234": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false
+        ]
+      },
+      "scores": {
+        "object_class": 0.25
+      },
+      "applicable": [
+        "object_class"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 4.7
+    },
+    "vf_test_5000831": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "multiple_objects": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "scene": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scores": {
+        "object_class": 0.75,
+        "multiple_objects": 0.0,
+        "scene": 0.75
+      },
+      "applicable": [
+        "object_class",
+        "multiple_objects",
+        "scene"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 12.9
+    },
+    "vf_test_4000159": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "scene": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "scores": {
+        "object_class": 0.875,
+        "scene": 0.875
+      },
+      "applicable": [
+        "object_class",
+        "scene"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 9.8
+    },
+    "vf_test_0000037": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "scene": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "scores": {
+        "object_class": 1.0,
+        "scene": 0.0
+      },
+      "applicable": [
+        "object_class",
+        "scene"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 10.5
+    },
+    "vf_test_2000623": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "multiple_objects": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "scores": {
+        "object_class": 1.0,
+        "multiple_objects": 0.0
+      },
+      "applicable": [
+        "object_class",
+        "multiple_objects"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 10.7
+    },
+    "vf_test_4003452": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "scene": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scores": {
+        "object_class": 0.0,
+        "scene": 1.0
+      },
+      "applicable": [
+        "object_class",
+        "scene"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 8.2
+    },
+    "vf_test_4000524": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "color": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "color_object_present": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "scene": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scores": {
+        "object_class": 1.0,
+        "color": 0.9375,
+        "scene": 1.0
+      },
+      "applicable": [
+        "object_class",
+        "color",
+        "scene"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 15.7
+    },
+    "vf_test_9000025": {
+      "frames": 16,
+      "raw": {
+        "object_class": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "multiple_objects": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "scores": {
+        "object_class": 1.0,
+        "multiple_objects": 0.25
+      },
+      "applicable": [
+        "object_class",
+        "multiple_objects"
+      ],
+      "modes": [
+        "batch",
+        "batch",
+        "batch",
+        "batch"
+      ],
+      "seconds": 8.3
+    }
+  },
+  "n_frames": 16,
+  "model": "/model/ModelScope/Qwen/Qwen2.5-VL-3B-Instruct",
+  "dims": {
+    "object_class": {
+      "score": 0.7361111111111112,
+      "per_clip": {
+        "vf_test_6004924": 0.75,
+        "vf_test_8000234": 0.25,
+        "vf_test_5000831": 0.75,
+        "vf_test_4000159": 0.875,
+        "vf_test_0000037": 1.0,
+        "vf_test_2000623": 1.0,
+        "vf_test_4003452": 0.0,
+        "vf_test_4000524": 1.0,
+        "vf_test_9000025": 1.0
+      },
+      "coverage": "9/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy"
+    },
+    "multiple_objects": {
+      "score": 0.08333333333333333,
+      "per_clip": {
+        "vf_test_5000831": 0.0,
+        "vf_test_2000623": 0.0,
+        "vf_test_9000025": 0.25
+      },
+      "coverage": "3/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy"
+    },
+    "color": {
+      "score": 0.9375,
+      "per_clip": {
+        "vf_test_4000524": 0.9375
+      },
+      "coverage": "1/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy"
+    },
+    "scene": {
+      "score": 0.6145833333333334,
+      "per_clip": {
+        "vf_test_6004924": 0.0625,
+        "vf_test_5000831": 0.75,
+        "vf_test_4000159": 0.875,
+        "vf_test_0000037": 0.0,
+        "vf_test_4003452": 1.0,
+        "vf_test_4000524": 1.0
+      },
+      "coverage": "6/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy"
+    },
+    "spatial_relationship": {
+      "score": null,
+      "per_clip": {},
+      "coverage": "0/10",
+      "source": "qwen2.5-vl-3b-4bit_frame_proxy"
+    }
+  }
+}

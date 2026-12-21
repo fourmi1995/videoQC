@@ -1,0 +1,799 @@
+{
+  "dims": {
+    "temporal_flickering": {
+      "score": 0.9264191365709493,
+      "per_clip": {
+        "vf_test_6004924": 0.6717430563534007,
+        "vf_test_1002899": 0.8933232700123507,
+        "vf_test_8000234": 0.9284374835444432,
+        "vf_test_5000831": 0.991867924671547,
+        "vf_test_4000159": 0.9766773354773428,
+        "vf_test_0000037": 0.9962090609120388,
+        "vf_test_2000623": 0.9170702840767655,
+        "vf_test_4003452": 0.9929128109240064,
+        "vf_test_4000524": 0.9224320056391697,
+        "vf_test_9000025": 0.973518134098427
+      },
+      "seconds": 0.6,
+      "source": "vbench_official"
+    },
+    "background_consistency": {
+      "score": 0.9351469894935345,
+      "per_clip": {
+        "vf_test_6004924": 0.77568359375,
+        "vf_test_1002899": 0.9287434895833333,
+        "vf_test_8000234": 0.8904551630434783,
+        "vf_test_5000831": 0.97607421875,
+        "vf_test_4000159": 0.9538736979166667,
+        "vf_test_0000037": 0.9810525645380435,
+        "vf_test_2000623": 0.9670084635416667,
+        "vf_test_4003452": 0.9782389322916667,
+        "vf_test_4000524": 0.9605794270833333,
+        "vf_test_9000025": 0.9377335258152174
+      },
+      "seconds": 4.9,
+      "source": "vbench_official"
+    },
+    "subject_consistency": {
+      "score": 0.9116539205799158,
+      "per_clip": {
+        "vf_test_6004924": 0.5620502005020778,
+        "vf_test_1002899": 0.9256900707880656,
+        "vf_test_8000234": 0.8304259271725364,
+        "vf_test_5000831": 0.9889228284358978,
+        "vf_test_4000159": 0.9676383276780446,
+        "vf_test_0000037": 0.9853553460991901,
+        "vf_test_2000623": 0.9730583846569061,
+        "vf_test_4003452": 0.9808390100797018,
+        "vf_test_4000524": 0.9419153352578481,
+        "vf_test_9000025": 0.9462217623772828
+      },
+      "seconds": 4.3,
+      "source": "vbench_official"
+    },
+    "aesthetic_quality": {
+      "score": 0.5180852353572846,
+      "per_clip": {
+        "vf_test_6004924": 0.40042728185653687,
+        "vf_test_1002899": 0.5559521317481995,
+        "vf_test_8000234": 0.2924596667289734,
+        "vf_test_5000831": 0.5932149887084961,
+        "vf_test_4000159": 0.567821204662323,
+        "vf_test_0000037": 0.664537787437439,
+        "vf_test_2000623": 0.6256039142608643,
+        "vf_test_4003452": 0.45170849561691284,
+        "vf_test_4000524": 0.5357415676116943,
+        "vf_test_9000025": 0.49338531494140625
+      },
+      "seconds": 8.3,
+      "source": "vbench_official"
+    },
+    "imaging_quality": {
+      "score": 0.5975680400530498,
+      "per_clip": {
+        "vf_test_6004924": 0.4548620581626892,
+        "vf_test_1002899": 0.7008645248413086,
+        "vf_test_8000234": 0.5344357124964396,
+        "vf_test_5000831": 0.6888533449172973,
+        "vf_test_4000159": 0.6716063976287842,
+        "vf_test_0000037": 0.6232747761408488,
+        "vf_test_2000623": 0.6482353019714355,
+        "vf_test_4003452": 0.4703322434425354,
+        "vf_test_4000524": 0.6688568544387817,
+        "vf_test_9000025": 0.5143591864903768
+      },
+      "seconds": 5.4,
+      "source": "vbench_official"
+    },
+    "motion_smoothness": {
+      "score": 0.9456739531916932,
+      "per_clip": {
+        "vf_test_6004924": 0.696046782563937,
+        "vf_test_1002899": 0.9427461682915353,
+        "vf_test_8000234": 0.9575234352515272,
+        "vf_test_5000831": 0.9939040774390812,
+        "vf_test_4000159": 0.9852856832837302,
+        "vf_test_0000037": 0.9963289760348584,
+        "vf_test_2000623": 0.9394852473867151,
+        "vf_test_4003452": 0.994535953867224,
+        "vf_test_4000524": 0.9633352436026493,
+        "vf_test_9000025": 0.987547964195674
+      },
+      "seconds": 4.6,
+      "source": "vbench_official"
+    },
+    "appearance_style": {
+      "score": 0.24408542798913035,
+      "per_clip": {
+        "vf_test_6004924": 0.264150390625,
+        "vf_test_1002899": 0.200947265625,
+        "vf_test_8000234": 0.21797526041666668,
+        "vf_test_5000831": 0.234501953125,
+        "vf_test_4000159": 0.26484375000000004,
+        "vf_test_0000037": 0.24026692708333333,
+        "vf_test_2000623": 0.22902343749999998,
+        "vf_test_4003452": 0.24430664062500002,
+        "vf_test_4000524": 0.306015625,
+        "vf_test_9000025": 0.25055338541666666
+      },
+      "seconds": 7.7,
+      "source": "vbench_official"
+    },
+    "temporal_style": {
+      "score": 0.14822489470243455,
+      "per_clip": {
+        "vf_test_6004924": 0.17890577018260956,
+        "vf_test_1002899": 0.08183296769857407,
+        "vf_test_8000234": 0.13367140293121338,
+        "vf_test_5000831": 0.1551862359046936,
+        "vf_test_4000159": 0.18517659604549408,
+        "vf_test_0000037": 0.11522037535905838,
+        "vf_test_2000623": 0.12991294264793396,
+        "vf_test_4003452": 0.15572501718997955,
+        "vf_test_4000524": 0.17701509594917297,
+        "vf_test_9000025": 0.16960254311561584
+      },
+      "seconds": 6.1,
+      "source": "vbench_official"
+    },
+    "overall_consistency": {
+      "score": 0.2052098959684372,
+      "per_clip": {
+        "vf_test_6004924": 0.20158211886882782,
+        "vf_test_1002899": 0.173224076628685,
+        "vf_test_8000234": 0.2173883318901062,
+        "vf_test_5000831": 0.18509089946746826,
+        "vf_test_4000159": 0.2049025297164917,
+        "vf_test_0000037": 0.22781383991241455,
+        "vf_test_2000623": 0.23407626152038574,
+        "vf_test_4003452": 0.18550589680671692,
+        "vf_test_4000524": 0.2792239487171173,
+        "vf_test_9000025": 0.14329105615615845
+      },
+      "seconds": 6.6,
+      "source": "vbench_official"
+    },
+    "dynamic_degree": {
+      "score": 0.7,
+      "per_clip": {
+        "vf_test_6004924": 1.0,
+        "vf_test_1002899": 1.0,
+        "vf_test_8000234": 1.0,
+        "vf_test_5000831": 0.0,
+        "vf_test_4000159": 1.0,
+        "vf_test_0000037": 0.0,
+        "vf_test_2000623": 1.0,
+        "vf_test_4003452": 0.0,
+        "vf_test_4000524": 1.0,
+        "vf_test_9000025": 1.0
+      },
+      "details": {
+        "vf_test_6004924": {
+          "dynamic": true,
+          "num_frames": 16,
+          "n_pairs": 15,
+          "threshold": 6.0,
+          "count_num": 4,
+          "n_above": 12,
+          "flow_top5_mean": [
+            32.9,
+            93.91,
+            4.76,
+            11.67,
+            43.3,
+            40.95,
+            7.04,
+            3.07,
+            10.7,
+            12.07,
+            8.82,
+            42.71,
+            72.25,
+            3.68,
+            17.54
+          ]
+        },
+        "vf_test_1002899": {
+          "dynamic": true,
+          "num_frames": 16,
+          "n_pairs": 15,
+          "threshold": 6.0,
+          "count_num": 4,
+          "n_above": 13,
+          "flow_top5_mean": [
+            11.48,
+            6.39,
+            14.18,
+            14.33,
+            17.02,
+            13.61,
+            0.03,
+            40.34,
+            17.4,
+            16.22,
+            17.9,
+            18.46,
+            16.76,
+            14.86,
+            0.02
+          ]
+        },
+        "vf_test_8000234": {
+          "dynamic": true,
+          "num_frames": 24,
+          "n_pairs": 23,
+          "threshold": 6.0,
+          "count_num": 6,
+          "n_above": 15,
+          "flow_top5_mean": [
+            11.32,
+            7.86,
+            16.79,
+            30.09,
+            25.07,
+            22.77,
+            17.74,
+            34.86,
+            24.69,
+            31.68,
+            4.46,
+            11.6,
+            8.7,
+            8.72,
+            9.88,
+            21.1,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03
+          ]
+        },
+        "vf_test_5000831": {
+          "dynamic": false,
+          "num_frames": 16,
+          "n_pairs": 15,
+          "threshold": 12.0,
+          "count_num": 4,
+          "n_above": 0,
+          "flow_top5_mean": [
+            0.9,
+            0.4,
+            0.09,
+            0.11,
+            0.34,
+            0.35,
+            1.09,
+            0.74,
+            0.03,
+            0.81,
+            0.87,
+            0.84,
+            0.81,
+            0.61,
+            0.86
+          ]
+        },
+        "vf_test_4000159": {
+          "dynamic": true,
+          "num_frames": 16,
+          "n_pairs": 15,
+          "threshold": 3.75,
+          "count_num": 4,
+          "n_above": 5,
+          "flow_top5_mean": [
+            1.17,
+            2.0,
+            1.72,
+            2.94,
+            5.23,
+            3.33,
+            3.31,
+            5.56,
+            3.89,
+            4.28,
+            2.15,
+            4.03,
+            2.53,
+            2.66,
+            3.69
+          ]
+        },
+        "vf_test_0000037": {
+          "dynamic": false,
+          "num_frames": 24,
+          "n_pairs": 23,
+          "threshold": 15.0,
+          "count_num": 6,
+          "n_above": 0,
+          "flow_top5_mean": [
+            0.71,
+            0.69,
+            0.94,
+            0.79,
+            0.9,
+            0.6,
+            0.77,
+            1.17,
+            0.95,
+            0.89,
+            1.19,
+            1.89,
+            1.59,
+            0.98,
+            0.61,
+            0.41,
+            0.42,
+            0.52,
+            0.53,
+            0.38,
+            0.7,
+            1.08,
+            0.75
+          ]
+        },
+        "vf_test_2000623": {
+          "dynamic": true,
+          "num_frames": 16,
+          "n_pairs": 15,
+          "threshold": 7.5,
+          "count_num": 4,
+          "n_above": 8,
+          "flow_top5_mean": [
+            8.34,
+            4.6,
+            5.43,
+            25.53,
+            17.77,
+            20.64,
+            17.83,
+            35.86,
+            18.09,
+            7.88,
+            4.34,
+            5.21,
+            0.03,
+            0.03,
+            0.03
+          ]
+        },
+        "vf_test_4003452": {
+          "dynamic": false,
+          "num_frames": 16,
+          "n_pairs": 15,
+          "threshold": 7.5,
+          "count_num": 4,
+          "n_above": 0,
+          "flow_top5_mean": [
+            0.04,
+            0.19,
+            0.19,
+            0.31,
+            0.25,
+            0.31,
+            0.33,
+            0.52,
+            0.34,
+            0.38,
+            0.38,
+            0.41,
+            0.5,
+            0.2,
+            0.31
+          ]
+        },
+        "vf_test_4000524": {
+          "dynamic": true,
+          "num_frames": 16,
+          "n_pairs": 15,
+          "threshold": 3.75,
+          "count_num": 4,
+          "n_above": 15,
+          "flow_top5_mean": [
+            4.09,
+            7.72,
+            6.62,
+            5.02,
+            5.1,
+            5.37,
+            6.97,
+            8.56,
+            6.62,
+            9.22,
+            7.86,
+            7.71,
+            5.8,
+            6.14,
+            10.18
+          ]
+        },
+        "vf_test_9000025": {
+          "dynamic": true,
+          "num_frames": 24,
+          "n_pairs": 23,
+          "threshold": 10.12,
+          "count_num": 6,
+          "n_above": 15,
+          "flow_top5_mean": [
+            8.37,
+            8.46,
+            10.41,
+            21.96,
+            10.19,
+            10.76,
+            10.08,
+            22.4,
+            10.67,
+            10.06,
+            10.9,
+            24.89,
+            12.14,
+            13.32,
+            13.13,
+            29.26,
+            14.28,
+            13.84,
+            16.34,
+            0.03,
+            0.03,
+            0.03,
+            0.03
+          ]
+        }
+      },
+      "seconds": 10.3,
+      "source": "vbench_formula_torchvision_raft"
+    },
+    "human_action": {
+      "score": 0.1,
+      "per_clip": {
+        "vf_test_6004924": 0.0,
+        "vf_test_1002899": 0.0,
+        "vf_test_8000234": 0.0,
+        "vf_test_5000831": 0.0,
+        "vf_test_4000159": 0.0,
+        "vf_test_0000037": 0.0,
+        "vf_test_2000623": 0.0,
+        "vf_test_4003452": 0.0,
+        "vf_test_4000524": 1.0,
+        "vf_test_9000025": 0.0
+      },
+      "details": {
+        "vf_test_6004924": {
+          "target_action": "walking the dog",
+          "hit": false,
+          "top5": [
+            {
+              "label": "whistling",
+              "prob": 0.9972
+            },
+            {
+              "label": "dancing charleston",
+              "prob": 0.9966
+            },
+            {
+              "label": "tap dancing",
+              "prob": 0.9958
+            },
+            {
+              "label": "smoking",
+              "prob": 0.984
+            },
+            {
+              "label": "swinging legs",
+              "prob": 0.9816
+            }
+          ],
+          "above_0.85": [
+            "whistling",
+            "dancing charleston",
+            "tap dancing",
+            "smoking",
+            "swinging legs"
+          ]
+        },
+        "vf_test_1002899": {
+          "target_action": "shaking head",
+          "hit": false,
+          "top5": [
+            {
+              "label": "reading book",
+              "prob": 0.9998
+            },
+            {
+              "label": "writing",
+              "prob": 0.989
+            },
+            {
+              "label": "sniffing",
+              "prob": 0.9744
+            },
+            {
+              "label": "bookbinding",
+              "prob": 0.9727
+            },
+            {
+              "label": "reading newspaper",
+              "prob": 0.9611
+            }
+          ],
+          "above_0.85": [
+            "reading book",
+            "writing",
+            "sniffing",
+            "bookbinding",
+            "reading newspaper"
+          ]
+        },
+        "vf_test_8000234": {
+          "target_action": "recording music",
+          "hit": false,
+          "top5": [
+            {
+              "label": "tap dancing",
+              "prob": 0.9954
+            },
+            {
+              "label": "shining shoes",
+              "prob": 0.9935
+            },
+            {
+              "label": "bookbinding",
+              "prob": 0.9929
+            },
+            {
+              "label": "bending metal",
+              "prob": 0.9914
+            },
+            {
+              "label": "cleaning shoes",
+              "prob": 0.9888
+            }
+          ],
+          "above_0.85": [
+            "tap dancing",
+            "shining shoes",
+            "bookbinding",
+            "bending metal",
+            "cleaning shoes"
+          ]
+        },
+        "vf_test_5000831": {
+          "target_action": "riding elephant",
+          "hit": false,
+          "top5": [
+            {
+              "label": "hugging",
+              "prob": 0.9957
+            },
+            {
+              "label": "kissing",
+              "prob": 0.9933
+            },
+            {
+              "label": "petting animal (not cat)",
+              "prob": 0.9809
+            },
+            {
+              "label": "climbing tree",
+              "prob": 0.9725
+            },
+            {
+              "label": "feeding birds",
+              "prob": 0.9253
+            }
+          ],
+          "above_0.85": [
+            "hugging",
+            "kissing",
+            "petting animal (not cat)",
+            "climbing tree",
+            "feeding birds"
+          ]
+        },
+        "vf_test_4000159": {
+          "target_action": "blasting sand",
+          "hit": false,
+          "top5": [
+            {
+              "label": "salsa dancing",
+              "prob": 0.9996
+            },
+            {
+              "label": "stretching arm",
+              "prob": 0.9957
+            },
+            {
+              "label": "yoga",
+              "prob": 0.9922
+            },
+            {
+              "label": "robot dancing",
+              "prob": 0.9914
+            },
+            {
+              "label": "dancing macarena",
+              "prob": 0.987
+            }
+          ],
+          "above_0.85": [
+            "salsa dancing",
+            "stretching arm",
+            "yoga",
+            "robot dancing",
+            "dancing macarena"
+          ]
+        },
+        "vf_test_0000037": {
+          "target_action": "shaking head",
+          "hit": false,
+          "top5": [
+            {
+              "label": "tai chi",
+              "prob": 0.9997
+            },
+            {
+              "label": "answering questions",
+              "prob": 0.9884
+            },
+            {
+              "label": "celebrating",
+              "prob": 0.9841
+            },
+            {
+              "label": "shaking hands",
+              "prob": 0.9746
+            },
+            {
+              "label": "yoga",
+              "prob": 0.972
+            }
+          ],
+          "above_0.85": [
+            "tai chi",
+            "answering questions",
+            "celebrating",
+            "shaking hands",
+            "yoga"
+          ]
+        },
+        "vf_test_2000623": {
+          "target_action": "playing bagpipes",
+          "hit": false,
+          "top5": [
+            {
+              "label": "playing paintball",
+              "prob": 0.9942
+            },
+            {
+              "label": "crying",
+              "prob": 0.9864
+            },
+            {
+              "label": "marching",
+              "prob": 0.9556
+            },
+            {
+              "label": "archery",
+              "prob": 0.9382
+            },
+            {
+              "label": "hugging",
+              "prob": 0.914
+            }
+          ],
+          "above_0.85": [
+            "playing paintball",
+            "crying",
+            "marching",
+            "archery",
+            "hugging"
+          ]
+        },
+        "vf_test_4003452": {
+          "target_action": "shaking head",
+          "hit": false,
+          "top5": [
+            {
+              "label": "brush painting",
+              "prob": 0.999
+            },
+            {
+              "label": "spray painting",
+              "prob": 0.9972
+            },
+            {
+              "label": "spinning poi",
+              "prob": 0.9039
+            },
+            {
+              "label": "contact juggling",
+              "prob": 0.8928
+            },
+            {
+              "label": "spraying",
+              "prob": 0.8799
+            }
+          ],
+          "above_0.85": [
+            "brush painting",
+            "spray painting",
+            "spinning poi",
+            "contact juggling",
+            "spraying"
+          ]
+        },
+        "vf_test_4000524": {
+          "target_action": "robot dancing",
+          "hit": true,
+          "top5": [
+            {
+              "label": "tap dancing",
+              "prob": 0.9984
+            },
+            {
+              "label": "smoking",
+              "prob": 0.9812
+            },
+            {
+              "label": "belly dancing",
+              "prob": 0.9802
+            },
+            {
+              "label": "salsa dancing",
+              "prob": 0.9591
+            },
+            {
+              "label": "robot dancing",
+              "prob": 0.9587
+            }
+          ],
+          "above_0.85": [
+            "tap dancing",
+            "smoking",
+            "belly dancing",
+            "salsa dancing",
+            "robot dancing"
+          ]
+        },
+        "vf_test_9000025": {
+          "target_action": "using remote controller (not gaming)",
+          "hit": false,
+          "top5": [
+            {
+              "label": "tossing coin",
+              "prob": 0.9993
+            },
+            {
+              "label": "washing feet",
+              "prob": 0.9959
+            },
+            {
+              "label": "playing organ",
+              "prob": 0.9841
+            },
+            {
+              "label": "setting table",
+              "prob": 0.9651
+            },
+            {
+              "label": "singing",
+              "prob": 0.9613
+            }
+          ],
+          "above_0.85": [
+            "tossing coin",
+            "washing feet",
+            "playing organ",
+            "setting table",
+            "singing"
+          ]
+        }
+      },
+      "seconds": 15.3,
+      "source": "vbench_human_action_umt_clip_target_map"
+    }
+  }
+}
