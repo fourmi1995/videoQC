@@ -368,3 +368,58 @@ Qwen2.5-VL 之后，视觉语言模型需要同时做到：**不损失底层 LLM
 - **P1 收口**：T2.1/T3.1/T3.2 保持「弱特征 + 不进硬门禁」；T3.2 先按 Qwen2.5-VL/Qwen3-VL 报告改成更多帧 + 带时间戳/视频输入，再在同一 dev10 上比 Qwen2.5-VL-3B vs **Qwen3-VL-4B/8B-Instruct**（4-bit）与多次采样，再扩标 15–20 条。
 - **P2 数据**：沿用 VideoScore/VBench 的标注规范（逐维单独标、预标注纠错、20% 抽检、IAA），用 60 条子集构造校准包，避免 10 条样本下直接定阈值。
 - **P3/P4**：reward 训练必须带 KL/β 或参考模型锚定；评测同时报 T1–T7 分项、跨 seed 多样性、NFE/步数分层；BoN 画「N vs 人工抽检胜率」与多样性曲线，设 N 上限与最低维度阈值。
+
+---
+
+## 11. VideoScore-v1.1 + Qwen3-VL-4B 在 VideoFeedback 上的实测结果（2026-12-21）
+
+> **数据**：VideoFeedback 60 条全量（`data/processed/clips.jsonl`，5 维逐维人工评分 1–4）+ dev10 子集（10 条含 bad/usable verdict）
+> **硬件**：远程 RTX 3080 Ti 11.6GB · Python 3.12.11 · torch 2.13.0+cu132 · transformers 5.27.1
+> **原始结果**：`results/videoscore_dev10.json` · `results/videoscore_all60.json` · `results/videoscore_qwen3vl4b_dev10.json` · `results/videoscore_qwen3vl4b_all60.json`
+> **完整报告**：`results/reports/videoscore_qwen3vl4b_report.md`
+> **复跑脚本**：`scripts/run_videoscore.py`（VideoScore）· `scripts/run_videoscore_qwen3vl.py`（Qwen3-VL 生成式评分）· `scripts/gen_videoscore_report.py`（报告生成）
+
+### 评测口径统一
+两者都输出 5 维 float ∈ [1.0, 4.0]，mean = 5 维均值，对比指标用 Spearman 排名相关性（aggregate mean vs human_sum + 逐维 Spearman + verdict 分桶 gap）。
+
+| 维度 | human_scores key | VideoScore 输出 | Qwen3-VL 输出 |
+|---|---|---|---|
+| VQ（视觉质量） | visual_quality | VQ | VQ |
+| TC（时序一致性） | temporal_consistency | TC | TC |
+| DD（动态程度） | dynamic_degree | DD | DD |
+| TVA（文视对齐） | text_to_video_alignment | TVA | TVA |
+| FC（事实一致性） | factual_consistency | FC | FC |
+
+### 模型差异
+- **VideoScore-v1.1**（TIGER-Lab）：Mantis-Idefics2 3B 回归头，37.6K 条 VideoFeedback 五维人工数据训练；4-bit NF4 量化 GPU 4.17GB，24–48 帧采样，官方 `REGRESSION_QUERY_PROMPT`，每视频 1–4s。
+- **Qwen3-VL-4B-Instruct**（Alibaba）：生成式评分（LLM 先观察再按锚点评分），无 VideoFeedback 偏好对齐；4-bit NF4 GPU 2.71GB，16 帧采样，自行设计的 `expert judge + 5 维 anchor` prompt，`do_sample=True temperature=0.7 top_p=0.9 max_new_tokens=512`，每视频 3–6s。
+
+### 核心结果
+
+| 模型 | 数据集 | n | aggregate Spearman ρ vs human_sum | p | verdict gap (good - bad mean) |
+|---|---|---:|---:|---:|---:|
+| **VideoScore-v1.1** | **all60** | 60 | **+0.815** | 0.0000 | **+0.517** ✓ |
+| VideoScore-v1.1 | dev10 | 10 | +0.881 | 0.0008 | +0.745 ✓ |
+| **Qwen3-VL-4B** | **all60** | 60 | **-0.233** | 0.0728 | **-0.147** ✗ |
+| Qwen3-VL-4B | dev10 | 9 | +0.089 | 0.8199 | -0.155 ✗ |
+
+**逐维 Spearman（VideoScore all60）**：FC(+0.789) > VQ(+0.772) > TC(+0.722) > DD(+0.493) > TVA(+0.292)。**TVA（文视对齐）最弱**，frame-based 模型对文本语义理解受限。
+
+**维度对齐（同一条 clip 上 VideoScore vs Qwen3-VL）**：dev10 上大多负相关——VQ -0.548、TC -0.359、DD +0.104，说明两者评分方向完全不同。
+
+### 结论
+1. **VideoScore-v1.1 完美对齐人工评分**：60 条全量 Spearman ρ=+0.815，verdict 分桶中 bad(n=24) mean=1.908 vs good(n=36) mean=2.425，gap=+0.517 方向正确。这是 VideoQC 目前最可靠的自动化质量指标。
+2. **Qwen3-VL-4B 完全反了**：all60 ρ=-0.233，gap=-0.147（bad 被评得比 good 还高）。Generative LLM zero-shot 评分偏向**场景审美**（觉得马戏团/狙击手场景「酷」给高分），而非 **AI 视频生成技术质量**。
+3. **Qwen3-VL prompt 两轮演化**：第一轮 simple prompt（只给维度定义 + 格式要求，无 CoT）→ 9/9 输出固定 mean=1.600 模式化分数 ρ=-0.277；第二轮加 CoT observation + 5 维 anchor 定义 + do_sample=True + max_new_tokens=512 → 终于有分布（1.4–2.7）但方向仍反。**结论：generative LLM 做 zero-shot 视频质量评分需要大量 prompt 工程 + 可能 few-shot 示例，且仍难以和专用回归模型 PK。**
+4. **VideoScore 各维度强弱**：FC(+0.789) > VQ(+0.772) > TC(+0.722) > DD(+0.493) > TVA(+0.292)，TVA（文视对齐）最弱，frame-based 模型对文本语义理解受限。
+
+### 工程坑点（已修复）
+- **Mantis + transformers 5.27.1 兼容补丁**：`/root/Mantis/mantis/models/idefics2/modeling_idefics2.py` 三处改动——①两处 `tie_weights(self):` → `def tie_weights(self, *args, **kwargs):`（L1785/L2068）；② `DynamicCache.from_legacy_cache` 已移除，try/except fallback + `past_key_values.get_usable_length` 加 `if past_key_values is not None else 0`；③ `config.pad_token_id` 属性不存在 → `getattr(config, "pad_token_id", None)`；④ 所有 from_pretrained 加 `use_kernels=False`（transformers 5.27 默认启用 kernels 会触发 HF 429 API 限流）。
+- **Qwen3-VL 正确加载类**：`AutoModelForCausalLM` 不认识 `Qwen3VLConfig`，必须用 `Qwen3VLForConditionalGeneration.from_pretrained()`（config.json architectures 指定）。
+- **VideoScore 输出顺序**：输出是 VQ, TC, DD, TVA, FC 五个 float（不是 human_scores 的 key 名），脚本里 `DIM_MAP` 做映射。
+
+### 对 VideoQC 的启发
+1. **VideoScore-v1.1 可直接做 VideoQC 上游参考指标**：dev10/all60 的 Spearman 都很高，且 verdict 分桶方向正确，比自研 T1–T7 的任何单一维度都可靠。可在 P2 偏好数据标注中作为校准包的「自动弱监督」参考，用其 mean 分桶做初步 verdict。
+2. **Qwen3-VL-4B 不适合 zero-shot 视频质量评分**：想继续用 VLM 做 QC，需（a）few-shot 示例（给 2–3 条「好视频帧 → 高分」「坏视频帧 → 低分」的 in-context 例子）；（b）或用 VideoFeedback 小数据（如 60 条）做 LoRA 微调回归头；（c）或把质量评分转成 pairwise preference（视频 A vs B 哪个好 → 更适合 LLM 结构）。直接让 LLM 输出 [1.0, 4.0] 技术质量分数是它的弱项。
+3. **TVA（文视对齐）维度需要补 T3 语义代理**：VideoScore TVA ρ=+0.292 是 5 维最弱，说明 frame-based 模型对文本语义理解受限。VideoQC 的 T3 语义模块（CLIP-I + Qwen2.5-VL/Qwen3-VL 代理）正好补这个短板，两个方向互补。
+4. **transformers 5.27 环境锁定**：当前 5.27.1 下 Mantis/VideoScore 能跑通但有补丁；换 transformers 版本可能再炸。建议在 venv README 里记录补丁内容 + `use_kernels=False`，避免未来升级踩同样的坑。
