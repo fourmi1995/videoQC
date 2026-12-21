@@ -39,6 +39,7 @@ results/reports/*
 !results/reports/vbench_dev10.json
 !results/reports/vbench_dev10_official.json
 !results/reports/vbench_dev10_proxy.json
+!results/reports/videoscore_qwen3vl4b_report.md
 results/figures/*
 !results/figures/.gitkeep
 *.mp4
