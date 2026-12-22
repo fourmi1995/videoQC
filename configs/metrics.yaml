@@ -1,4 +1,4 @@
-version: '0.7'
+version: '0.8'
 frame_sampling:
   num_frames: 16
   max_side: 480
@@ -116,3 +116,6 @@ decision:
   semantic_floor_dim: T3.1_clip_i
   semantic_floor_threshold: 0.10
   semantic_floor_decision: reject
+  # v0.8: VideoScore fallback gate 阈值 (calibration_pack_v1 30/70 分位)
+  videoscore_bad_threshold: 1.967
+  videoscore_good_threshold: 2.474

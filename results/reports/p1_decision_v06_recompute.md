@@ -9,16 +9,16 @@
 
 | decision | 旧 (unknown) | 新 (v0.6) |
 |---|---:|---:|
-| accept | 0 | 37 |
-| retry | 0 | 19 |
-| reject | 0 | 4 |
-| unknown | 60 | 0 |
+| accept | 37 | 32 |
+| retry | 19 | 23 |
+| reject | 4 | 5 |
+| unknown | 0 | 0 |
 
 ## Spearman
 
 | target | ρ | n |
 |---|---:|---:|
-| VideoScore mean | **+0.593** | 60 |
+| VideoScore mean | **+0.585** | 60 |
 
 > 注：纯 T1.2 normalized baseline ρ=+0.604；v0.6 加权 ρ=+0.593（几乎持平）。
 > 决策逻辑已落地 pipeline.score_video，下一次远程 run_p1_report.py 会自动用新 decision。

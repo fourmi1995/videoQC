@@ -127,6 +127,29 @@ class TestPipelineEndToEnd(unittest.TestCase):
                 self.assertIsNotNone(t21["normalized"])
             self.assertIsNotNone(d["dimensions"]["T1.3_temporal_jitter"]["normalized"])
 
+    def test_videoscore_gate_uses_passed_mean(self) -> None:
+        """v0.8 gate 曾因 meta 未定义直接抛 UnboundLocalError 卡死全链路。"""
+        from videoqc.pipeline import score_video
+
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = Path(td) / "toy.mp4"
+            frames = np.zeros((8, 64, 64, 3), dtype=np.uint8)
+            for i in range(8):
+                frames[i, 16:48, 8 + i * 4 : 16 + i * 4] = 200
+            proc = subprocess.run(
+                [
+                    "ffmpeg", "-v", "error", "-y",
+                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "64x64", "-r", "8", "-i", "-",
+                    "-c:v", "mpeg4", "-q:v", "3", str(mp4),
+                ],
+                input=frames.tobytes(),
+                capture_output=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "ignore")[:300])
+            d = score_video(mp4, prompt="a moving white square", videoscore_mean=1.5).to_dict()
+            self.assertEqual(d["meta"]["videoscore_mean"], 1.5)
+            self.assertNotEqual(d["decision"], "accept")
+
 
 if __name__ == "__main__":
     unittest.main()

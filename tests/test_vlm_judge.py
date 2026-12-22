@@ -39,12 +39,12 @@ class TestDefaultsAndConfig(unittest.TestCase):
         from videoqc.pipeline import load_config
 
         cfg = load_config("configs/metrics.yaml")
-        self.assertEqual(cfg["version"], "0.5")
+        self.assertEqual(cfg["version"], "0.8")
         self.assertEqual(cfg["metrics"]["T3.2_vlm_rubric"]["flag_below"], 2.5)
         self.assertEqual(cfg["metrics"]["T2.1_frame_frame_similarity"]["flag_below"], 0.976)
         vlm = cfg["vlm_judge"]
-        self.assertEqual(vlm["n_samples"], 3)
-        self.assertEqual(vlm["max_frames"], 12)
+        self.assertEqual(vlm["n_samples"], 1)
+        self.assertEqual(vlm["max_frames"], 8)
         self.assertTrue(vlm["evidence_first"])
         self.assertFalse(vlm["enabled"])
 
@@ -189,10 +189,10 @@ class TestVlmPipelineIntegration(unittest.TestCase):
             self.assertIsNone(t32["flag"])
             self.assertEqual(t32["details"]["failure_labels"], [])
             self.assertEqual(rep_on["meta"]["models"]["vlm"], "fake-vlm")
-            # 主评估默认参数：12 帧 / 3 采样 / evidence-first / max_new_tokens 自动
+            # 主评估默认参数：8 帧 / 1 采样 / evidence-first / max_new_tokens 自动
             kw = m.call_args.kwargs
-            self.assertEqual(kw["max_frames"], 12)
-            self.assertEqual(kw["n_samples"], 3)
+            self.assertEqual(kw["max_frames"], 8)
+            self.assertEqual(kw["n_samples"], 1)
             self.assertTrue(kw["evidence_first"])
             self.assertIsNone(kw["max_new_tokens"])
 
