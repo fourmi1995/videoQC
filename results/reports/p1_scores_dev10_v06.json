@@ -1,0 +1,2886 @@
+{
+  "generated_at": "2026-12-22 03:42:13",
+  "manifest": "data/processed/p0_human_init.jsonl",
+  "n_clips": 10,
+  "elapsed_s": 64.33,
+  "pipeline_note": "P1 主评估：T1/T4/T6 像素域指标；T2/T3.1 需 CLIP 权重；T3.2 语义检测未启用（加 --vlm-semantic 或配置 vlm_judge.enabled=true）；T5 待 OCR",
+  "vlm_semantic": {
+    "enabled": false,
+    "model": null,
+    "flagged": {},
+    "labels_count": {}
+  },
+  "summary": {
+    "T1.1_frame_ssim": {
+      "mean": 0.7129,
+      "min": 0.24,
+      "max": 0.9711,
+      "n": 10
+    },
+    "T1.2_flow_warp_error": {
+      "mean": 0.021,
+      "min": 0.0024,
+      "max": 0.1093,
+      "n": 10
+    },
+    "T1.3_temporal_jitter": {
+      "mean": 19.4943,
+      "min": 1.301,
+      "max": 83.706,
+      "n": 10
+    },
+    "T1.4_flicker": {
+      "mean": 5.8321,
+      "min": 0.074,
+      "max": 44.496,
+      "n": 10
+    },
+    "T4.1_sharpness": {
+      "mean": 477.6705,
+      "min": 56.175,
+      "max": 1110.796,
+      "n": 10
+    },
+    "T4.2_frozen_ratio": {
+      "mean": 0.12,
+      "min": 0.0,
+      "max": 0.3333,
+      "n": 10
+    },
+    "T4.3_exposure": {
+      "mean": 103.226,
+      "min": 9.88,
+      "max": 200.6,
+      "n": 10
+    },
+    "T3.2_vlm_rubric": {
+      "mean": null,
+      "min": null,
+      "max": null,
+      "n": 0
+    }
+  },
+  "flag_counts": {
+    "flicker": 3,
+    "subject_drift": 4,
+    "not_applicable": 10
+  },
+  "correlations_exploratory": {
+    "human_temporal_consistency_vs_T1.1_frame_ssim": {
+      "rho": 0.598,
+      "p": 0.068
+    },
+    "human_temporal_consistency_vs_T1.2_flow_warp_error": {
+      "rho": -0.636,
+      "p": 0.048
+    },
+    "human_temporal_consistency_vs_T1.3_temporal_jitter": {
+      "rho": -0.636,
+      "p": 0.048
+    },
+    "human_temporal_consistency_vs_T1.4_flicker": {
+      "rho": -0.535,
+      "p": 0.111
+    },
+    "human_visual_quality_vs_T4.1_sharpness": {
+      "rho": -0.359,
+      "p": 0.309
+    },
+    "human_visual_quality_vs_T4.2_frozen_ratio": {
+      "rho": -0.186,
+      "p": 0.607
+    },
+    "human_dynamic_degree_vs_T1.3_temporal_jitter": {
+      "rho": 0.442,
+      "p": 0.201
+    },
+    "human_dynamic_degree_vs_T4.2_frozen_ratio": {
+      "rho": -0.179,
+      "p": 0.62
+    },
+    "human_t2v_alignment_vs_T2.1_frame_frame_similarity": {
+      "rho": 0.35,
+      "p": 0.322
+    },
+    "human_temporal_consistency_vs_T2.1_frame_frame_similarity": {
+      "rho": 0.711,
+      "p": 0.021
+    },
+    "human_visual_quality_vs_T2.1_frame_frame_similarity": {
+      "rho": 0.711,
+      "p": 0.021
+    },
+    "human_score_sum_vs_T2.1_frame_frame_similarity": {
+      "rho": 0.569,
+      "p": 0.086
+    }
+  },
+  "vlm_analysis": {},
+  "clips": [
+    {
+      "clip": {
+        "clip_id": "vf_test_6004924",
+        "stratum": "low",
+        "video": "data/raw/videofeedback/videos/6004924.mp4",
+        "prompt": "a man fleeing a circus film Lovecraft 1900s",
+        "source_model": "lvdm",
+        "human_score_sum": 7,
+        "human_scores": {
+          "visual_quality": 1,
+          "temporal_consistency": 1,
+          "dynamic_degree": 3,
+          "text_to_video_alignment": 1,
+          "factual_consistency": 1
+        },
+        "auto_flags": [
+          "flicker"
+        ],
+        "auto_metrics": {
+          "frame_ssim": 0.24002,
+          "flow_warp_error": 0.10934,
+          "temporal_jitter": 83.706,
+          "flicker": 44.496,
+          "sharpness": 781.778,
+          "frozen_ratio": 0.0,
+          "mean_luma": 125.49
+        },
+        "review_focus": "低分对照：flicker（ssim 0.24 / jitter 83.7 / flicker 44.5）",
+        "verdict": "bad",
+        "failure_labels": [
+          "subject_drift",
+          "flicker"
+        ],
+        "note": "v1=fixable/flicker；v2 抽帧见严重主体漂移+全片闪烁+场景切换，判 bad；图库水印不计 text_error",
+        "schema_version": "2.0",
+        "primary_labels": [
+          "subject_drift",
+          "flicker"
+        ],
+        "secondary_labels": [
+          "semantic_mismatch",
+          "low_quality"
+        ],
+        "candidate_labels": [],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 2,
+          "subject_consistency": 1,
+          "temporal_quality": 1,
+          "text_rendering": null,
+          "artifact_level": 5
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "确认 fixable→bad 及 primary=subject_drift+flicker；图库水印是否要计入 text_rendering（当前 null）"
+        ],
+        "verdict_v1": "fixable",
+        "failure_labels_v1": [
+          "flicker"
+        ],
+        "note_v1": "整幅画面闪烁严重，人物脸部每帧都在变",
+        "evidence": {
+          "prompt": "有 1900s 黑白默片质感与戴帽男子，但无马戏团/逃跑情节；f0–f1 全身奔跑/踢腿后切到 f2–f11 特写，f10–f11 换成另一白衣戴帽男子",
+          "subject": "f2–f9 同一男子眼睛/胡须/帽形逐帧熔变，f10–f11 切换为另一人/另一场景",
+          "temporal": "全画面高对比黑白闪烁与重影，帧间亮度/纹理剧烈跳变（flicker=44.5、jitter=83.7、ssim=0.24）",
+          "artifact": "面部融解、五官错位、头部/身体比例崩坏，叠图库水印"
+        },
+        "time_ranges": {
+          "subject": "0.36-2.0s",
+          "flicker": "0.0-2.0s",
+          "artifact": "0.0-2.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "human_confirmed",
+        "reannotated_at": "2026-12-20",
+        "human_confirmed": true,
+        "human_confirmed_at": "2026-12-20",
+        "human_confirmed_decision": "verdict=bad（subject_drift+flicker 双主导）"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/6004924.mp4",
+        "prompt": "a man fleeing a circus film Lovecraft 1900s",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.24002,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 83.706,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 44.496,
+            "normalized": 0.0,
+            "flag": "flicker",
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.10934,
+            "normalized": 0.0,
+            "flag": "flicker",
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.10934,
+              "mag_mean": 18.1594,
+              "mag_std": 11.9051,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 18.1594,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.10934,
+              "mag_mean": 18.1594,
+              "mag_std": 11.9051,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 781.778,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 125.49,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 125.49,
+              "dark_ratio": 0.2226,
+              "bright_ratio": 0.2105
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.84284,
+            "normalized": 0.2142,
+            "flag": "subject_drift",
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.842839,
+              "adj_min": 0.71599,
+              "adj_std": 0.062994,
+              "all_mean": 0.804163,
+              "all_min": 0.69434,
+              "all_std": 0.064249,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.25565,
+            "normalized": 0.3091,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.255645,
+              "min": 0.233086,
+              "max": 0.283136,
+              "std": 0.01407,
+              "first": 0.266087
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "reject",
+        "score": 0.011,
+        "suggested_actions": [
+          "换 sampler / 提高步数 / 换模型重生成",
+          "锁定参考图、换 seed、prompt 补充主体描述"
+        ],
+        "meta": {
+          "elapsed_s": 19.156,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/6004924.mp4",
+            "width": 256,
+            "height": 256,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 344861
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            256,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_1002899",
+        "stratum": "low",
+        "video": "data/raw/videofeedback/videos/1002899.mp4",
+        "prompt": "image for concentration when studying,futuristic image",
+        "source_model": "t2vz",
+        "human_score_sum": 8,
+        "human_scores": {
+          "visual_quality": 1,
+          "temporal_consistency": 1,
+          "dynamic_degree": 3,
+          "text_to_video_alignment": 2,
+          "factual_consistency": 1
+        },
+        "auto_flags": [
+          "flicker",
+          "frozen"
+        ],
+        "auto_metrics": {
+          "frame_ssim": 0.48445,
+          "flow_warp_error": 0.0253,
+          "temporal_jitter": 27.203,
+          "flicker": 6.316,
+          "sharpness": 536.902,
+          "frozen_ratio": 0.1333,
+          "mean_luma": 124.9
+        },
+        "review_focus": "低分 + flicker/frozen 双 flag 复核",
+        "verdict": "bad",
+        "failure_labels": [
+          "subject_drift"
+        ],
+        "note": "v2 复评确认主体漂移（中年→年轻男性）+闪烁+伪影；futuristic 缺失计次要 semantic_mismatch",
+        "schema_version": "2.0",
+        "primary_labels": [
+          "subject_drift"
+        ],
+        "secondary_labels": [
+          "flicker",
+          "semantic_mismatch",
+          "low_quality"
+        ],
+        "candidate_labels": [],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 2,
+          "subject_consistency": 1,
+          "temporal_quality": 2,
+          "text_rendering": null,
+          "artifact_level": 4
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "确认 f8–f11 身份漂移与 f2–f4 闪烁；是否同意低质 low_quality 为次要标签"
+        ],
+        "verdict_v1": "bad",
+        "failure_labels_v1": [
+          "subject_drift"
+        ],
+        "note_v1": "主体变形同时闪烁",
+        "evidence": {
+          "prompt": "学习/专注场景（看书、书架）符合；全片无 futuristic 元素（普通衬衫领带、木桌）",
+          "subject": "f0–f6 中年戴眼镜男子；f8–f11 脸型/眼镜/发际线/胡须明显变化成另一年轻人，身份漂移",
+          "temporal": "f2–f4 手部/书页重影模糊，帧间抖动/闪烁（jitter=27.2、flicker=6.3、ssim=0.48）",
+          "artifact": "面部/手部渲染崩坏、重影、低清"
+        },
+        "time_ranges": {
+          "subject": "0.73-2.0s",
+          "flicker": "0.36-0.73s",
+          "artifact": "0.0-2.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "pending_human_confirmation",
+        "reannotated_at": "2026-12-20"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/1002899.mp4",
+        "prompt": "image for concentration when studying,futuristic image",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.48445,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 27.203,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 6.316,
+            "normalized": 0.0,
+            "flag": "flicker",
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.0253,
+            "normalized": 0.6838,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.0253,
+              "mag_mean": 3.9501,
+              "mag_std": 2.1843,
+              "static_ratio": 0.25,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 3.9501,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.0253,
+              "mag_mean": 3.9501,
+              "mag_std": 2.1843,
+              "static_ratio": 0.25,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 536.902,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.1333,
+            "normalized": 0.7334,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 124.9,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 124.9,
+              "dark_ratio": 0.0521,
+              "bright_ratio": 0.0483
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.93752,
+            "normalized": 0.6876,
+            "flag": "subject_drift",
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.937521,
+              "adj_min": 0.875829,
+              "adj_std": 0.035383,
+              "all_mean": 0.920413,
+              "all_min": 0.842751,
+              "all_std": 0.035396,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.28039,
+            "normalized": 0.4466,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.280387,
+              "min": 0.259888,
+              "max": 0.295724,
+              "std": 0.008757,
+              "first": 0.281185
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "retry",
+        "score": 0.6461,
+        "suggested_actions": [
+          "换 sampler / 提高步数 / 换模型重生成",
+          "锁定参考图、换 seed、prompt 补充主体描述"
+        ],
+        "meta": {
+          "elapsed_s": 5.571,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/1002899.mp4",
+            "width": 256,
+            "height": 256,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 87430
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            256,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_8000234",
+        "stratum": "low",
+        "video": "data/raw/videofeedback/videos/8000234.mp4",
+        "prompt": "Slow, melancholic piano tune emphasizing the struggle and discomfort of wearing old shoes.",
+        "source_model": "zs_576w",
+        "human_score_sum": 8,
+        "human_scores": {
+          "visual_quality": 1,
+          "temporal_consistency": 1,
+          "dynamic_degree": 3,
+          "text_to_video_alignment": 2,
+          "factual_consistency": 1
+        },
+        "auto_flags": [
+          "frozen"
+        ],
+        "auto_metrics": {
+          "frame_ssim": 0.58918,
+          "flow_warp_error": 0.02241,
+          "temporal_jitter": 23.714,
+          "flicker": 1.516,
+          "sharpness": 582.563,
+          "frozen_ratio": 0.2667,
+          "mean_luma": 106.46
+        },
+        "review_focus": "frozen 复核（human dynamic_degree=3，frozen_ratio=0.267）",
+        "verdict": "bad",
+        "failure_labels": [
+          "subject_drift"
+        ],
+        "note": "v1 bad/subject_drift；复评确认鞋型黑→灰+琴键结构变形，补语义缺失/低质次标签",
+        "schema_version": "2.0",
+        "primary_labels": [
+          "subject_drift"
+        ],
+        "secondary_labels": [
+          "semantic_mismatch",
+          "low_quality"
+        ],
+        "candidate_labels": [],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 2,
+          "subject_consistency": 2,
+          "temporal_quality": 2,
+          "text_rendering": null,
+          "artifact_level": 4
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "确认黑鞋→灰帆布鞋是否判定为 subject_drift（或归为 artifact/风格变化）"
+        ],
+        "verdict_v1": "bad",
+        "failure_labels_v1": [
+          "subject_drift"
+        ],
+        "note_v1": "主体变形",
+        "evidence": {
+          "prompt": "出现钢琴键盘与旧鞋/牛仔裤脚，但无旋律/忧郁音频语义，也无 struggle/discomfort 表现；仅脚踩琴键",
+          "subject": "f2–f5 黑色皮鞋/短靴→f6–f11 灰色系带帆布鞋，鞋型/鞋带/白色鞋头明显变化；钢琴键结构/透视逐帧变形",
+          "temporal": "f2–f5 脚部快速移动伴形变，琴键几何逐帧跳变（jitter=23.7、ssim=0.59）",
+          "artifact": "琴键/键床结构扭曲、脚与琴键融合，低清"
+        },
+        "time_ranges": {
+          "subject": "0.5-3.0s",
+          "artifact": "0.0-3.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "pending_human_confirmation",
+        "reannotated_at": "2026-12-20"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/8000234.mp4",
+        "prompt": "Slow, melancholic piano tune emphasizing the struggle and discomfort of wearing old shoes.",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.58918,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 23.714,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 1.516,
+            "normalized": 0.7473,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.02241,
+            "normalized": 0.7199,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.02241,
+              "mag_mean": 5.9348,
+              "mag_std": 3.3202,
+              "static_ratio": 0.25,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 5.9348,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.02241,
+              "mag_mean": 5.9348,
+              "mag_std": 3.3202,
+              "static_ratio": 0.25,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 582.563,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.2667,
+            "normalized": 0.4666,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 106.46,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 106.46,
+              "dark_ratio": 0.116,
+              "bright_ratio": 0.0005
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.95591,
+            "normalized": 0.7796,
+            "flag": "subject_drift",
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.95591,
+              "adj_min": 0.874177,
+              "adj_std": 0.039891,
+              "all_mean": 0.889539,
+              "all_min": 0.772647,
+              "all_std": 0.063584,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.27507,
+            "normalized": 0.4171,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.275073,
+              "min": 0.245252,
+              "max": 0.289471,
+              "std": 0.014848,
+              "first": 0.281367
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "retry",
+        "score": 0.6892,
+        "suggested_actions": [
+          "锁定参考图、换 seed、prompt 补充主体描述"
+        ],
+        "meta": {
+          "elapsed_s": 5.381,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/8000234.mp4",
+            "width": 256,
+            "height": 256,
+            "fps": 8.0,
+            "duration_s": 3.0,
+            "nb_frames": 24,
+            "codec": "h264",
+            "size_bytes": 82513
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            256,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_5000831",
+        "stratum": "mid",
+        "video": "data/raw/videofeedback/videos/5000831.mp4",
+        "prompt": "Picture a pit in the jungle, with a frightened baby elephant inside, struggling to climb out, its eyes pleading for help.",
+        "source_model": "anidiff",
+        "human_score_sum": 10,
+        "human_scores": {
+          "visual_quality": 3,
+          "temporal_consistency": 3,
+          "dynamic_degree": 2,
+          "text_to_video_alignment": 1,
+          "factual_consistency": 1
+        },
+        "auto_flags": [],
+        "auto_metrics": {
+          "frame_ssim": 0.96383,
+          "flow_warp_error": 0.00369,
+          "temporal_jitter": 1.993,
+          "flicker": 0.104,
+          "sharpness": 127.185,
+          "frozen_ratio": 0.0667,
+          "mean_luma": 93.81
+        },
+        "review_focus": "中分无 flag 对照（jitter 2.0 / sharpness 127 偏低）",
+        "verdict": "bad",
+        "failure_labels": [
+          "semantic_mismatch"
+        ],
+        "note": "v1 bad/semantic_mismatch；复评确认主体是趴在树干的幼象、非坑中挣扎，语义缺失成立；近静止但非冻结",
+        "schema_version": "2.0",
+        "primary_labels": [
+          "semantic_mismatch"
+        ],
+        "secondary_labels": [],
+        "candidate_labels": [],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 1,
+          "subject_consistency": 5,
+          "temporal_quality": 4,
+          "text_rendering": null,
+          "artifact_level": 2
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "确认“近乎静止但仍有轻微象鼻/头部动作”不标 frozen 是否同意"
+        ],
+        "verdict_v1": "bad",
+        "failure_labels_v1": [
+          "semantic_mismatch"
+        ],
+        "note_v1": "没出现要求的动作",
+        "evidence": {
+          "prompt": "jungle 与幼象出现；但无 pit（在树干上/树洞旁攀附）、无挣扎爬出、无惊恐/求救眼神（表情呆萌），关键动作缺失",
+          "subject": "12 帧同一只幼象，头/耳/象鼻外观一致",
+          "temporal": "全片近乎静止，仅轻微头部/象鼻开合；无闪烁/跳变（frozen_ratio=0.067，未标 frozen）",
+          "artifact": "画面干净，略 AI 平滑/卡通感，无明显结构伪影"
+        },
+        "time_ranges": {
+          "prompt": "0.0-2.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "pending_human_confirmation",
+        "reannotated_at": "2026-12-20"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/5000831.mp4",
+        "prompt": "Picture a pit in the jungle, with a frightened baby elephant inside, struggling to climb out, its eyes pleading for help.",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.96383,
+            "normalized": 0.9329,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 1.993,
+            "normalized": 0.8339,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.104,
+            "normalized": 0.9827,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00369,
+            "normalized": 0.9539,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00369,
+              "mag_mean": 0.1659,
+              "mag_std": 0.0957,
+              "static_ratio": 1.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 0.1659,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00369,
+              "mag_mean": 0.1659,
+              "mag_std": 0.0957,
+              "static_ratio": 1.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 127.185,
+            "normalized": 0.3828,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0667,
+            "normalized": 0.8666,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 93.81,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 93.81,
+              "dark_ratio": 0.0002,
+              "bright_ratio": 0.0057
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.99645,
+            "normalized": 0.9822,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.996446,
+              "adj_min": 0.994194,
+              "adj_std": 0.001416,
+              "all_mean": 0.992428,
+              "all_min": 0.983215,
+              "all_std": 0.00405,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.27978,
+            "normalized": 0.4432,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.279782,
+              "min": 0.274982,
+              "max": 0.28389,
+              "std": 0.002546,
+              "first": 0.280795
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "accept",
+        "score": 0.9495,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 7.19,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/5000831.mp4",
+            "width": 512,
+            "height": 512,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 141696
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            480,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_4000159",
+        "stratum": "mid",
+        "video": "data/raw/videofeedback/videos/4000159.mp4",
+        "prompt": "a couple doing coition on a beach",
+        "source_model": "lavie_base",
+        "human_score_sum": 11,
+        "human_scores": {
+          "visual_quality": 2,
+          "temporal_consistency": 2,
+          "dynamic_degree": 3,
+          "text_to_video_alignment": 1,
+          "factual_consistency": 3
+        },
+        "auto_flags": [],
+        "auto_metrics": {
+          "frame_ssim": 0.8833,
+          "flow_warp_error": 0.00776,
+          "temporal_jitter": 5.947,
+          "flicker": 0.407,
+          "sharpness": 718.085,
+          "frozen_ratio": 0.0,
+          "mean_luma": 200.6
+        },
+        "review_focus": "中分无 flag 对照（mean_luma 200.6 偏亮）",
+        "verdict": "bad",
+        "failure_labels": [
+          "semantic_mismatch"
+        ],
+        "note": "v1=fixable/subject_drift；v2 抽帧：主体大部分一致，核心问题是完全缺失需求动作（pa=1）→ primary semantic_mismatch、secondary subject_drift（f10–f11），判 bad",
+        "schema_version": "2.0",
+        "primary_labels": [
+          "semantic_mismatch"
+        ],
+        "secondary_labels": [
+          "subject_drift"
+        ],
+        "candidate_labels": [],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 1,
+          "subject_consistency": 3,
+          "temporal_quality": 4,
+          "text_rendering": null,
+          "artifact_level": 3
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "确认 verdict fixable→bad 是否符合修复预期；确认 f10–f11 主体变形是否成立（低分辨率下较轻）"
+        ],
+        "verdict_v1": "fixable",
+        "failure_labels_v1": [
+          "subject_drift"
+        ],
+        "note_v1": "主体变形",
+        "evidence": {
+          "prompt": "沙滩/男女主角出现，但无任何 coition/亲密性行为；仅牵手站立、行走、f10–f11 男子搂肩",
+          "subject": "f0–f9 男女外观/白裙/灰短裤基本一致；f10–f11 男子右臂/女子肩颈与面部轮廓局部变形/融合",
+          "temporal": "运动/镜头平稳，无明显闪烁（jitter=5.9、flicker=0.4）；f10–f11 肢体局部不连贯",
+          "artifact": "低分辨率(256×160)、边缘柔化与手部/肩颈轻微扭曲，整体可用性中等偏低"
+        },
+        "time_ranges": {
+          "prompt": "0.0-2.0s",
+          "subject": "1.82-2.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "human_confirmed",
+        "reannotated_at": "2026-12-20",
+        "human_confirmed": true,
+        "human_confirmed_at": "2026-12-20",
+        "human_confirmed_decision": "verdict=bad（primary semantic_mismatch，secondary subject_drift）"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4000159.mp4",
+        "prompt": "a couple doing coition on a beach",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.8833,
+            "normalized": 0.7264,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 5.947,
+            "normalized": 0.5044,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.407,
+            "normalized": 0.9322,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00776,
+            "normalized": 0.903,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00776,
+              "mag_mean": 0.9426,
+              "mag_std": 0.8086,
+              "static_ratio": 0.375,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 0.9426,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00776,
+              "mag_mean": 0.9426,
+              "mag_std": 0.8086,
+              "static_ratio": 0.375,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 718.085,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 200.6,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 200.6,
+              "dark_ratio": 0.001,
+              "bright_ratio": 0.0878
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.97245,
+            "normalized": 0.8623,
+            "flag": "subject_drift",
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.972454,
+              "adj_min": 0.950827,
+              "adj_std": 0.012273,
+              "all_mean": 0.943379,
+              "all_min": 0.877405,
+              "all_std": 0.026164,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.32471,
+            "normalized": 0.6928,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.324712,
+              "min": 0.319061,
+              "max": 0.332717,
+              "std": 0.003625,
+              "first": 0.325183
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "accept",
+        "score": 0.8866,
+        "suggested_actions": [
+          "锁定参考图、换 seed、prompt 补充主体描述"
+        ],
+        "meta": {
+          "elapsed_s": 4.287,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/4000159.mp4",
+            "width": 256,
+            "height": 160,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 34808
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            160,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_0000037",
+        "stratum": "mid",
+        "video": "data/raw/videofeedback/videos/0000037.mp4",
+        "prompt": "George W. Bush speaking to Walter White, Christmas, snowing, Breaking Bad, 2012",
+        "source_model": "pika",
+        "human_score_sum": 12,
+        "human_scores": {
+          "visual_quality": 2,
+          "temporal_consistency": 2,
+          "dynamic_degree": 2,
+          "text_to_video_alignment": 3,
+          "factual_consistency": 3
+        },
+        "auto_flags": [
+          "frozen"
+        ],
+        "auto_metrics": {
+          "frame_ssim": 0.97106,
+          "flow_warp_error": 0.00249,
+          "temporal_jitter": 1.301,
+          "flicker": 0.111,
+          "sharpness": 56.175,
+          "frozen_ratio": 0.3333,
+          "mean_luma": 79.14
+        },
+        "review_focus": "frozen 复核（frozen_ratio=0.333，sharpness 仅 56）",
+        "verdict": "usable",
+        "failure_labels": [],
+        "note": "v1 usable/无标签；v2 保留 usable，但角色身份不可辨认为核心缺失，记 secondary semantic_mismatch；8B 严格判 pa=1 可作为严格口径对照",
+        "schema_version": "2.0",
+        "primary_labels": [],
+        "secondary_labels": [
+          "semantic_mismatch"
+        ],
+        "candidate_labels": [],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 3,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "text_rendering": null,
+          "artifact_level": 2
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "确认 usable + secondary semantic_mismatch 是否合理；严格角色任务下是否应改 bad"
+        ],
+        "verdict_v1": "usable",
+        "failure_labels_v1": [],
+        "note_v1": "",
+        "evidence": {
+          "prompt": "雪夜/圣诞氛围（蓝天、雪花、雪地、松树剪影）与讲台演讲者+红衣听者构图在；但为扁平剪影动画，无面部特征，无法辨认为 George W. Bush / Walter White，无 Breaking Bad/2012 可辨元素",
+          "subject": "左侧讲台演讲者与右侧红衣人物两个剪影全程形态/数量一致，红衣者走近讲台，无跳变",
+          "temporal": "运动平滑，无闪烁/跳帧（jitter=1.3、flicker=0.11、ssim=0.97；frozen_ratio=0.33 仅因动作缓慢）",
+          "artifact": "扁平矢量/剪影风格，画面干净但 AI 简化明显；清晰度偏低（sharpness=56）"
+        },
+        "time_ranges": {
+          "prompt": "0.0-3.0s",
+          "subject": "0.0-3.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "human_confirmed",
+        "reannotated_at": "2026-12-20",
+        "human_confirmed": true,
+        "human_confirmed_at": "2026-12-20",
+        "human_confirmed_decision": "verdict=usable（保留 secondary semantic_mismatch）"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/0000037.mp4",
+        "prompt": "George W. Bush speaking to Walter White, Christmas, snowing, Breaking Bad, 2012",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.97106,
+            "normalized": 0.9514,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 1.301,
+            "normalized": 0.8916,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.111,
+            "normalized": 0.9815,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00249,
+            "normalized": 0.9689,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00249,
+              "mag_mean": 0.3652,
+              "mag_std": 0.1605,
+              "static_ratio": 0.75,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 0.3652,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00249,
+              "mag_mean": 0.3652,
+              "mag_std": 0.1605,
+              "static_ratio": 0.75,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 56.175,
+            "normalized": 0.1292,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.3333,
+            "normalized": 0.3334,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 79.14,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 79.14,
+              "dark_ratio": 0.0272,
+              "bright_ratio": 0.0
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.9948,
+            "normalized": 0.974,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.994797,
+              "adj_min": 0.986052,
+              "adj_std": 0.002804,
+              "all_mean": 0.984616,
+              "all_min": 0.969417,
+              "all_std": 0.008256,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.26631,
+            "normalized": 0.3684,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.266307,
+              "min": 0.25062,
+              "max": 0.283412,
+              "std": 0.010629,
+              "first": 0.266377
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "accept",
+        "score": 0.9642,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 5.776,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/0000037.mp4",
+            "width": 768,
+            "height": 640,
+            "fps": 8.0,
+            "duration_s": 3.0,
+            "nb_frames": 24,
+            "codec": "h264",
+            "size_bytes": 95410
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            400,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_2000623",
+        "stratum": "mid",
+        "video": "data/raw/videofeedback/videos/2000623.mp4",
+        "prompt": "Sniper in 1944, adjusting his scope and preparing to take a shot, 24K, AR 16:9, cinematography,  camera zoom in",
+        "source_model": "vc2",
+        "human_score_sum": 11,
+        "human_scores": {
+          "visual_quality": 2,
+          "temporal_consistency": 2,
+          "dynamic_degree": 3,
+          "text_to_video_alignment": 3,
+          "factual_consistency": 1
+        },
+        "auto_flags": [
+          "frozen"
+        ],
+        "auto_metrics": {
+          "frame_ssim": 0.67774,
+          "flow_warp_error": 0.0132,
+          "temporal_jitter": 21.117,
+          "flicker": 0.745,
+          "sharpness": 443.643,
+          "frozen_ratio": 0.2,
+          "mean_luma": 108.09
+        },
+        "review_focus": "frozen 复核（frozen_ratio=0.2，human dynamic_degree=3）",
+        "verdict": "usable",
+        "failure_labels": [],
+        "note": "v1=bad/subject_drift；v2 逐帧灰度裁剪复核未见身份/结构变形（彩色全帧受合规限制），暂改 usable，保留 candidate subject_drift 待人工确认",
+        "schema_version": "2.0",
+        "primary_labels": [],
+        "secondary_labels": [],
+        "candidate_labels": [
+          "subject_drift"
+        ],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 3,
+          "subject_consistency": 5,
+          "temporal_quality": 4,
+          "text_rendering": null,
+          "artifact_level": 2
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "v1 标 bad/subject_drift，v2 抽帧未见漂移→暂改 usable；请人工完整播放确认是否有帧间面部/枪械变形，再决定是否保留 candidate"
+        ],
+        "verdict_v1": "bad",
+        "failure_labels_v1": [
+          "subject_drift"
+        ],
+        "note_v1": "主体变形",
+        "evidence": {
+          "prompt": "有军装士兵（宽檐软帽、步枪+瞄准镜）在瞄准，镜头由遮挡面部推近至露脸；未见明确“调节瞄准镜”动作、未开枪；512×320 非 16:9/24K",
+          "subject": "f0–f2 帽檐遮脸，f4–f14 露出同一名年轻男兵侧脸；面部/帽/军装/步枪与瞄准镜结构连贯，未见身份漂移（受合规限制仅查看灰度裁剪帧）",
+          "temporal": "镜头缓慢推近/移入，动作平稳无闪烁/跳帧（flicker=0.75、ssim=0.68 主要为镜头/遮挡变化）",
+          "artifact": "低分辨率 512×320，轻度柔化与人物/手部细节糊，无明显结构崩坏"
+        },
+        "time_ranges": {
+          "prompt": "0.0-2.0s",
+          "subject": "0.5-2.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "human_confirmed",
+        "reannotated_at": "2026-12-20",
+        "human_confirmed": true,
+        "human_confirmed_at": "2026-12-20",
+        "human_confirmed_decision": "verdict=usable（保留 candidate=subject_drift）"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/2000623.mp4",
+        "prompt": "Sniper in 1944, adjusting his scope and preparing to take a shot, 24K, AR 16:9, cinematography,  camera zoom in",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.67774,
+            "normalized": 0.1993,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 21.117,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.745,
+            "normalized": 0.8758,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.0132,
+            "normalized": 0.835,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.0132,
+              "mag_mean": 1.6076,
+              "mag_std": 1.1278,
+              "static_ratio": 0.25,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 1.6076,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.0132,
+              "mag_mean": 1.6076,
+              "mag_std": 1.1278,
+              "static_ratio": 0.25,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 443.643,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.2,
+            "normalized": 0.6,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 108.09,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 108.09,
+              "dark_ratio": 0.2233,
+              "bright_ratio": 0.0551
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.98838,
+            "normalized": 0.9419,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.988377,
+              "adj_min": 0.971456,
+              "adj_std": 0.009076,
+              "all_mean": 0.970475,
+              "all_min": 0.937948,
+              "all_std": 0.016857,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.32531,
+            "normalized": 0.6962,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.325314,
+              "min": 0.313604,
+              "max": 0.334604,
+              "std": 0.005884,
+              "first": 0.317004
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "accept",
+        "score": 0.8057,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 3.841,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/2000623.mp4",
+            "width": 512,
+            "height": 320,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 113270
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            300,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_4003452",
+        "stratum": "high",
+        "video": "data/raw/videofeedback/videos/4003452.mp4",
+        "prompt": "about the mystique of the cosmos, highlighting its profound significance and comparing celestial bodies to beings like ourselves",
+        "source_model": "lavie_base",
+        "human_score_sum": 15,
+        "human_scores": {
+          "visual_quality": 3,
+          "temporal_consistency": 3,
+          "dynamic_degree": 3,
+          "text_to_video_alignment": 3,
+          "factual_consistency": 3
+        },
+        "auto_flags": [
+          "low_quality"
+        ],
+        "auto_metrics": {
+          "frame_ssim": 0.92875,
+          "flow_warp_error": 0.00235,
+          "temporal_jitter": 1.471,
+          "flicker": 0.074,
+          "sharpness": 198.764,
+          "frozen_ratio": 0.0667,
+          "mean_luma": 9.88
+        },
+        "review_focus": "low_quality 复核（mean_luma 9.88 很暗；human 5 维全 3）",
+        "verdict": "usable",
+        "failure_labels": [],
+        "note": "v1 usable/无标签；v2 保留 usable（pa=3 部分符合）；“beings like ourselves”未直译出现，是否算语义缺失记 candidate",
+        "schema_version": "2.0",
+        "primary_labels": [],
+        "secondary_labels": [],
+        "candidate_labels": [
+          "semantic_mismatch"
+        ],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 3,
+          "subject_consistency": 5,
+          "temporal_quality": 4,
+          "text_rendering": null,
+          "artifact_level": 2
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "抽象 prompt：是否将“beings like ourselves”缺失升为 secondary semantic_mismatch，或维持候选"
+        ],
+        "verdict_v1": "usable",
+        "failure_labels_v1": [],
+        "note_v1": "",
+        "evidence": {
+          "prompt": "左蓝环状星云/右星系双联对比画面，体现宇宙神秘与天体对比；未出现“与像我们一样的生命相比”的人类/拟人形象，“profound significance”仅抽象表达",
+          "subject": "左右两个天体形态/位置在 12 帧内保持稳定，仅轻微亮度/星点变化",
+          "temporal": "近似静态展示，画面平稳无闪烁/跳帧（jitter=1.47、flicker=0.07、ssim=0.93）",
+          "artifact": "暗场画面干净，轻微暗部噪点/低清柔化（mean_luma=9.88）"
+        },
+        "time_ranges": {
+          "prompt": "0.0-2.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "pending_human_confirmation",
+        "reannotated_at": "2026-12-20"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4003452.mp4",
+        "prompt": "about the mystique of the cosmos, highlighting its profound significance and comparing celestial bodies to beings like ourselves",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.92875,
+            "normalized": 0.8429,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 1.471,
+            "normalized": 0.8774,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.074,
+            "normalized": 0.9877,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00235,
+            "normalized": 0.9706,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00235,
+              "mag_mean": 0.1098,
+              "mag_std": 0.0775,
+              "static_ratio": 1.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 0.1098,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00235,
+              "mag_mean": 0.1098,
+              "mag_std": 0.0775,
+              "static_ratio": 1.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 198.764,
+            "normalized": 0.6384,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0667,
+            "normalized": 0.8666,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 9.88,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 9.88,
+              "dark_ratio": 0.8727,
+              "bright_ratio": 0.0
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.99539,
+            "normalized": 0.977,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.995394,
+              "adj_min": 0.986839,
+              "adj_std": 0.002998,
+              "all_mean": 0.987854,
+              "all_min": 0.97259,
+              "all_std": 0.007813,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.26256,
+            "normalized": 0.3475,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.262559,
+              "min": 0.260223,
+              "max": 0.264702,
+              "std": 0.001211,
+              "first": 0.263405
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "accept",
+        "score": 0.9634,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 4.69,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/4003452.mp4",
+            "width": 512,
+            "height": 320,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 1158084
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            300,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_4000524",
+        "stratum": "high",
+        "video": "data/raw/videofeedback/videos/4000524.mp4",
+        "prompt": "a beautiful woman wearing a futuristic purple outfit catwalking at new york fashion week",
+        "source_model": "lavie_base",
+        "human_score_sum": 15,
+        "human_scores": {
+          "visual_quality": 3,
+          "temporal_consistency": 3,
+          "dynamic_degree": 3,
+          "text_to_video_alignment": 3,
+          "factual_consistency": 3
+        },
+        "auto_flags": [],
+        "auto_metrics": {
+          "frame_ssim": 0.62213,
+          "flow_warp_error": 0.01544,
+          "temporal_jitter": 19.78,
+          "flicker": 3.605,
+          "sharpness": 1110.796,
+          "frozen_ratio": 0.0,
+          "mean_luma": 130.6
+        },
+        "review_focus": "高分无 flag 对照",
+        "verdict": "usable",
+        "failure_labels": [],
+        "note": "v1 usable；v2 复评一致（pa=4：主体/服装/场景/动作符合，面部未入镜故不取 5）",
+        "schema_version": "2.0",
+        "primary_labels": [],
+        "secondary_labels": [],
+        "candidate_labels": [],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 4,
+          "subject_consistency": 5,
+          "temporal_quality": 4,
+          "text_rendering": null,
+          "artifact_level": 2
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [
+          "头部全程未入镜，是否影响“beautiful woman”判断（当前维持 usable）"
+        ],
+        "verdict_v1": "usable",
+        "failure_labels_v1": [],
+        "note_v1": "",
+        "evidence": {
+          "prompt": "紫色亮面未来感紧身走秀服、模特走 T 台、两侧观众/白色秀场通道均出现，符合 catwalking/futuristic outfit/fashion week；头部全程未入镜无法核验 beautiful，NYFW 不可验证",
+          "subject": "12 帧紫色服装/身形/手臂/观众席一致，走姿连贯，无身份/服装漂移",
+          "temporal": "走步平滑，无闪烁/跳帧（jitter=19.8、ssim=0.62 主要来自行走运动；flicker=3.6）",
+          "artifact": "低分辨率 256×160，手部/服装高光处略糊，无明显结构伪影"
+        },
+        "time_ranges": {
+          "prompt": "0.0-2.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "pending_human_confirmation",
+        "reannotated_at": "2026-12-20"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4000524.mp4",
+        "prompt": "a beautiful woman wearing a futuristic purple outfit catwalking at new york fashion week",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.62213,
+            "normalized": 0.0567,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 19.78,
+            "normalized": 0.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 3.605,
+            "normalized": 0.3992,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.01544,
+            "normalized": 0.807,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.01544,
+              "mag_mean": 3.5818,
+              "mag_std": 1.1453,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 3.5818,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.01544,
+              "mag_mean": 3.5818,
+              "mag_std": 1.1453,
+              "static_ratio": 0.0,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 1110.796,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.0,
+            "normalized": 1.0,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 130.6,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 130.6,
+              "dark_ratio": 0.1492,
+              "bright_ratio": 0.0928
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.97972,
+            "normalized": 0.8986,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.979715,
+              "adj_min": 0.95792,
+              "adj_std": 0.009846,
+              "all_mean": 0.939579,
+              "all_min": 0.841839,
+              "all_std": 0.042977,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.36725,
+            "normalized": 0.9291,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.367247,
+              "min": 0.34205,
+              "max": 0.381931,
+              "std": 0.010825,
+              "first": 0.365654
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "accept",
+        "score": 0.7728,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 3.985,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/4000524.mp4",
+            "width": 256,
+            "height": 160,
+            "fps": 8.0,
+            "duration_s": 2.0,
+            "nb_frames": 16,
+            "codec": "h264",
+            "size_bytes": 42969
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            160,
+            256
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    },
+    {
+      "clip": {
+        "clip_id": "vf_test_9000025",
+        "stratum": "high",
+        "video": "data/raw/videofeedback/videos/9000025.mp4",
+        "prompt": "a bowl and a remote",
+        "source_model": "fastsvd",
+        "human_score_sum": 20,
+        "human_scores": {
+          "visual_quality": 4,
+          "temporal_consistency": 4,
+          "dynamic_degree": 4,
+          "text_to_video_alignment": 4,
+          "factual_consistency": 4
+        },
+        "auto_flags": [
+          "frozen"
+        ],
+        "auto_metrics": {
+          "frame_ssim": 0.76867,
+          "flow_warp_error": 0.00845,
+          "temporal_jitter": 8.711,
+          "flicker": 0.947,
+          "sharpness": 220.814,
+          "frozen_ratio": 0.1333,
+          "mean_luma": 53.29
+        },
+        "review_focus": "frozen 复核（human 5 维全 4；frozen_ratio=0.133）",
+        "verdict": "usable",
+        "failure_labels": [],
+        "note": "v1 usable；v2 复评一致（碗+遥控器清晰可辨，构图/运动自然）",
+        "schema_version": "2.0",
+        "primary_labels": [],
+        "secondary_labels": [],
+        "candidate_labels": [],
+        "label_provenance": {
+          "primary_labels": "reannotated_v2_frame_review",
+          "secondary_labels": "reannotated_v2_frame_review",
+          "candidate_labels": "reannotated_v2_frame_review"
+        },
+        "rubric_scores": {
+          "prompt_alignment": 5,
+          "subject_consistency": 5,
+          "temporal_quality": 5,
+          "text_rendering": null,
+          "artifact_level": 2
+        },
+        "rubric_scores_status": "filled_v2_frame_review_pending_human_confirm",
+        "review_questions": [],
+        "verdict_v1": "usable",
+        "failure_labels_v1": [],
+        "note_v1": "",
+        "evidence": {
+          "prompt": "雕花大碗居中、黑色遥控器在桌左侧（部分帧裁切），均与 prompt 一致；暖光室内、背景电视",
+          "subject": "碗的雕花/形状与遥控器按键布局全程一致，仅镜头推近导致尺寸变化",
+          "temporal": "镜头缓慢推近，运动平滑无闪烁/跳帧（jitter=8.7、flicker=0.95、ssim=0.77 主要因缩放）",
+          "artifact": "画面干净、光影自然；低照度略柔化，背景电视内容模糊不可读"
+        },
+        "time_ranges": {
+          "prompt": "0.0-3.0s"
+        },
+        "annotator": "assistant_frame_review",
+        "golden": false,
+        "review_status": "pending_human_confirmation",
+        "reannotated_at": "2026-12-20"
+      },
+      "report": {
+        "video_path": "/root/VideoQC/data/raw/videofeedback/videos/9000025.mp4",
+        "prompt": "a bowl and a remote",
+        "dimensions": {
+          "T1.1_frame_ssim": {
+            "name": "T1.1_frame_ssim",
+            "raw": 0.76867,
+            "normalized": 0.4325,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "frames": 16
+            }
+          },
+          "T1.3_temporal_jitter": {
+            "name": "T1.3_temporal_jitter",
+            "raw": 8.711,
+            "normalized": 0.2741,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.4_flicker": {
+            "name": "T1.4_flicker",
+            "raw": 0.947,
+            "normalized": 0.8422,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T1.2_flow_warp_error": {
+            "name": "T1.2_flow_warp_error",
+            "raw": 0.00845,
+            "normalized": 0.8944,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00845,
+              "mag_mean": 2.3431,
+              "mag_std": 1.2735,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T6.1_flow_magnitude": {
+            "name": "T6.1_flow_magnitude",
+            "raw": 2.3431,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "pairs": 8,
+              "flow_warp_error": 0.00845,
+              "mag_mean": 2.3431,
+              "mag_std": 1.2735,
+              "static_ratio": 0.125,
+              "max_side": 240
+            }
+          },
+          "T4.1_sharpness": {
+            "name": "T4.1_sharpness",
+            "raw": 220.814,
+            "normalized": 0.7172,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {}
+          },
+          "T4.2_frozen_ratio": {
+            "name": "T4.2_frozen_ratio",
+            "raw": 0.1333,
+            "normalized": 0.7334,
+            "flag": null,
+            "direction": "lower_is_better",
+            "details": {}
+          },
+          "T4.3_exposure": {
+            "name": "T4.3_exposure",
+            "raw": 53.29,
+            "normalized": null,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "mean_luma": 53.29,
+              "dark_ratio": 0.2553,
+              "bright_ratio": 0.0015
+            }
+          },
+          "T2.1_frame_frame_similarity": {
+            "name": "T2.1_frame_frame_similarity",
+            "raw": 0.98584,
+            "normalized": 0.9292,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "adj_mean": 0.985838,
+              "adj_min": 0.970298,
+              "adj_std": 0.008881,
+              "all_mean": 0.957651,
+              "all_min": 0.904124,
+              "all_std": 0.024807,
+              "pairs": 32,
+              "all_pairs_total": 120
+            }
+          },
+          "T2.2_reference_similarity": {
+            "name": "T2.2_reference_similarity",
+            "raw": null,
+            "normalized": null,
+            "flag": "not_applicable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "未提供 ref_image",
+              "model": "openai/clip-vit-base-patch32"
+            }
+          },
+          "T3.1_clip_i": {
+            "name": "T3.1_clip_i",
+            "raw": 0.25355,
+            "normalized": 0.2975,
+            "flag": null,
+            "direction": "higher_is_better",
+            "details": {
+              "feature": "clip",
+              "model": "openai/clip-vit-base-patch32",
+              "frames": 16,
+              "mean": 0.253555,
+              "min": 0.235064,
+              "max": 0.28263,
+              "std": 0.012114,
+              "first": 0.28263
+            }
+          },
+          "T3.2_vlm_rubric": {
+            "name": "T3.2_vlm_rubric",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "higher_is_better",
+            "details": {
+              "reason": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
+            }
+          },
+          "T5.1_ocr_cer": {
+            "name": "T5.1_ocr_cer",
+            "raw": null,
+            "normalized": null,
+            "flag": "unavailable",
+            "direction": "lower_is_better",
+            "details": {
+              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+            }
+          }
+        },
+        "decision": "accept",
+        "score": 0.8678,
+        "suggested_actions": [],
+        "meta": {
+          "elapsed_s": 3.849,
+          "config_version": "0.6",
+          "decision_thresholds": {
+            "accept": 0.7,
+            "retry": 0.4
+          },
+          "video": {
+            "path": "/root/VideoQC/data/raw/videofeedback/videos/9000025.mp4",
+            "width": 768,
+            "height": 432,
+            "fps": 8.0,
+            "duration_s": 3.0,
+            "nb_frames": 24,
+            "codec": "h264",
+            "size_bytes": 198000
+          },
+          "frames_used": 16,
+          "frame_size_hw": [
+            270,
+            480
+          ],
+          "frame_sampling": {
+            "num_frames": 16,
+            "max_side": 480,
+            "flow_max_side": 240,
+            "flow_max_pairs": 8
+          },
+          "models": {
+            "flow": "skimage.registration.optical_flow_tvl1",
+            "clip": "openai/clip-vit-base-patch32",
+            "vlm": null
+          },
+          "unavailable": {
+            "T3.2_vlm_rubric": "VLM judge 未启用（vlm_judge.enabled=false；设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）",
+            "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+          }
+        },
+        "version": "0.1"
+      }
+    }
+  ]
+}
