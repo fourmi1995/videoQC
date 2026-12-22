@@ -356,6 +356,22 @@ def score_video(
                 f"语义短路: {sf_dim} norm={sf_norm:.3f} < {sf_thr} → 强制 {sf_dec}"
             )
 
+    # ---- v0.8: VideoScore fallback gate ----
+    # VideoScore ρ=+0.815 远高于 P1 任何单一指标, 用它纠正 P1 decision:
+    #   P1 accept 但 VS mean ≤ 1.967 → 降级 retry (VS 判 bad 但 P1 放过)
+    #   P1 reject 但 VS mean ≥ 2.474 → 升级 retry (VS 判 good 但 P1 误杀)
+    # 阈值来自 calibration_pack_v1 (30/70 分位)
+    vs_mean = meta.get("videoscore_mean") if meta else None
+    vs_bad = float(dec_cfg.get("videoscore_bad_threshold", 1.967))
+    vs_good = float(dec_cfg.get("videoscore_good_threshold", 2.474))
+    if vs_mean is not None:
+        if decision == "accept" and vs_mean <= vs_bad:
+            decision = "retry"
+            actions.append(f"VideoScore fallback: VS={vs_mean:.2f} ≤ {vs_bad} → accept→retry")
+        elif decision == "reject" and vs_mean >= vs_good:
+            decision = "retry"
+            actions.append(f"VideoScore fallback: VS={vs_mean:.2f} ≥ {vs_good} → reject→retry")
+
     meta: dict[str, Any] = {
         "elapsed_s": round(time.time() - t0, 3),
         "config_version": cfg.get("version"),

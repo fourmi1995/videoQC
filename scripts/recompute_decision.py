@@ -34,7 +34,16 @@ print(f"accept={accept_t}, retry={retry_t}")
 p1 = json.loads((ROOT / "results" / "reports" / "p1_scores.json").read_text())
 print(f"\noriginal clips: {len(p1['clips'])}")
 
-# —— 逐条重算 decision/score ——
+# —— 逐条重算 decision/score (v0.8: + T3.1 语义短路 + VideoScore fallback gate) ——
+sf_dim = dec_cfg.get("semantic_floor_dim")
+sf_thr = dec_cfg.get("semantic_floor_threshold")
+sf_dec = dec_cfg.get("semantic_floor_decision", "reject")
+# v0.8: VideoScore fallback 阈值 (calibration_pack_v1)
+VS_BAD = 1.967
+VS_GOOD = 2.474
+vs = json.loads((ROOT / "results" / "videoscore_all60.json").read_text())
+vsmean = {r["clip_id"]: r["mean"] for r in vs["results"]}
+
 old_decisions = {}
 new_decisions = {}
 changed = []
@@ -56,6 +65,21 @@ for c in p1["clips"]:
         decision = "retry"
     else:
         decision = "reject"
+
+    # v0.7: T3.1 语义短路
+    if sf_dim and sf_thr is not None and score is not None:
+        sf_d = dims_raw.get(sf_dim, {})
+        sf_norm = sf_d.get("normalized") if isinstance(sf_d, dict) else None
+        if sf_norm is not None and sf_norm < float(sf_thr):
+            decision = sf_dec
+
+    # v0.8: VideoScore fallback gate
+    v = vsmean.get(cid)
+    if v is not None:
+        if decision == "accept" and v <= VS_BAD:
+            decision = "retry"
+        elif decision == "reject" and v >= VS_GOOD:
+            decision = "retry"
 
     old_decisions[cid] = old_dec
     new_decisions[cid] = decision
