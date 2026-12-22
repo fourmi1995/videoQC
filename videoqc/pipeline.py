@@ -317,6 +317,24 @@ def score_video(
         )
         unavailable[name] = reason
 
+    # ---- Decision / weighted score (v0.6, t12_profile 60 clips 校准) ----
+    from .schema import weighted_total
+
+    hw = cfg.get("heuristic_weights") or {}
+    dec_cfg = cfg.get("decision") or {}
+    accept_t = float(dec_cfg.get("accept_threshold") or 0.70)
+    retry_t = float(dec_cfg.get("retry_threshold") or 0.40)
+
+    score = weighted_total(dims, hw) if hw else None
+    if score is None:
+        decision = "unknown"
+    elif score >= accept_t:
+        decision = "accept"
+    elif score >= retry_t:
+        decision = "retry"
+    else:
+        decision = "reject"
+
     actions: list[str] = []
     for d in dims.values():
         act = ACTIONS.get(d.flag or "")
@@ -326,6 +344,7 @@ def score_video(
     meta: dict[str, Any] = {
         "elapsed_s": round(time.time() - t0, 3),
         "config_version": cfg.get("version"),
+        "decision_thresholds": {"accept": accept_t, "retry": retry_t},
         "video": info,
         "frames_used": int(frames.shape[0]),
         "frame_size_hw": [int(frames.shape[1]), int(frames.shape[2])],
@@ -347,8 +366,8 @@ def score_video(
         video_path=str(video_path),
         prompt=prompt,
         dimensions=dims,
-        decision="unknown",
-        score=None,
+        decision=decision,
+        score=score,
         suggested_actions=actions,
         meta=meta,
     )

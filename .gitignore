@@ -66,3 +66,5 @@ hf_cache/
 *.token
 !results/reports/t12_profile.json
 !results/reports/t12_profile.md
+!results/reports/p1_decision_v2.json
+!results/reports/p1_decision_v2.md
