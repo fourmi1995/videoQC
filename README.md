@@ -2,7 +2,9 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P1 链路已跑通，样本 60 条；P0 人工初判 10 条完成 v2 复评；T2.1/T2.2/T3.1（CLIP）与 T3.2（默认 Qwen3-VL-8B 语义检测）已接入主评估（2026-12-20）**
+> **当前状态：P1 链路全量跑通（2026-12-22），样本 60 条；T3.2（Qwen3-VL-4B）+ VideoScore-v1.1 已接入主评估，v0.8 decision（T1.2 主导 + T3.1 语义短路 + VideoScore fallback gate）端到端生效**
+> 最新全量（3080Ti，60 条，`--vlm-semantic --videoscore`，1344.7s）：decision **accept 32 / retry 23 / reject 5**；bad(hs≤10) 召回 20/24、good accept 28/36、binary accuracy 0.800；VideoScore mean vs human_sum ρ=**0.816**，4 条 gate 改写与离线模拟完全一致。报告：[`results/reports/p1_report_full_all60.md`](results/reports/p1_report_full_all60.md) / [`p1_scores_full_all60.json`](results/reports/p1_scores_full_all60.json)。争议样本人工复核 12 条见 [`results/reports/dispute_review_v1.md`](results/reports/dispute_review_v1.md)。
+> 已知限制：`artifact_level` 不可用作画质指标（evidence-first 下 52/59 条 evidence 写「无伪影」仍打 5，已停止由其推导 `low_quality`、不参与 decision）；T5 OCR 延后（60 条里仅 1–2 条含文字）；语义维度 vs 人工 ρ 0.17–0.25 仅作弱特征。下一篇：P2 偏好数据（降质候选 + teacher 标注）。
 > 已从开源数据集 **VideoFeedback**（Apache-2.0）拉取 **60 条**视频 → 写 manifest → 指标打分 → 自动报告；
 > T1/T4/T6 像素域指标已实现；T2.1/T2.2/T3.1 用 CLIP ViT-B/32 在 CPU 实现（缺 torch/权重时自动降级 `unavailable`）；T3.2 已把 **Qwen3-VL-8B 4-bit 语义检测（12 帧 + 3 采样 + evidence-first，`prompt_alignment≤2 → semantic_mismatch`）合并进主评估脚本**（默认关闭，`--vlm-semantic` 开启）；T5（OCR）待做。
 > P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值（[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)）；标注已迁移到**多标签 schema v2.0** 并结合真实 mp4 抽帧完成 10 条 v2 复评（primary/secondary/candidate + 证据 + 1–5 rubric；v2 verdict usable 5/fixable 0/bad 5，见 [`results/reports/p0_human_init_v2_sheet.md`](results/reports/p0_human_init_v2_sheet.md)，规范见 [`docs/annotation_guide.md`](docs/annotation_guide.md)，待人工确认与二标）；
@@ -46,6 +48,11 @@ python -m videoqc score data/raw/videofeedback/videos/1001366.mp4 \
 python scripts/run_p1_report.py
 # -> results/reports/p1_report.md + results/reports/p1_scores.json
 
+# 4a) 全链路推荐用法：+ T3.2（Qwen3-VL-4B）+ VideoScore-v1.1 fallback gate（需 GPU/权重；60 条约 22 分钟）
+python scripts/run_p1_report.py --manifest data/processed/clips.jsonl --vlm-semantic --videoscore \
+  --out-json results/reports/p1_scores_full_all60.json --out-md results/reports/p1_report_full_all60.md
+# VideoScore 单独开关：--videoscore / score_video(..., videoscore=True) / export VIDEOQC_ENABLE_VIDEOSCORE=1
+
 # 4b) 主评估 + Qwen3-VL-8B 语义检测（需 GPU/权重；60 条约 40 分钟，dev10 约 7 分钟）
 VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-8B-Instruct \
   python scripts/run_p1_report.py --vlm-semantic
@@ -63,7 +70,7 @@ VIDEOQC_VLM_MODEL=/path/to/Qwen3-VL-8B-Instruct python scripts/run_vlm_dev.py --
 # 主评估管线默认关闭；run_p1_report.py --vlm-semantic / videoqc score --vlm / score_video(..., vlm=True) / export VIDEOQC_ENABLE_VLM=1 开启
 
 # 6) 测试（不依赖 GPU；skimage/scipy 缺失时相关用例自动跳过；T2/T3 与 T3.2 单测用 mock 无需模型权重）
-python -m unittest discover -s tests  # 40 tests
+python -m unittest discover -s tests  # 44 tests
 ```
 
 命令行概览：
@@ -223,9 +230,9 @@ videoqc/
 │   ├── run_vbench_official.py         # VBench 11 维官方实现（dev10，远程 3080Ti）
 │   ├── run_vbench_proxy.py            # VBench 5 维语义代理（Qwen2.5-VL-3B 逐帧，dev10）
 │   └── merge_vbench_report.py         # 合并 VBench 16 维 -> vbench_dev10.{md,json}
-├── tests/                # 不依赖 GPU 的单元测试（40 项；T2/T3、T3.2 单测用 mock）
+├── tests/                # 不依赖 GPU 的单元测试（44 项；T2/T3、T3.2、VideoScore 单测用 mock）
 ├── data/                 # raw（gitignore）/ processed/clips.jsonl（manifest 入库）
-└── results/reports/      # p1_report.md + p1_scores.json + p0 人工初判 + p1_t2t3_dev10.* + p1_vlm_dev10.*
+└── results/reports/      # p1_scores_full_all60.*（v0.8 全链路）+ p1_report.md + p0 人工初判 + dispute_review_v1.md + 历次 dev10/全量产物
 ```
 
 ## 路线图
@@ -233,8 +240,8 @@ videoqc/
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）；单篇精读见 `docs/papers/01_VBench.md` … `09_Qwen3-VL.md`） |
-| P1 | 指标层 + CLI + 报告 | 🟡 进行中：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-8B 语义检测）已按 `--vlm-semantic` 跑完全量 **60 条**（[`p1_report.md`](results/reports/p1_report.md)）；全量暴露 T3.2 语义 flag 47.5%、与人工对齐 ρ=0.266、T2.1 flag 40%，**临时阈值不可当硬门禁**；待 T5（OCR）、扩标 25–30 条+校准阈值、≥100 条样本 |
-| P2 | 偏好数据 + 标注规范 + teacher 标注 | ⬜ 未开始 |
+| P1 | 指标层 + CLI + 报告 | 🟡 接近完成：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-4B 语义检测）+ **VideoScore-v1.1 fallback gate** 已跑完全量 **60 条**（[`p1_report_full_all60.md`](results/reports/p1_report_full_all60.md)）；v0.8 decision accept 32/retry 23/reject 5，binary accuracy 0.800、bad 召回 20/24；12 条争议样本已复核（[`dispute_review_v1.md`](results/reports/dispute_review_v1.md)）；T5 OCR 延后（60 条仅 1–2 条含文字）；`artifact_level` 确认不可用（已停止推导 `low_quality`）；剩余：扩标 ≥100 条 + 阈值校准 |
+| P2 | 偏好数据 + 标注规范 + teacher 标注 | ⬜ 未开始（规范 v2.0 已有） |
 | P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ⬜ 未开始 |
 | P4 | Best-of-N + reward hacking 实验 | ⬜ 未开始 |
 | P5 | FastAPI/Gradio + 榜单 + 报告 | ⬜ 未开始 |

@@ -549,3 +549,31 @@ evidence 写「无伪影 / 无穿模…」但 `artifact_level ≥ 4`（如 `3003
    ROI 明显高于任何 VLM rubric 维度；
 3. 注意：VideoScore 权重只在远程 `/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1`（12GB 卡 4-bit 约 9.6GB 显存），
    本地 macOS 无 GPU 会自动降级为不启用 gate；`vlm_judge` 与 `videoscore` 同时开时显存峰值约 9.7GB，未 OOM。
+
+## 15. P1 收尾三件（2026-12-22，本地 CPU）
+
+### 15.1 T5.1 OCR 延后
+- 查 60 条 prompt 文字线索：严格口径 **2/60（3.3%）**（`6001604` 广告牌、`6000388` "Message: 15 years"）；
+  VLM `text_rendering` 非 null 5/60，但与 prompt 线索交集仅 1 条，其余 4 条为 VLM 误报（prompt 无文字要求）。
+- 结论：样本量 1–2 条既算不出 CER 也无统计意义 → T5 继续标 unavailable，留待 P2 扩标若加文字类 prompt 再启用。
+- 本机已有 tesseract（仅 eng 语言包），届时 `pip install pytesseract` 或下载 `chi_sim.traineddata` 即可，纯 CPU。
+
+### 15.2 artifact_level：停止推导 low_quality
+- 最新全链路 60 条（Qwen3-VL-4B, evidence-first, 8 帧, n=1）：`artifact_level` 分布 5:52、3:3、2:4、None:1；
+  其中 **52/59 条 evidence 明写「无伪影/无穿模/无明显伪影」却打 ≥4 分**（100% 自相矛盾）。
+- 结合 dev10 v2 评估 AUC=0.333（低于随机），确认 artifact_level 不可作画质指标。
+- 代码：`vlm_judge.derive_failure_labels()` **不再由 artifact_level 推导 `low_quality`**（分数仍保留在 scores 里）；
+  测试同步更新，44 tests 通过。`low_quality` 交像素域 T4.1/T4.3 或 VideoScore。
+
+### 15.3 12 条争议样本复核（`results/reports/dispute_review_v1.md`）
+- 争议定义：human bad(hs≤10) / VideoScore mean >1.967 共 9 条 + VideoScore ≤1.967 / human >10 共 3 条。
+- 用 `load_frames(16 帧, max_side=320)` 做 4×4 接触表逐条目视，对照 human 5 维 / VS 5 维 / P1 decision：
+  - 9 条 human bad 中 **7 条目视明显坏片**（语义缺失或结构崩坏：3005701 只有门、4003301 只有狗、
+    5000831 卡通象卡树无坑、9000281 马头羊身嵌合、3002204 剑逐帧变形、3002312 无尖叫、6000388 亮片非宝石无文字）；
+    另 2 条（3000229 轮滑鞋轮子熔接、7000837 吉普无修车）边界但 bad 合理 → **human 金标可靠，不改**。
+  - 3 条 VS bad / human 不差：`3002539`（真实感强的巴黎咖啡馆，VS VQ=1.35）为 **VS 误判**，human 12 合理；
+    `6001115`（绿幕抠像边缘+过曝+静止+水印，VS 1.83、P1 reject 0.367）与 `6001069`（金字塔 f12 构图突跳+划痕，VS 1.93）
+    目视支持 VS，human 偏宽，建议人工复核是否降 bad。
+- 诊断：VideoScore 盲区是「内容/事实错误」（VQ/TC 高、TVA/FC 低但拉不动 mean）；VLM `prompt_alignment≤2` 已抓到多数语义缺失，
+  但当前权重仅 0.1、未进 decision gate。后续可离线模拟「pa≤2 兜底降档 / frozen 低+pa≤2 降档」后再考虑 v0.9。
+- README 顶部状态、路线图、快速开始、测试数（44）已同步刷新。

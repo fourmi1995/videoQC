@@ -119,11 +119,12 @@ class TestAggregation(unittest.TestCase):
         self.assertEqual(_aggregate_labels([["flicker"], ["frozen"]], 2), [])
 
     def test_derive_failure_labels(self) -> None:
+        # artifact_level 不再推导 low_quality（evidence-first 全量 100% 自相矛盾，见 vlm_judge.py 注释）
         self.assertEqual(
             derive_failure_labels(
                 {"prompt_alignment": 2, "subject_consistency": 1, "temporal_quality": 5, "artifact_level": 4}
             ),
-            ["semantic_mismatch", "subject_drift", "low_quality"],
+            ["semantic_mismatch", "subject_drift"],
         )
         self.assertEqual(
             derive_failure_labels(

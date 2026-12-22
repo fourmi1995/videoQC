@@ -277,8 +277,9 @@ def derive_failure_labels(scores: dict[str, float]) -> list[str]:
         labels.append("subject_drift")
     if scores.get("temporal_quality") is not None and float(scores["temporal_quality"]) <= 2:
         labels.append("flicker")
-    if scores.get("artifact_level") is not None and float(scores["artifact_level"]) >= 4:
-        labels.append("low_quality")
+    # artifact_level 不再推导 low_quality：全量 60 条 evidence-first 下 52/59 条 evidence 明确写
+    # 「无伪影/无穿模」却仍给 artifact_level=5（dev10 v2 AUC=0.333 低于随机），不可作画质指标。
+    # low_quality 交给像素域 T4.1/T4.3 或 VideoScore；artifact_level 仅保留在 scores 里作参考。
     if scores.get("text_rendering") is not None and float(scores["text_rendering"]) <= 2:
         labels.append("text_error")
     return labels
