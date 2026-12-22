@@ -423,3 +423,40 @@ Qwen2.5-VL 之后，视觉语言模型需要同时做到：**不损失底层 LLM
 2. **Qwen3-VL-4B 不适合 zero-shot 视频质量评分**：想继续用 VLM 做 QC，需（a）few-shot 示例（给 2–3 条「好视频帧 → 高分」「坏视频帧 → 低分」的 in-context 例子）；（b）或用 VideoFeedback 小数据（如 60 条）做 LoRA 微调回归头；（c）或把质量评分转成 pairwise preference（视频 A vs B 哪个好 → 更适合 LLM 结构）。直接让 LLM 输出 [1.0, 4.0] 技术质量分数是它的弱项。
 3. **TVA（文视对齐）维度需要补 T3 语义代理**：VideoScore TVA ρ=+0.292 是 5 维最弱，说明 frame-based 模型对文本语义理解受限。VideoQC 的 T3 语义模块（CLIP-I + Qwen2.5-VL/Qwen3-VL 代理）正好补这个短板，两个方向互补。
 4. **transformers 5.27 环境锁定**：当前 5.27.1 下 Mantis/VideoScore 能跑通但有补丁；换 transformers 版本可能再炸。建议在 venv README 里记录补丁内容 + `use_kernels=False`，避免未来升级踩同样的坑。
+
+---
+
+## 12. P1 Decision v0.6 → v0.7 → v0.8 演进（2026-12-22）
+
+### 背景
+v0.6（T1.2 主导权重）Spearman vs VideoScore mean=+0.585，但低质量分析发现：
+- 24 条 human bad 中 7 条被 accept（如 `3003801` hs=7 VS=1.96 P1=0.873 accept）
+- 4 条 reject 中 3 条不是 human bad（误杀率 75%）
+- 根因：T1.2 只测时序，静态稳定 + 语义崩的 clip 被误 accept
+
+### v0.7：T3.1 语义短路
+- 规则：`T3.1_clip_i_norm ≤ 0.10 → 强制 reject`
+- 效果：bad 召回 17→18/24，但 good 误杀 3→4（`7002235` hs=11 T3.1=0.000 被误杀）
+- 结论：单维度语义短路 ROI 有限，T3.1 信号本身不可靠
+
+### v0.8：VideoScore fallback gate
+- 规则：
+  - `P1 accept 但 VS mean ≤ 1.967 → 降级 retry`（VS 判 bad 但 P1 放过）
+  - `P1 reject 但 VS mean ≥ 2.474 → 升级 retry`（VS 判 good 但 P1 误杀）
+- 效果：
+  - decision 分布：accept37/retry19/reject4 → accept32/retry23/reject5
+  - bad 召回 18→20/24，good 误杀 4→3
+  - binary accuracy 0.783→**0.800**
+- 触发的典型 clip：
+  - `8000454` hs=8 VS=1.614 accept→retry ✅
+  - `3000397` hs=8 VS=1.958 accept→retry ✅
+  - `4000393` hs=14 VS=2.584 reject→retry ✅（误杀修复）
+
+### 关键结论
+1. **T1.2 主导权重必须配 fallback**：纯时序特征无法区分「静态但内容崩」和「静态且内容好」
+2. **VideoScore fallback 是最大增益**：accuracy +0.017，bad 召回 +2，误杀 -1
+3. **VS 阈值边界 clip**：`3002539`（VS=1.884, hs=12）落在 bad 区间但 human 不差，属于 gold 分歧样本
+
+### 工程
+- 产物：`results/reports/p1_decision_v08_evolution.md` + `scripts/recompute_decision.py`
+- 复跑：`cd videoqc && python3 scripts/recompute_decision.py`
