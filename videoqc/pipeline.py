@@ -6,6 +6,8 @@ CLIP（懒加载 torch/transformers；缺依赖或权重时自动降级 unavaila
   T2.1 frame_frame_similarity、T2.2 reference_similarity（需 ref_image）、T3.1 clip_i（需 prompt）；
 VLM rubric（可选，默认关闭；vlm=True / VIDEOQC_ENABLE_VLM=1 / config vlm_judge.enabled）：
   T3.2 vlm_rubric（默认 Qwen3-VL-8B-Instruct 4-bit + 12 帧 + 3 采样 + evidence-first，需 prompt）；
+VideoScore-v1.1（可选，默认关闭；videoscore=True / VIDEOQC_ENABLE_VIDEOSCORE=1 / config videoscore.enabled）：
+  meta.videoscore_mean（Mantis-Idefics2 4-bit nf4 + 48 帧）→ v0.8 decision fallback gate；
 未实现：T5.1 ocr_cer，标为 unavailable。
 """
 
@@ -112,6 +114,7 @@ def score_video(
     ref_image: str | Path | Any | None = None,
     config_path: str | Path | None = None,
     vlm: bool | None = None,
+    videoscore: bool | None = None,
     videoscore_mean: float | None = None,
 ) -> ClipReport:
     """对单个视频打分，返回 ClipReport（P1：无总分，decision 保持 unknown）。"""
@@ -300,6 +303,30 @@ def score_video(
             except Exception as exc:  # noqa: BLE001 - 缺依赖/显存不足时降级
                 vlm_err = f"VLM judge 失败: {type(exc).__name__}: {exc}"
 
+    # ---- VideoScore-v1.1（可选，默认关闭；需 CUDA GPU + mantis 权重）----
+    # 只在调用方未显式传入 videoscore_mean 时现算；分数用于 v0.8 fallback gate。
+    vs_cfg = cfg.get("videoscore") or {}
+    use_vs = (
+        bool(videoscore)
+        if videoscore is not None
+        else (os.environ.get("VIDEOQC_ENABLE_VIDEOSCORE") == "1" or bool(vs_cfg.get("enabled")))
+    )
+    vs_err: str | None = None
+    vs_info: dict[str, Any] | None = None
+    if use_vs and videoscore_mean is None:
+        try:
+            from .judge.videoscore import score_videoscore
+
+            vs_info = score_videoscore(
+                str(path),
+                str(prompt or ""),
+                model_dir=vs_cfg.get("model_dir"),
+                max_frames=int(vs_cfg.get("max_frames", 48)),
+            )
+            videoscore_mean = vs_info.get("mean")
+        except Exception as exc:  # noqa: BLE001 - 缺 GPU/依赖/权重时降级
+            vs_err = f"VideoScore 失败: {type(exc).__name__}: {exc}"
+
     # ---- 其余维度：本机不可用 ----
     unavailable: dict[str, str] = {}
     for name, spec in specs.items():
@@ -376,6 +403,7 @@ def score_video(
             "vlm": vlm_model,
         },
         "videoscore_mean": videoscore_mean,
+        "videoscore": vs_info if vs_info is not None else ({"error": vs_err} if vs_err else None),
         "unavailable": unavailable,
     }
 

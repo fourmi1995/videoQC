@@ -207,6 +207,49 @@ class TestVlmPipelineIntegration(unittest.TestCase):
             self.assertEqual(t32_sem["flag"], "semantic_mismatch")
             self.assertIn("semantic_mismatch", rep_sem["dimensions"]["T3.2_vlm_rubric"]["details"]["failure_labels"])
 
+    def test_videoscore_auto_scored_into_meta_and_gate(self) -> None:
+        from videoqc.pipeline import score_video
+
+        fake_vs = {
+            "model": "fake-videoscore",
+            "scores": {"VQ": 1.2, "TC": 1.1, "DD": 1.0, "TVA": 1.0, "FC": 1.0},
+            "mean": 1.06,
+            "num_frames": 48,
+            "elapsed_s": 0.1,
+        }
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = self._make_video(td)
+            with patch("videoqc.metrics.encoders.embed_images", side_effect=RuntimeError("no clip")), patch(
+                "videoqc.judge.videoscore.score_videoscore", return_value=fake_vs
+            ):
+                rep = score_video(mp4, prompt="a white square moving", videoscore=True).to_dict()
+            self.assertEqual(rep["meta"]["videoscore_mean"], 1.06)
+            self.assertEqual(rep["meta"]["videoscore"]["model"], "fake-videoscore")
+            self.assertNotEqual(rep["decision"], "accept")
+            self.assertTrue(any("VideoScore fallback" in a for a in rep["suggested_actions"]))
+
+    def test_videoscore_disabled_by_default(self) -> None:
+        from videoqc.pipeline import score_video
+
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = self._make_video(td)
+            with patch("videoqc.metrics.encoders.embed_images", side_effect=RuntimeError("no clip")):
+                rep = score_video(mp4, prompt="a white square moving").to_dict()
+            self.assertIsNone(rep["meta"]["videoscore_mean"])
+            self.assertIsNone(rep["meta"]["videoscore"])
+
+    def test_videoscore_failure_degrades_gracefully(self) -> None:
+        from videoqc.pipeline import score_video
+
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = self._make_video(td)
+            with patch("videoqc.metrics.encoders.embed_images", side_effect=RuntimeError("no clip")), patch(
+                "videoqc.judge.videoscore.score_videoscore", side_effect=RuntimeError("no cuda")
+            ):
+                rep = score_video(mp4, prompt="a white square moving", videoscore=True).to_dict()
+            self.assertIsNone(rep["meta"]["videoscore_mean"])
+            self.assertIn("no cuda", rep["meta"]["videoscore"]["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

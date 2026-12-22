@@ -86,6 +86,11 @@ def main() -> int:
         help="启用 T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2→semantic_mismatch；需 GPU/权重）",
     )
     ap.add_argument(
+        "--videoscore",
+        action="store_true",
+        help="启用 VideoScore-v1.1（Mantis-Idefics2 4-bit nf4 + 48 帧；meta.videoscore_mean → v0.8 decision fallback gate；需 GPU/权重）",
+    )
+    ap.add_argument(
         "--reanalyze-only",
         action="store_true",
         help="不重新打分，仅读取已有 out-json 重算相关性/分析并重写 md/json（用于补全报告，不耗时）",
@@ -97,6 +102,7 @@ def main() -> int:
         results = prev["clips"]
         t0 = time.time() - float(prev.get("elapsed_s", 0))
         vlm_force_enabled = bool((prev.get("vlm_semantic") or {}).get("enabled"))
+        vs_force_enabled = bool((prev.get("videoscore") or {}).get("enabled"))
     else:
         manifest_path = ROOT / args.manifest
         clips = load_manifest(manifest_path)
@@ -112,12 +118,15 @@ def main() -> int:
                 prompt=clip.get("prompt"),
                 config_path=args.config,
                 vlm=True if args.vlm_semantic else None,
+                videoscore=True if args.videoscore else None,
             )
             d = report.to_dict()
             results.append({"clip": clip, "report": d})
+            vs = d["meta"].get("videoscore_mean")
             print(f"[{i}/{len(clips)}] {clip['clip_id']}  {time.time() - t1:.1f}s  "
-                  f"frames={d['meta']['frames_used']}")
+                  f"frames={d['meta']['frames_used']}  vs={vs}")
         vlm_force_enabled = args.vlm_semantic
+        vs_force_enabled = args.videoscore
 
     # aggregate
     summary: dict[str, dict] = {}
@@ -148,6 +157,38 @@ def main() -> int:
                 vlm_labels_count[lab] = vlm_labels_count.get(lab, 0) + 1
             vlm_model = vlm_model or r["report"]["meta"].get("models", {}).get("vlm")
     vlm_enabled = vlm_model is not None or vlm_force_enabled
+
+    vs_means = [
+        (r["report"]["meta"].get("videoscore_mean"), r["clip"].get("human_score_sum"))
+        for r in results
+    ]
+    vs_valid = [(v, h) for v, h in vs_means if v is not None]
+    vs_model = None
+    for r in results:
+        info = r["report"]["meta"].get("videoscore")
+        if isinstance(info, dict) and info.get("model"):
+            vs_model = info["model"]
+            break
+    vs_enabled = bool(vs_valid) or vs_force_enabled
+    vs_analysis: dict = {}
+    if vs_valid:
+        vs_analysis = {
+            "n_scored": len(vs_valid),
+            "mean": round(sum(v for v, _ in vs_valid) / len(vs_valid), 4),
+            "min": round(min(v for v, _ in vs_valid), 4),
+            "max": round(max(v for v, _ in vs_valid), 4),
+            "spearman_vs_human_sum": spearman_valid(vs_valid),
+            "decision_from_gate": dict(
+                sorted(Counter(r["report"]["decision"] for r in results).items())
+            ),
+            "gate_events": [
+                {"clip_id": r["clip"]["clip_id"], "decision": r["report"]["decision"],
+                 "vs_mean": r["report"]["meta"].get("videoscore_mean"),
+                 "actions": [a for a in r["report"].get("suggested_actions") or [] if "VideoScore" in a]}
+                for r in results
+                if any("VideoScore" in a for a in r["report"].get("suggested_actions") or [])
+            ],
+        }
 
     # exploratory sanity: human temporal_consistency vs temporal metrics; visual_quality vs sharpness
     human_tc = [float(r["clip"]["human_scores"].get("temporal_consistency", 0)) for r in results]
@@ -301,6 +342,8 @@ def main() -> int:
             "P1 主评估：T1/T4/T6 像素域指标；T2/T3.1 需 CLIP 权重；"
             "T3.2 语义检测未启用（加 --vlm-semantic 或配置 vlm_judge.enabled=true）；T5 待 OCR"
         )
+    if vs_enabled:
+        pipeline_note += "；+ VideoScore-v1.1 fallback gate（meta.videoscore_mean，阈值 1.967/2.474）"
     payload = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "manifest": args.manifest,
@@ -312,6 +355,11 @@ def main() -> int:
             "model": vlm_model,
             "flagged": vlm_flags,
             "labels_count": vlm_labels_count,
+        },
+        "videoscore": {
+            "enabled": vs_enabled,
+            "model": vs_model,
+            **vs_analysis,
         },
         "summary": summary,
         "flag_counts": flag_counts,
@@ -331,6 +379,13 @@ def main() -> int:
         lines.append(
             f"> T3.2 语义：模型 `{vlm_model or '未成功加载'}`；按标签计数 {vlm_labels_count or '{}'}；"
             f"flag {vlm_flags or '{}'}（阈值 `prompt_alignment ≤ 2`，见 configs/metrics.yaml v0.5）。"
+        )
+    if vs_enabled and vs_analysis:
+        lines.append(
+            f"> VideoScore：模型 `{vs_model or '未成功加载'}`；n={vs_analysis['n_scored']} "
+            f"mean={vs_analysis['mean']} min={vs_analysis['min']} max={vs_analysis['max']}；"
+            f"vs human_sum ρ={vs_analysis['spearman_vs_human_sum']['rho'] if vs_analysis['spearman_vs_human_sum'] else None}；"
+            f"decision {vs_analysis['decision_from_gate']}；gate 触发 {len(vs_analysis['gate_events'])} 条。"
         )
     lines.append("")
     lines.append("## 1. 逐条结果")
@@ -426,6 +481,22 @@ def main() -> int:
             "阈值 0.976 来自 dev10（n=10），全量 60 条阳性率偏高，需扩标后重新校准（不建议未校准前当硬门禁）。"
         )
         lines.append(f"- **结论**：{a['note']}")
+        lines.append("")
+    if vs_analysis:
+        lines.append("## VideoScore fallback gate")
+        lines.append("")
+        lines.append(
+            f"- 覆盖 {vs_analysis['n_scored']}/{len(results)} 条；mean={vs_analysis['mean']}"
+            f"（{vs_analysis['min']}–{vs_analysis['max']}）；与人工总分 ρ="
+            f"{vs_analysis['spearman_vs_human_sum']['rho'] if vs_analysis['spearman_vs_human_sum'] else None}。"
+        )
+        lines.append(f"- gate 后 decision：{vs_analysis['decision_from_gate']}。")
+        if vs_analysis["gate_events"]:
+            lines.append("- 触发改写：")
+            for ev in vs_analysis["gate_events"]:
+                lines.append(
+                    f"  - `{ev['clip_id']}` VS={ev['vs_mean']} → {ev['decision']}（{'; '.join(ev['actions'])}）"
+                )
         lines.append("")
     lines.append("## 5. 原始产物" if vlm_analysis else "## 4. 原始产物")
     lines.append("")

@@ -509,3 +509,43 @@ evidence 写「无伪影 / 无穿模…」但 `artifact_level ≥ 4`（如 `3003
 2. `score_video(vlm=True)` 全链路现在可稳定跑全量；`--vlm-semantic` 可重新作为主评估入口；
 3. 语义维度对人工分的相关性仍在 0.17–0.25，只适合当弱信号（当前权重 0.1/0.05），
    真正的 decision 增益仍来自 VideoScore fallback gate。
+
+## 14. VideoScore 接入 pipeline 全链路（2026-12-22）
+
+### 改动
+- 新增 `videoqc/judge/videoscore.py`：把离线 `scripts/run_videoscore.py` 的口径封装成可复用模块
+  （Mantis-Idefics2 `Idefics2ForSequenceClassification` 4-bit nf4、48 帧 av 均匀抽帧、原 QUERY_TEMPLATE、
+  `sample_frames` 与离线逐行一致），`score_videoscore(video, prompt, model_dir=, max_frames=)` 返回 5 维 + mean。
+  模型目录优先级：参数 > `VIDEOQC_VIDEOSCORE_MODEL` > `/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1`；
+  无 CUDA / 缺依赖时抛异常，由 pipeline 降级为「不启用 gate」。
+- `videoqc/pipeline.py`：新增 `score_video(..., videoscore=True|None)` 开关（也可 `VIDEOQC_ENABLE_VIDEOSCORE=1`
+  或 `configs/metrics.yaml` 的 `videoscore.enabled`）；算完把 mean 写入 `meta.videoscore_mean`、完整 5 维写入
+  `meta.videoscore`，随后照常走 v0.8 fallback gate。调用方显式传 `videoscore_mean` 时不重复推理。
+- `configs/metrics.yaml`：新增 `videoscore: {enabled: false, model_dir, max_frames: 48}`。
+- `scripts/run_p1_report.py`：新增 `--videoscore`；json 增加 `videoscore` 汇总块（n/mean/min/max、
+  Spearman vs human_sum、gate 后 decision 分布、gate 触发事件）；md 头部加一行 VideoScore 摘要 + 专门的
+  「VideoScore fallback gate」小节。`--reanalyze-only` 也能从旧 json 读回 `videoscore.enabled`。
+- 测试：新增 3 条（自动打分写 meta + gate / 默认关闭 / 失败降级），44 测试全通过。
+
+### 远程验证（3080Ti，`--vlm-semantic --videoscore`）
+- dev10：10/10 出 `videoscore_mean`，耗时 352s（首条含模型加载 133s，其余 ~1–5s/clip），ρ vs human_sum=0.881。
+- 全量 60：耗时 1344.7s，60/60 全部有 VS mean（mean=2.2175，1.5813–2.7687），
+  ρ vs human_sum=**+0.816**（与离线 60 条 +0.815 一致）。
+- gate 触发 4 条，与离线 v0.8 模拟**完全一致**：
+  - `3000397` VS=1.9578 accept→retry
+  - `8000454` VS=1.6141 accept→retry
+  - `3002539` VS=1.8859 accept→retry
+  - `4000393` VS=2.5781 reject→retry
+- 端到端 decision（pipeline 真实输出）：未启 gate 35/19/6 → 启 gate **accept 32 / retry 23 / reject 5**；
+  bad(hs≤10) 召回 18/24 → **20/24**，good 误杀 4→3，binary accuracy 0.783→**0.800**。
+- 与离线 `videoscore_all60.json` 逐条对比：最大偏差 0.013（bf16/量化非确定性），无一条跨过 1.967/2.474 阈值
+  造成 gate 结论变化；仅 `3000397`（1.9578 vs 1.9641）等本就落在阈值内的保持同侧。
+- 产物：`results/reports/p1_scores_full_all60.json` / `p1_report_full_all60.md`。
+
+### 结论
+1. v0.8 的 fallback gate 现在是真的全链路可用了：一条命令 `run_p1_report.py --vlm-semantic --videoscore`
+   即可产出带 VideoScore 校正的 accept/retry/reject；
+2. VideoScore 进 pipeline 后每 clip 只多 ~1–5s（60 条总耗时 1104→1345s，+22%），但把 bad 召回 +2、误杀 -1，
+   ROI 明显高于任何 VLM rubric 维度；
+3. 注意：VideoScore 权重只在远程 `/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1`（12GB 卡 4-bit 约 9.6GB 显存），
+   本地 macOS 无 GPU 会自动降级为不启用 gate；`vlm_judge` 与 `videoscore` 同时开时显存峰值约 9.7GB，未 OOM。
