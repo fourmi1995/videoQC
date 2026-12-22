@@ -64,3 +64,5 @@ hf_cache/
 # Secrets (never commit)
 .env
 *.token
+!results/reports/t12_profile.json
+!results/reports/t12_profile.md
