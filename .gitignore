@@ -40,6 +40,9 @@ results/reports/*
 !results/reports/vbench_dev10_official.json
 !results/reports/vbench_dev10_proxy.json
 !results/reports/videoscore_qwen3vl4b_report.md
+!results/reports/calibration_pack_v1.json
+!results/reports/calibration_pack_v1.md
+!results/reports/gbdt_p1_vs_videoscore.md
 results/figures/*
 !results/figures/.gitkeep
 *.mp4

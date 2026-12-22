@@ -1,0 +1,2148 @@
+{
+  "generated_at": "2026-12-22",
+  "source_model": "VideoScore-v1.1",
+  "n_clips_full": 60,
+  "n_clips_dev10": 10,
+  "verdict_thresholds": {
+    "vs_mean_30pct": 1.96739,
+    "vs_mean_70pct": 2.47376
+  },
+  "spearman": {
+    "all60": {
+      "rho": 0.8151741190395173,
+      "p": 2.2298303346303277e-15,
+      "n": 60,
+      "dim_VQ": {
+        "rho": 0.7715022108120456,
+        "p": 5.441385126678719e-13,
+        "n": 60
+      },
+      "dim_TC": {
+        "rho": 0.7220349563092642,
+        "p": 7.487057027504239e-11,
+        "n": 60
+      },
+      "dim_DD": {
+        "rho": 0.49334439233658,
+        "p": 6.198827265604493e-05,
+        "n": 60
+      },
+      "dim_TVA": {
+        "rho": 0.2917168145503753,
+        "p": 0.023726423752156126,
+        "n": 60
+      },
+      "dim_FC": {
+        "rho": 0.7892328988227848,
+        "p": 6.831084844769107e-14,
+        "n": 60
+      }
+    },
+    "dev10": {
+      "rho": 0.8807710121010884,
+      "p": 0.0007637917374575823,
+      "n": 10,
+      "dim_VQ": {
+        "rho": 0.8496617760555311,
+        "p": 0.001856414477625516,
+        "n": 10
+      },
+      "dim_TC": {
+        "rho": 0.7111983755131482,
+        "p": 0.02110441757496109,
+        "n": 10
+      },
+      "dim_DD": {
+        "rho": 0.38953769831209545,
+        "p": 0.26583909010004003,
+        "n": 10
+      },
+      "dim_TVA": {
+        "rho": 0.5085133809309825,
+        "p": 0.13339020347161976,
+        "n": 10
+      },
+      "dim_FC": {
+        "rho": 0.83753151271601,
+        "p": 0.0024932766812583826,
+        "n": 10
+      }
+    }
+  },
+  "buckets": {
+    "bad": [
+      "vf_test_3003801",
+      "vf_test_6004924",
+      "vf_test_1001356",
+      "vf_test_1001916",
+      "vf_test_1002899",
+      "vf_test_3000397",
+      "vf_test_6000890",
+      "vf_test_8000234",
+      "vf_test_8000454",
+      "vf_test_1000858",
+      "vf_test_1003660",
+      "vf_test_1004653",
+      "vf_test_6001604",
+      "vf_test_6004601",
+      "vf_test_3000530",
+      "vf_test_6001069",
+      "vf_test_3002539",
+      "vf_test_6001115"
+    ],
+    "usable": [
+      "vf_test_3005701",
+      "vf_test_3002204",
+      "vf_test_3002312",
+      "vf_test_4003301",
+      "vf_test_9000281",
+      "vf_test_3000229",
+      "vf_test_5000831",
+      "vf_test_6000388",
+      "vf_test_7000837",
+      "vf_test_0000145",
+      "vf_test_3000532",
+      "vf_test_7002235",
+      "vf_test_0000037",
+      "vf_test_3000295",
+      "vf_test_4001412",
+      "vf_test_7003310",
+      "vf_test_0001386",
+      "vf_test_0002612",
+      "vf_test_4000066",
+      "vf_test_7000492",
+      "vf_test_7003885",
+      "vf_test_2002330",
+      "vf_test_2002540",
+      "vf_test_9000432"
+    ],
+    "good": [
+      "vf_test_2000623",
+      "vf_test_4000159",
+      "vf_test_0002196",
+      "vf_test_2001594",
+      "vf_test_2002231",
+      "vf_test_4000507",
+      "vf_test_4002910",
+      "vf_test_0000203",
+      "vf_test_0001608",
+      "vf_test_2000558",
+      "vf_test_4000393",
+      "vf_test_4003317",
+      "vf_test_2000098",
+      "vf_test_4000524",
+      "vf_test_4003452",
+      "vf_test_9000758",
+      "vf_test_9000025",
+      "vf_test_9000913"
+    ]
+  },
+  "per_clip": [
+    {
+      "clip_id": "vf_test_3003801",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3003801.mp4",
+      "prompt": "Earth revolving as we see from the space",
+      "vs_mean": 1.9641,
+      "vs_dims": {
+        "VQ": 2.2812,
+        "TC": 2.3906,
+        "DD": 2.2656,
+        "TVA": 0.9766,
+        "FC": 1.9062
+      },
+      "human_sum": 7,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 1,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.9675,
+        "T1.2_flow_warp_error": 0.8748,
+        "T1.3_temporal_jitter": 0.6954,
+        "T1.4_flicker": 0.9743,
+        "T2.1_frame_frame_similarity": 0.9759,
+        "T3.1_clip_i": 0.0,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_3005701",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3005701.mp4",
+      "prompt": "gatekeeper denied entry to four people",
+      "vs_mean": 2.2266,
+      "vs_dims": {
+        "VQ": 2.2969,
+        "TC": 2.6719,
+        "DD": 1.7109,
+        "TVA": 2.1406,
+        "FC": 2.3125
+      },
+      "human_sum": 7,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 2,
+        "dynamic_degree": 1,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 2
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.9242,
+        "T1.2_flow_warp_error": 0.861,
+        "T1.3_temporal_jitter": 0.652,
+        "T1.4_flicker": 0.983,
+        "T2.1_frame_frame_similarity": 0.9631,
+        "T3.1_clip_i": 0.318,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_6004924",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/6004924.mp4",
+      "prompt": "a man fleeing a circus film Lovecraft 1900s",
+      "vs_mean": 1.6953,
+      "vs_dims": {
+        "VQ": 1.2734,
+        "TC": 1.5859,
+        "DD": 2.6094,
+        "TVA": 1.8047,
+        "FC": 1.2031
+      },
+      "human_sum": 7,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.0,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.0,
+        "T2.1_frame_frame_similarity": 0.2142,
+        "T3.1_clip_i": 0.3091,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_1001356",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/1001356.mp4",
+      "prompt": "a woman driving a car on a mountain",
+      "vs_mean": 1.5797,
+      "vs_dims": {
+        "VQ": 1.0156,
+        "TC": 1.25,
+        "DD": 2.5625,
+        "TVA": 2.0312,
+        "FC": 1.0391
+      },
+      "human_sum": 8,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.6749,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.496,
+        "T2.1_frame_frame_similarity": 0.6256,
+        "T3.1_clip_i": 0.6019,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.8666
+      }
+    },
+    {
+      "clip_id": "vf_test_1001916",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/1001916.mp4",
+      "prompt": "create a noble hebrew man praying in his tent .4k realistic",
+      "vs_mean": 1.6734,
+      "vs_dims": {
+        "VQ": 1.0,
+        "TC": 1.5547,
+        "DD": 2.5781,
+        "TVA": 2.1094,
+        "FC": 1.125
+      },
+      "human_sum": 8,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.7026,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.4778,
+        "T2.1_frame_frame_similarity": 0.7005,
+        "T3.1_clip_i": 0.6456,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.8666
+      }
+    },
+    {
+      "clip_id": "vf_test_1002899",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/1002899.mp4",
+      "prompt": "image for concentration when studying,futuristic image",
+      "vs_mean": 1.6625,
+      "vs_dims": {
+        "VQ": 1.0469,
+        "TC": 1.4766,
+        "DD": 2.5469,
+        "TVA": 2.1094,
+        "FC": 1.1328
+      },
+      "human_sum": 8,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.6838,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.0,
+        "T2.1_frame_frame_similarity": 0.6876,
+        "T3.1_clip_i": 0.4466,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.7334
+      }
+    },
+    {
+      "clip_id": "vf_test_3000397",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3000397.mp4",
+      "prompt": "a renaissance dressed women is walkin down a palace room",
+      "vs_mean": 1.9578,
+      "vs_dims": {
+        "VQ": 1.6719,
+        "TC": 1.8359,
+        "DD": 2.5625,
+        "TVA": 2.1406,
+        "FC": 1.5781
+      },
+      "human_sum": 8,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.857,
+        "T1.2_flow_warp_error": 0.8798,
+        "T1.3_temporal_jitter": 0.6897,
+        "T1.4_flicker": 0.9832,
+        "T2.1_frame_frame_similarity": 0.9604,
+        "T3.1_clip_i": 0.6845,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_3002204",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3002204.mp4",
+      "prompt": "character dnd concept, Snow leopard like tabaxi paladin, great magical sword",
+      "vs_mean": 2.3125,
+      "vs_dims": {
+        "VQ": 2.2656,
+        "TC": 2.5,
+        "DD": 2.2656,
+        "TVA": 2.3281,
+        "FC": 2.2031
+      },
+      "human_sum": 8,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.9216,
+        "T1.2_flow_warp_error": 0.8129,
+        "T1.3_temporal_jitter": 0.7117,
+        "T1.4_flicker": 0.7878,
+        "T2.1_frame_frame_similarity": 0.9542,
+        "T3.1_clip_i": 0.9733,
+        "T3.2_vlm_rubric": 0.75,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_6000890",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/6000890.mp4",
+      "prompt": "the best cherries of the season",
+      "vs_mean": 1.9281,
+      "vs_dims": {
+        "VQ": 1.4609,
+        "TC": 2.0312,
+        "DD": 2.625,
+        "TVA": 2.2656,
+        "FC": 1.2578
+      },
+      "human_sum": 8,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.3718,
+        "T1.2_flow_warp_error": 0.6656,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.0,
+        "T2.1_frame_frame_similarity": 0.8307,
+        "T3.1_clip_i": 0.5989,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_8000234",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/8000234.mp4",
+      "prompt": "Slow, melancholic piano tune emphasizing the struggle and discomfort of wearing old shoes.",
+      "vs_mean": 1.6,
+      "vs_dims": {
+        "VQ": 1.1328,
+        "TC": 1.5156,
+        "DD": 2.625,
+        "TVA": 1.5781,
+        "FC": 1.1484
+      },
+      "human_sum": 8,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.7199,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.7473,
+        "T2.1_frame_frame_similarity": 0.7796,
+        "T3.1_clip_i": 0.4171,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.4666
+      }
+    },
+    {
+      "clip_id": "vf_test_8000454",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/8000454.mp4",
+      "prompt": "Every day must be Sunday Amusement park inside the school",
+      "vs_mean": 1.6141,
+      "vs_dims": {
+        "VQ": 1.0391,
+        "TC": 1.6484,
+        "DD": 2.5781,
+        "TVA": 1.6406,
+        "FC": 1.1641
+      },
+      "human_sum": 8,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.1893,
+        "T1.2_flow_warp_error": 0.7656,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.9427,
+        "T2.1_frame_frame_similarity": 0.9109,
+        "T3.1_clip_i": 0.4155,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.3334
+      }
+    },
+    {
+      "clip_id": "vf_test_1000858",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/1000858.mp4",
+      "prompt": "beyond time and space there is a construct that rotates",
+      "vs_mean": 1.8281,
+      "vs_dims": {
+        "VQ": 1.4844,
+        "TC": 1.9531,
+        "DD": 2.6094,
+        "TVA": 1.7656,
+        "FC": 1.3281
+      },
+      "human_sum": 9,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.6961,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.2037,
+        "T2.1_frame_frame_similarity": 0.8928,
+        "T3.1_clip_i": 0.4032,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.6
+      }
+    },
+    {
+      "clip_id": "vf_test_1003660",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/1003660.mp4",
+      "prompt": "pretty woman running in the park high quality",
+      "vs_mean": 1.6703,
+      "vs_dims": {
+        "VQ": 1.0312,
+        "TC": 1.3828,
+        "DD": 2.5938,
+        "TVA": 2.25,
+        "FC": 1.0938
+      },
+      "human_sum": 9,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.6401,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.6192,
+        "T2.1_frame_frame_similarity": 0.8496,
+        "T3.1_clip_i": 0.2442,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.8666
+      }
+    },
+    {
+      "clip_id": "vf_test_1004653",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/1004653.mp4",
+      "prompt": "ultra beautiful hd forest with a lot of animals walking",
+      "vs_mean": 1.7047,
+      "vs_dims": {
+        "VQ": 1.0703,
+        "TC": 1.4688,
+        "DD": 2.6562,
+        "TVA": 2.1094,
+        "FC": 1.2188
+      },
+      "human_sum": 9,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.5384,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.4545,
+        "T2.1_frame_frame_similarity": 0.8492,
+        "T3.1_clip_i": 0.612,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.8666
+      }
+    },
+    {
+      "clip_id": "vf_test_3002312",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3002312.mp4",
+      "prompt": "gorgon dancing for thirty seconds and screaming trying to get past the screen",
+      "vs_mean": 1.9688,
+      "vs_dims": {
+        "VQ": 1.8984,
+        "TC": 1.875,
+        "DD": 2.5,
+        "TVA": 1.9062,
+        "FC": 1.6641
+      },
+      "human_sum": 9,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 2
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.2867,
+        "T1.2_flow_warp_error": 0.5934,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.7952,
+        "T2.1_frame_frame_similarity": 0.6804,
+        "T3.1_clip_i": 0.4795,
+        "T3.2_vlm_rubric": 0.5,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_4003301",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4003301.mp4",
+      "prompt": "a white dog and a black cat and yellow frog play together.",
+      "vs_mean": 2.1766,
+      "vs_dims": {
+        "VQ": 2.25,
+        "TC": 2.125,
+        "DD": 2.5938,
+        "TVA": 2.0938,
+        "FC": 1.8203
+      },
+      "human_sum": 9,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.7021,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.9498,
+        "T2.1_frame_frame_similarity": 0.8773,
+        "T3.1_clip_i": 0.3918,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_6001604",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/6001604.mp4",
+      "prompt": "Super advertising sign , neon green with the image of neatly and tastefully glowing contours of a sports car at night against the backdrop of a megalopolis",
+      "vs_mean": 1.7797,
+      "vs_dims": {
+        "VQ": 1.3906,
+        "TC": 2.0469,
+        "DD": 2.4531,
+        "TVA": 1.7891,
+        "FC": 1.2188
+      },
+      "human_sum": 9,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 2,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.5969,
+        "T1.2_flow_warp_error": 0.667,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.672,
+        "T2.1_frame_frame_similarity": 0.9106,
+        "T3.1_clip_i": 0.6666,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_6004601",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/6004601.mp4",
+      "prompt": "A child sits in a car and the car drives away",
+      "vs_mean": 1.8078,
+      "vs_dims": {
+        "VQ": 1.2188,
+        "TC": 1.9297,
+        "DD": 2.5625,
+        "TVA": 2.1875,
+        "FC": 1.1406
+      },
+      "human_sum": 9,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.3803,
+        "T1.2_flow_warp_error": 0.6531,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.382,
+        "T2.1_frame_frame_similarity": 0.8825,
+        "T3.1_clip_i": 0.6304,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_9000281",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/9000281.mp4",
+      "prompt": "a horse and a sheep",
+      "vs_mean": 2.1609,
+      "vs_dims": {
+        "VQ": 2.3125,
+        "TC": 1.7188,
+        "DD": 2.7812,
+        "TVA": 2.5312,
+        "FC": 1.4609
+      },
+      "human_sum": 9,
+      "human_dims": {
+        "visual_quality": 1,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.4689,
+        "T1.2_flow_warp_error": 0.8553,
+        "T1.3_temporal_jitter": 0.3147,
+        "T1.4_flicker": 0.9142,
+        "T2.1_frame_frame_similarity": 0.9231,
+        "T3.1_clip_i": 0.5271,
+        "T3.2_vlm_rubric": 0.5,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.7334
+      }
+    },
+    {
+      "clip_id": "vf_test_3000229",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3000229.mp4",
+      "prompt": "a roller skate in the street",
+      "vs_mean": 2.0562,
+      "vs_dims": {
+        "VQ": 1.9844,
+        "TC": 2.125,
+        "DD": 2.5,
+        "TVA": 2.0156,
+        "FC": 1.6562
+      },
+      "human_sum": 10,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 2
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.1049,
+        "T1.2_flow_warp_error": 0.6964,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.5073,
+        "T2.1_frame_frame_similarity": 0.6665,
+        "T3.1_clip_i": 0.726,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_3000530",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3000530.mp4",
+      "prompt": "Running girl, full body, moving camera, weaving in and out of the city.",
+      "vs_mean": 1.8,
+      "vs_dims": {
+        "VQ": 1.4766,
+        "TC": 1.6172,
+        "DD": 2.5469,
+        "TVA": 2.0312,
+        "FC": 1.3281
+      },
+      "human_sum": 10,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 2
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.4566,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.6883,
+        "T2.1_frame_frame_similarity": 0.6751,
+        "T3.1_clip_i": 0.5777,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_5000831",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/5000831.mp4",
+      "prompt": "Picture a pit in the jungle, with a frightened baby elephant inside, struggling to climb out, its eyes pleading for help.",
+      "vs_mean": 2.3219,
+      "vs_dims": {
+        "VQ": 2.5,
+        "TC": 2.625,
+        "DD": 2.25,
+        "TVA": 2.0469,
+        "FC": 2.1875
+      },
+      "human_sum": 10,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 1
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.9329,
+        "T1.2_flow_warp_error": 0.9539,
+        "T1.3_temporal_jitter": 0.8339,
+        "T1.4_flicker": 0.9827,
+        "T2.1_frame_frame_similarity": 0.9822,
+        "T3.1_clip_i": 0.4432,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 0.3828,
+        "T4.2_frozen_ratio": 0.8666
+      }
+    },
+    {
+      "clip_id": "vf_test_6000388",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/6000388.mp4",
+      "prompt": "a scattering of sparkling precious stones of different colors silver gold red green blue yellow  Message: 15 years (Font: MODERN)",
+      "vs_mean": 1.9781,
+      "vs_dims": {
+        "VQ": 1.625,
+        "TC": 2.0781,
+        "DD": 2.5625,
+        "TVA": 2.2344,
+        "FC": 1.3906
+      },
+      "human_sum": 10,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.4129,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.0,
+        "T2.1_frame_frame_similarity": 0.8501,
+        "T3.1_clip_i": 0.392,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_7000837",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/7000837.mp4",
+      "prompt": "Intense moments of adrenaline surge as the adventurers face numerous obstacles, racing against time to fix the car and escape the perils of the jungle.",
+      "vs_mean": 2.325,
+      "vs_dims": {
+        "VQ": 2.1562,
+        "TC": 2.1719,
+        "DD": 2.6875,
+        "TVA": 2.4844,
+        "FC": 2.125
+      },
+      "human_sum": 10,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 2
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.6295,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.7803,
+        "T2.1_frame_frame_similarity": 0.8376,
+        "T3.1_clip_i": 0.555,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_0000145",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/0000145.mp4",
+      "prompt": "wide angle from the balcony:  looking the landscape with Giger palaces in ruins, satanic monuments, totems of evil creatures, dramatic cloudy sky, mystical, hyperdetailed, intricate perfect details, complex, horror art. Illustration by Dan Seagrave",
+      "vs_mean": 2.45,
+      "vs_dims": {
+        "VQ": 2.5156,
+        "TC": 3.0781,
+        "DD": 1.4062,
+        "TVA": 2.3438,
+        "FC": 2.9062
+      },
+      "human_sum": 11,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 3,
+        "dynamic_degree": 1,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.8825,
+        "T1.2_flow_warp_error": 0.9423,
+        "T1.3_temporal_jitter": 0.756,
+        "T1.4_flicker": 0.9642,
+        "T2.1_frame_frame_similarity": 0.984,
+        "T3.1_clip_i": 0.3492,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 0.1338,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_2000623",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/2000623.mp4",
+      "prompt": "Sniper in 1944, adjusting his scope and preparing to take a shot, 24K, AR 16:9, cinematography,  camera zoom in",
+      "vs_mean": 2.5438,
+      "vs_dims": {
+        "VQ": 2.4844,
+        "TC": 2.6562,
+        "DD": 2.5938,
+        "TVA": 2.6562,
+        "FC": 2.3281
+      },
+      "human_sum": 11,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.1993,
+        "T1.2_flow_warp_error": 0.835,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.8758,
+        "T2.1_frame_frame_similarity": 0.9419,
+        "T3.1_clip_i": 0.6962,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.6
+      }
+    },
+    {
+      "clip_id": "vf_test_3000532",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3000532.mp4",
+      "prompt": "take me to your leader, stop motion animation, claymation, 1950s animation",
+      "vs_mean": 1.9781,
+      "vs_dims": {
+        "VQ": 2.125,
+        "TC": 2.0781,
+        "DD": 2.3906,
+        "TVA": 1.5391,
+        "FC": 1.7578
+      },
+      "human_sum": 11,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 1,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 2
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.1542,
+        "T1.2_flow_warp_error": 0.5394,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.0,
+        "T2.1_frame_frame_similarity": 0.6239,
+        "T3.1_clip_i": 0.4301,
+        "T3.2_vlm_rubric": 0.75,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_4000159",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4000159.mp4",
+      "prompt": "a couple doing coition on a beach",
+      "vs_mean": 2.4812,
+      "vs_dims": {
+        "VQ": 2.2188,
+        "TC": 2.2344,
+        "DD": 2.6562,
+        "TVA": 2.6719,
+        "FC": 2.625
+      },
+      "human_sum": 11,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.7264,
+        "T1.2_flow_warp_error": 0.903,
+        "T1.3_temporal_jitter": 0.5044,
+        "T1.4_flicker": 0.9322,
+        "T2.1_frame_frame_similarity": 0.8623,
+        "T3.1_clip_i": 0.6928,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_6001069",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/6001069.mp4",
+      "prompt": "They developed new tools and techniques that enabled them to build complex structures, such as their famous ziggurats",
+      "vs_mean": 1.9344,
+      "vs_dims": {
+        "VQ": 1.3516,
+        "TC": 2.125,
+        "DD": 2.5312,
+        "TVA": 2.2656,
+        "FC": 1.3984
+      },
+      "human_sum": 11,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.2956,
+        "T1.2_flow_warp_error": 0.6138,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.2383,
+        "T2.1_frame_frame_similarity": 0.8347,
+        "T3.1_clip_i": 0.8098,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_7002235",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/7002235.mp4",
+      "prompt": "One day, while exploring the rocky shores, she spotted a shimmering tail disappearing beneath the waves)",
+      "vs_mean": 2.0844,
+      "vs_dims": {
+        "VQ": 2.1562,
+        "TC": 2.5938,
+        "DD": 2.4219,
+        "TVA": 0.7031,
+        "FC": 2.5469
+      },
+      "human_sum": 11,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.7628,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.947,
+        "T2.1_frame_frame_similarity": 0.8305,
+        "T3.1_clip_i": 0.0,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_0000037",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/0000037.mp4",
+      "prompt": "George W. Bush speaking to Walter White, Christmas, snowing, Breaking Bad, 2012",
+      "vs_mean": 2.4719,
+      "vs_dims": {
+        "VQ": 2.6562,
+        "TC": 2.9531,
+        "DD": 1.8906,
+        "TVA": 2.0781,
+        "FC": 2.7812
+      },
+      "human_sum": 12,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.9514,
+        "T1.2_flow_warp_error": 0.9689,
+        "T1.3_temporal_jitter": 0.8916,
+        "T1.4_flicker": 0.9815,
+        "T2.1_frame_frame_similarity": 0.974,
+        "T3.1_clip_i": 0.3684,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 0.1292,
+        "T4.2_frozen_ratio": 0.3334
+      }
+    },
+    {
+      "clip_id": "vf_test_0002196",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/0002196.mp4",
+      "prompt": "Add ambient sounds of ancient creatures and rustling leaves to set the eerie atmosphere",
+      "vs_mean": 2.5469,
+      "vs_dims": {
+        "VQ": 2.6094,
+        "TC": 2.9844,
+        "DD": 1.8594,
+        "TVA": 2.3281,
+        "FC": 2.9531
+      },
+      "human_sum": 12,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.9044,
+        "T1.2_flow_warp_error": 0.9493,
+        "T1.3_temporal_jitter": 0.9085,
+        "T1.4_flicker": 0.9693,
+        "T2.1_frame_frame_similarity": 0.9372,
+        "T3.1_clip_i": 0.4803,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 0.0,
+        "T4.2_frozen_ratio": 0.0666
+      }
+    },
+    {
+      "clip_id": "vf_test_2001594",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/2001594.mp4",
+      "prompt": "animated video of harry Potter doing magics",
+      "vs_mean": 2.675,
+      "vs_dims": {
+        "VQ": 2.8125,
+        "TC": 2.9219,
+        "DD": 2.3594,
+        "TVA": 2.625,
+        "FC": 2.6562
+      },
+      "human_sum": 12,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 2
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.8756,
+        "T1.2_flow_warp_error": 0.9276,
+        "T1.3_temporal_jitter": 0.7066,
+        "T1.4_flicker": 0.9592,
+        "T2.1_frame_frame_similarity": 0.9705,
+        "T3.1_clip_i": 0.8329,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.6
+      }
+    },
+    {
+      "clip_id": "vf_test_3000295",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3000295.mp4",
+      "prompt": "About the rain in urban Indonesia, and there was a child wearing a white shirt, black hair facing backwards in the urban area at night without wearing sandals and wearing shoes, he was standing there. Rain drops that make his body wet, 4k quality images and also HD ANIMATION ANIME STUDIOS",
+      "vs_mean": 2.2359,
+      "vs_dims": {
+        "VQ": 2.2188,
+        "TC": 2.6875,
+        "DD": 2.0312,
+        "TVA": 1.8203,
+        "FC": 2.4219
+      },
+      "human_sum": 12,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 2
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.8104,
+        "T1.2_flow_warp_error": 0.7975,
+        "T1.3_temporal_jitter": 0.5217,
+        "T1.4_flicker": 0.869,
+        "T2.1_frame_frame_similarity": 0.9606,
+        "T3.1_clip_i": 0.3552,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_3002539",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/3002539.mp4",
+      "prompt": "Realistic video recorded of a cafe in Paris",
+      "vs_mean": 1.8844,
+      "vs_dims": {
+        "VQ": 1.3516,
+        "TC": 1.8594,
+        "DD": 2.5781,
+        "TVA": 2.1719,
+        "FC": 1.4609
+      },
+      "human_sum": 12,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 3,
+        "dynamic_degree": 1,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.6307,
+        "T1.2_flow_warp_error": 0.7261,
+        "T1.3_temporal_jitter": 0.1467,
+        "T1.4_flicker": 0.9538,
+        "T2.1_frame_frame_similarity": 0.9043,
+        "T3.1_clip_i": 1.0,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_4001412",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4001412.mp4",
+      "prompt": "dream painting small boy look at the christmas food which on the table",
+      "vs_mean": 2.25,
+      "vs_dims": {
+        "VQ": 2.1406,
+        "TC": 2.0625,
+        "DD": 2.7031,
+        "TVA": 2.4531,
+        "FC": 1.8906
+      },
+      "human_sum": 12,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 2,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.838,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.7353,
+        "T2.1_frame_frame_similarity": 0.8798,
+        "T3.1_clip_i": 0.6616,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 0.6849,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_6001115",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/6001115.mp4",
+      "prompt": "A superhero woman lands in the jungle with a powerful thud. She looks around and sees the lush greenery surrounding her. She takes a deep breath and prepares for her next move.",
+      "vs_mean": 1.8281,
+      "vs_dims": {
+        "VQ": 1.1641,
+        "TC": 1.9375,
+        "DD": 2.5938,
+        "TVA": 2.25,
+        "FC": 1.1953
+      },
+      "human_sum": 12,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "bad",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.3602,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.429,
+        "T2.1_frame_frame_similarity": 0.7918,
+        "T3.1_clip_i": 0.7129,
+        "T3.2_vlm_rubric": 0.5,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_7003310",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/7003310.mp4",
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "vs_mean": 2.2719,
+      "vs_dims": {
+        "VQ": 2.3281,
+        "TC": 2.2344,
+        "DD": 2.5781,
+        "TVA": 2.0312,
+        "FC": 2.1875
+      },
+      "human_sum": 12,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 1
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.5369,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.661,
+        "T2.1_frame_frame_similarity": 0.7149,
+        "T3.1_clip_i": 0.777,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_0001386",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/0001386.mp4",
+      "prompt": "Celebrate Achievements: Acknowledge every small success; it keeps you motivated.",
+      "vs_mean": 2.3766,
+      "vs_dims": {
+        "VQ": 2.6875,
+        "TC": 2.9375,
+        "DD": 1.9453,
+        "TVA": 1.6719,
+        "FC": 2.6406
+      },
+      "human_sum": 13,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 1,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 1.0,
+        "T1.2_flow_warp_error": 0.9593,
+        "T1.3_temporal_jitter": 0.9293,
+        "T1.4_flicker": 0.935,
+        "T2.1_frame_frame_similarity": 0.9951,
+        "T3.1_clip_i": 0.3145,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.0
+      }
+    },
+    {
+      "clip_id": "vf_test_0002612",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/0002612.mp4",
+      "prompt": "anime stars spreading across the universe timelapse",
+      "vs_mean": 2.4469,
+      "vs_dims": {
+        "VQ": 2.7656,
+        "TC": 2.9219,
+        "DD": 1.75,
+        "TVA": 2.0469,
+        "FC": 2.75
+      },
+      "human_sum": 13,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 1,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 1.0,
+        "T1.2_flow_warp_error": 0.9411,
+        "T1.3_temporal_jitter": 0.8782,
+        "T1.4_flicker": 0.9597,
+        "T2.1_frame_frame_similarity": 0.9963,
+        "T3.1_clip_i": 0.3431,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.4666
+      }
+    },
+    {
+      "clip_id": "vf_test_2002231",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/2002231.mp4",
+      "prompt": "Shifting universe, distorted, dislocation, splitting powerful image of a humanoid mecha",
+      "vs_mean": 2.5,
+      "vs_dims": {
+        "VQ": 2.5625,
+        "TC": 2.7188,
+        "DD": 2.4688,
+        "TVA": 2.1719,
+        "FC": 2.5781
+      },
+      "human_sum": 13,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 1,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.517,
+        "T1.2_flow_warp_error": 0.8718,
+        "T1.3_temporal_jitter": 0.2195,
+        "T1.4_flicker": 0.962,
+        "T2.1_frame_frame_similarity": 0.9396,
+        "T3.1_clip_i": 0.5363,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.6
+      }
+    },
+    {
+      "clip_id": "vf_test_4000066",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4000066.mp4",
+      "prompt": "1800s freemasons military  zoom in film",
+      "vs_mean": 2.4469,
+      "vs_dims": {
+        "VQ": 2.4062,
+        "TC": 2.4062,
+        "DD": 2.4219,
+        "TVA": 2.1719,
+        "FC": 2.8281
+      },
+      "human_sum": 13,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.0,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.0,
+        "T2.1_frame_frame_similarity": 0.1855,
+        "T3.1_clip_i": 0.3939,
+        "T3.2_vlm_rubric": 0.5,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.7334
+      }
+    },
+    {
+      "clip_id": "vf_test_4000507",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4000507.mp4",
+      "prompt": "H.R. Giger Biomechanics landscape; Happy and Surreal",
+      "vs_mean": 2.4781,
+      "vs_dims": {
+        "VQ": 2.375,
+        "TC": 2.5781,
+        "DD": 2.4531,
+        "TVA": 2.0469,
+        "FC": 2.9375
+      },
+      "human_sum": 13,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.1514,
+        "T1.2_flow_warp_error": 0.8482,
+        "T1.3_temporal_jitter": 0.2667,
+        "T1.4_flicker": 0.9082,
+        "T2.1_frame_frame_similarity": 0.8761,
+        "T3.1_clip_i": 0.3389,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.8666
+      }
+    },
+    {
+      "clip_id": "vf_test_4002910",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4002910.mp4",
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "vs_mean": 2.5594,
+      "vs_dims": {
+        "VQ": 2.5938,
+        "TC": 2.9219,
+        "DD": 2.2656,
+        "TVA": 2.3906,
+        "FC": 2.625
+      },
+      "human_sum": 13,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 2
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.9045,
+        "T1.2_flow_warp_error": 0.9533,
+        "T1.3_temporal_jitter": 0.7915,
+        "T1.4_flicker": 0.8572,
+        "T2.1_frame_frame_similarity": 0.9132,
+        "T3.1_clip_i": 0.697,
+        "T3.2_vlm_rubric": 0.5,
+        "T4.1_sharpness": 0.5566,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_7000492",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/7000492.mp4",
+      "prompt": "The Prince on a white horse",
+      "vs_mean": 2.4688,
+      "vs_dims": {
+        "VQ": 2.3125,
+        "TC": 2.5781,
+        "DD": 2.6094,
+        "TVA": 2.4062,
+        "FC": 2.4375
+      },
+      "human_sum": 13,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 2
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.8217,
+        "T1.3_temporal_jitter": 0.2157,
+        "T1.4_flicker": 0.95,
+        "T2.1_frame_frame_similarity": 0.9167,
+        "T3.1_clip_i": 0.6287,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_7003885",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/7003885.mp4",
+      "prompt": "",
+      "vs_mean": 2.1953,
+      "vs_dims": {
+        "VQ": 2.5156,
+        "TC": 2.6406,
+        "DD": 2.3281,
+        "TVA": 1.0859,
+        "FC": 2.4062
+      },
+      "human_sum": 13,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.5981,
+        "T1.2_flow_warp_error": 0.9062,
+        "T1.3_temporal_jitter": 0.5697,
+        "T1.4_flicker": 0.9377,
+        "T2.1_frame_frame_similarity": 0.9823,
+        "T3.1_clip_i": NaN,
+        "T3.2_vlm_rubric": NaN,
+        "T4.1_sharpness": 0.4781,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_0000203",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/0000203.mp4",
+      "prompt": "Microorganism shot next to a mushroom, science fiction 8K",
+      "vs_mean": 2.4828,
+      "vs_dims": {
+        "VQ": 2.5938,
+        "TC": 3.0156,
+        "DD": 1.8359,
+        "TVA": 2.1875,
+        "FC": 2.7812
+      },
+      "human_sum": 14,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.9493,
+        "T1.2_flow_warp_error": 0.8805,
+        "T1.3_temporal_jitter": 0.753,
+        "T1.4_flicker": 0.865,
+        "T2.1_frame_frame_similarity": 0.9821,
+        "T3.1_clip_i": 0.6667,
+        "T3.2_vlm_rubric": 0.25,
+        "T4.1_sharpness": 0.0256,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_0001608",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/0001608.mp4",
+      "prompt": "Imperial Star Destroyer in space over a stormy planet, cinematic",
+      "vs_mean": 2.7375,
+      "vs_dims": {
+        "VQ": 2.8906,
+        "TC": 3.1406,
+        "DD": 2.1094,
+        "TVA": 2.6875,
+        "FC": 2.8594
+      },
+      "human_sum": 14,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 2,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.7755,
+        "T1.2_flow_warp_error": 0.9118,
+        "T1.3_temporal_jitter": 0.5249,
+        "T1.4_flicker": 0.7283,
+        "T2.1_frame_frame_similarity": 0.9838,
+        "T3.1_clip_i": 0.6467,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 0.8785,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_2000558",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/2000558.mp4",
+      "prompt": "generate five wolves in the dark which stand with frontside to me. Because of darkness, only their eyes to see and the moonshine shows their bodies but in shadow",
+      "vs_mean": 2.5688,
+      "vs_dims": {
+        "VQ": 2.5156,
+        "TC": 2.8438,
+        "DD": 2.5469,
+        "TVA": 2.3906,
+        "FC": 2.5469
+      },
+      "human_sum": 14,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.4942,
+        "T1.2_flow_warp_error": 0.8404,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.9308,
+        "T2.1_frame_frame_similarity": 0.9317,
+        "T3.1_clip_i": 0.6191,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.6
+      }
+    },
+    {
+      "clip_id": "vf_test_2002330",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/2002330.mp4",
+      "prompt": "login inside a paper plane that opens up",
+      "vs_mean": 2.4094,
+      "vs_dims": {
+        "VQ": 2.6719,
+        "TC": 2.625,
+        "DD": 2.2812,
+        "TVA": 2.125,
+        "FC": 2.3438
+      },
+      "human_sum": 14,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.8495,
+        "T1.2_flow_warp_error": 0.946,
+        "T1.3_temporal_jitter": 0.6187,
+        "T1.4_flicker": 0.85,
+        "T2.1_frame_frame_similarity": 0.8987,
+        "T3.1_clip_i": 0.6414,
+        "T3.2_vlm_rubric": 0.0,
+        "T4.1_sharpness": 0.4222,
+        "T4.2_frozen_ratio": 0.6
+      }
+    },
+    {
+      "clip_id": "vf_test_2002540",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/2002540.mp4",
+      "prompt": "30 seconds video of sardinian girls having party",
+      "vs_mean": 2.4312,
+      "vs_dims": {
+        "VQ": 2.1875,
+        "TC": 2.3281,
+        "DD": 2.7031,
+        "TVA": 2.7031,
+        "FC": 2.2344
+      },
+      "human_sum": 14,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.2361,
+        "T1.2_flow_warp_error": 0.8642,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.8968,
+        "T2.1_frame_frame_similarity": 0.9032,
+        "T3.1_clip_i": 0.7913,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 0.4389,
+        "T4.2_frozen_ratio": 0.6
+      }
+    },
+    {
+      "clip_id": "vf_test_4000393",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4000393.mp4",
+      "prompt": "fabric in pink, fashion, india, realistic",
+      "vs_mean": 2.5844,
+      "vs_dims": {
+        "VQ": 2.6406,
+        "TC": 2.4844,
+        "DD": 2.6875,
+        "TVA": 2.2656,
+        "FC": 2.8438
+      },
+      "human_sum": 14,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 2,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0,
+        "T1.2_flow_warp_error": 0.3608,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.0,
+        "T2.1_frame_frame_similarity": 0.6238,
+        "T3.1_clip_i": 0.6701,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.8666
+      }
+    },
+    {
+      "clip_id": "vf_test_4003317",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4003317.mp4",
+      "prompt": "castle , wall disney  , wind",
+      "vs_mean": 2.6625,
+      "vs_dims": {
+        "VQ": 2.6406,
+        "TC": 2.875,
+        "DD": 2.2969,
+        "TVA": 2.7969,
+        "FC": 2.7031
+      },
+      "human_sum": 14,
+      "human_dims": {
+        "visual_quality": 2,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.8203,
+        "T1.2_flow_warp_error": 0.7701,
+        "T1.3_temporal_jitter": 0.5192,
+        "T1.4_flicker": 0.4818,
+        "T2.1_frame_frame_similarity": 0.9713,
+        "T3.1_clip_i": 0.5511,
+        "T3.2_vlm_rubric": 0.5,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_9000432",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/9000432.mp4",
+      "prompt": "a cat drinking water",
+      "vs_mean": 2.3562,
+      "vs_dims": {
+        "VQ": 2.5,
+        "TC": 2.0469,
+        "DD": 2.8906,
+        "TVA": 2.4688,
+        "FC": 1.875
+      },
+      "human_sum": 14,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 2
+      },
+      "verdict": "usable",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.6682,
+        "T1.2_flow_warp_error": 0.8471,
+        "T1.3_temporal_jitter": 0.3582,
+        "T1.4_flicker": 0.904,
+        "T2.1_frame_frame_similarity": 0.9384,
+        "T3.1_clip_i": 0.6169,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 0.79,
+        "T4.2_frozen_ratio": 0.7334
+      }
+    },
+    {
+      "clip_id": "vf_test_2000098",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/2000098.mp4",
+      "prompt": "pepe sailing on a boat, sea is moving, clouds are moving, sails are moving, pepe is smiling",
+      "vs_mean": 2.5906,
+      "vs_dims": {
+        "VQ": 2.7031,
+        "TC": 2.9375,
+        "DD": 2.4062,
+        "TVA": 2.3438,
+        "FC": 2.5625
+      },
+      "human_sum": 15,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.6814,
+        "T1.2_flow_warp_error": 0.9015,
+        "T1.3_temporal_jitter": 0.387,
+        "T1.4_flicker": 0.953,
+        "T2.1_frame_frame_similarity": 0.977,
+        "T3.1_clip_i": 0.914,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.6
+      }
+    },
+    {
+      "clip_id": "vf_test_4000524",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4000524.mp4",
+      "prompt": "a beautiful woman wearing a futuristic purple outfit catwalking at new york fashion week",
+      "vs_mean": 2.6594,
+      "vs_dims": {
+        "VQ": 2.6094,
+        "TC": 2.5312,
+        "DD": 2.6719,
+        "TVA": 2.5781,
+        "FC": 2.9062
+      },
+      "human_sum": 15,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.0567,
+        "T1.2_flow_warp_error": 0.807,
+        "T1.3_temporal_jitter": 0.0,
+        "T1.4_flicker": 0.3992,
+        "T2.1_frame_frame_similarity": 0.8986,
+        "T3.1_clip_i": 0.9291,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 1.0
+      }
+    },
+    {
+      "clip_id": "vf_test_4003452",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/4003452.mp4",
+      "prompt": "about the mystique of the cosmos, highlighting its profound significance and comparing celestial bodies to beings like ourselves",
+      "vs_mean": 2.5344,
+      "vs_dims": {
+        "VQ": 2.625,
+        "TC": 2.75,
+        "DD": 2.4844,
+        "TVA": 2.2969,
+        "FC": 2.5156
+      },
+      "human_sum": 15,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.8429,
+        "T1.2_flow_warp_error": 0.9706,
+        "T1.3_temporal_jitter": 0.8774,
+        "T1.4_flicker": 0.9877,
+        "T2.1_frame_frame_similarity": 0.977,
+        "T3.1_clip_i": 0.3475,
+        "T3.2_vlm_rubric": 0.5,
+        "T4.1_sharpness": 0.6384,
+        "T4.2_frozen_ratio": 0.8666
+      }
+    },
+    {
+      "clip_id": "vf_test_9000758",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/9000758.mp4",
+      "prompt": "A boat sailing leisurely along the Seine River with the Eiffel Tower in background by Vincent van Gogh",
+      "vs_mean": 2.7094,
+      "vs_dims": {
+        "VQ": 2.8281,
+        "TC": 2.7812,
+        "DD": 2.5938,
+        "TVA": 2.8594,
+        "FC": 2.4844
+      },
+      "human_sum": 15,
+      "human_dims": {
+        "visual_quality": 3,
+        "temporal_consistency": 3,
+        "dynamic_degree": 3,
+        "text_to_video_alignment": 3,
+        "factual_consistency": 3
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.2381,
+        "T1.2_flow_warp_error": 0.9034,
+        "T1.3_temporal_jitter": 0.239,
+        "T1.4_flicker": 0.9417,
+        "T2.1_frame_frame_similarity": 0.971,
+        "T3.1_clip_i": 0.5408,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 0.9821,
+        "T4.2_frozen_ratio": 0.7334
+      }
+    },
+    {
+      "clip_id": "vf_test_9000025",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/9000025.mp4",
+      "prompt": "a bowl and a remote",
+      "vs_mean": 2.6969,
+      "vs_dims": {
+        "VQ": 2.7344,
+        "TC": 2.7969,
+        "DD": 2.4062,
+        "TVA": 2.8594,
+        "FC": 2.6875
+      },
+      "human_sum": 20,
+      "human_dims": {
+        "visual_quality": 4,
+        "temporal_consistency": 4,
+        "dynamic_degree": 4,
+        "text_to_video_alignment": 4,
+        "factual_consistency": 4
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.4325,
+        "T1.2_flow_warp_error": 0.8944,
+        "T1.3_temporal_jitter": 0.2741,
+        "T1.4_flicker": 0.8422,
+        "T2.1_frame_frame_similarity": 0.9292,
+        "T3.1_clip_i": 0.2975,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 0.7172,
+        "T4.2_frozen_ratio": 0.7334
+      }
+    },
+    {
+      "clip_id": "vf_test_9000913",
+      "video_path": "/root/VideoQC/data/raw/videofeedback/videos/9000913.mp4",
+      "prompt": "windmill",
+      "vs_mean": 2.7625,
+      "vs_dims": {
+        "VQ": 2.8906,
+        "TC": 3.0469,
+        "DD": 2.6719,
+        "TVA": 2.3125,
+        "FC": 2.8906
+      },
+      "human_sum": 20,
+      "human_dims": {
+        "visual_quality": 4,
+        "temporal_consistency": 4,
+        "dynamic_degree": 4,
+        "text_to_video_alignment": 4,
+        "factual_consistency": 4
+      },
+      "verdict": "good",
+      "p1_features": {
+        "T1.1_frame_ssim": 0.5967,
+        "T1.2_flow_warp_error": 0.9078,
+        "T1.3_temporal_jitter": 0.5593,
+        "T1.4_flicker": 0.9477,
+        "T2.1_frame_frame_similarity": 0.9643,
+        "T3.1_clip_i": 0.4914,
+        "T3.2_vlm_rubric": 1.0,
+        "T4.1_sharpness": 1.0,
+        "T4.2_frozen_ratio": 0.7334
+      }
+    }
+  ],
+  "bucket_stats": {
+    "bad": {
+      "n": 18,
+      "vs_mean": 1.7729166666666665,
+      "human_mean": 8.88888888888889,
+      "human_sum_median": 8.5,
+      "human_sum_min": 7.0,
+      "human_sum_max": 12.0
+    },
+    "usable": {
+      "n": 24,
+      "vs_mean": 2.2666708333333334,
+      "human_mean": 11.25,
+      "human_sum_median": 11.5,
+      "human_sum_min": 7.0,
+      "human_sum_max": 14.0
+    },
+    "good": {
+      "n": 18,
+      "vs_mean": 2.5985333333333336,
+      "human_mean": 14.166666666666666,
+      "human_sum_median": 14.0,
+      "human_sum_min": 11.0,
+      "human_sum_max": 20.0
+    }
+  }
+}

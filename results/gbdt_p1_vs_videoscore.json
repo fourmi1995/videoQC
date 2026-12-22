@@ -1,0 +1,312 @@
+{
+  "generated_at": "2026-12-22",
+  "source": "P1 T1-T7 normalized → GradientBoostingRegressor (sklearn 1.6.1)",
+  "X_shape": "59×9",
+  "features": [
+    "T1.1_frame_ssim",
+    "T1.2_flow_warp_error",
+    "T1.3_temporal_jitter",
+    "T1.4_flicker",
+    "T2.1_frame_frame_similarity",
+    "T3.1_clip_i",
+    "T3.2_vlm_rubric",
+    "T4.1_sharpness",
+    "T4.2_frozen_ratio"
+  ],
+  "results": {
+    "target_mean": {
+      "name": "predict VideoScore mean from P1",
+      "n_total": 59,
+      "n_train": 41,
+      "n_test": 18,
+      "direct_single_rho_vs_ytarget": 0.6115056405674042,
+      "ridge": {
+        "r2_test": 0.14094026815284377,
+        "spearman_test": 0.42002063983488136
+      },
+      "gbdt": {
+        "r2_test": 0.2978562534129747,
+        "spearman_test": 0.5810113519091847,
+        "spearman_all": 0.9971506650724982
+      },
+      "top_features": [
+        {
+          "feature": "T1.2_flow_warp_error",
+          "importance": 0.6198587464055387
+        },
+        {
+          "feature": "T1.4_flicker",
+          "importance": 0.0899206518581141
+        },
+        {
+          "feature": "T2.1_frame_frame_similarity",
+          "importance": 0.08639038096679127
+        },
+        {
+          "feature": "T3.2_vlm_rubric",
+          "importance": 0.07080820063185778
+        },
+        {
+          "feature": "T4.2_frozen_ratio",
+          "importance": 0.05254148856627753
+        },
+        {
+          "feature": "T3.1_clip_i",
+          "importance": 0.03789510802803433
+        }
+      ]
+    },
+    "target_human_sum": {
+      "name": "predict human_sum from P1",
+      "n_total": 59,
+      "n_train": 41,
+      "n_test": 18,
+      "direct_single_rho_vs_ytarget": 0.4317736138545698,
+      "ridge": {
+        "r2_test": 0.09299674828452931,
+        "spearman_test": 0.16771570381430123
+      },
+      "gbdt": {
+        "r2_test": 0.24954053940362564,
+        "spearman_test": 0.17188255359850746,
+        "spearman_all": 0.9932266223373678
+      },
+      "top_features": [
+        {
+          "feature": "T1.2_flow_warp_error",
+          "importance": 0.4014210233483491
+        },
+        {
+          "feature": "T1.1_frame_ssim",
+          "importance": 0.20960307731279543
+        },
+        {
+          "feature": "T3.1_clip_i",
+          "importance": 0.13655264575538004
+        },
+        {
+          "feature": "T2.1_frame_frame_similarity",
+          "importance": 0.09310558544995487
+        },
+        {
+          "feature": "T1.4_flicker",
+          "importance": 0.048071958372622986
+        },
+        {
+          "feature": "T3.2_vlm_rubric",
+          "importance": 0.04115908102117274
+        }
+      ]
+    },
+    "target_VQ": {
+      "name": "predict VideoScore VQ from P1",
+      "n_total": 59,
+      "n_train": 41,
+      "n_test": 18,
+      "direct_single_rho_vs_ytarget": 0.7020415381710433,
+      "ridge": {
+        "r2_test": 0.3123843313965332,
+        "spearman_test": 0.5286526259482236
+      },
+      "gbdt": {
+        "r2_test": 0.22627388276751015,
+        "spearman_test": 0.6928240468969884,
+        "spearman_all": 0.9974280392926264
+      },
+      "top_features": [
+        {
+          "feature": "T1.2_flow_warp_error",
+          "importance": 0.638065541620629
+        },
+        {
+          "feature": "T2.1_frame_frame_similarity",
+          "importance": 0.10521952487961148
+        },
+        {
+          "feature": "T1.4_flicker",
+          "importance": 0.09984039730003659
+        },
+        {
+          "feature": "T3.2_vlm_rubric",
+          "importance": 0.06286312583666627
+        },
+        {
+          "feature": "T4.2_frozen_ratio",
+          "importance": 0.04272849693190435
+        },
+        {
+          "feature": "T3.1_clip_i",
+          "importance": 0.03562040847934206
+        }
+      ]
+    },
+    "target_TC": {
+      "name": "predict VideoScore TC from P1",
+      "n_total": 59,
+      "n_train": 41,
+      "n_test": 18,
+      "direct_single_rho_vs_ytarget": 0.7151187560558381,
+      "ridge": {
+        "r2_test": 0.4184486766714879,
+        "spearman_test": 0.632610939112487
+      },
+      "gbdt": {
+        "r2_test": 0.27943312009694443,
+        "spearman_test": 0.5768833849329206,
+        "spearman_all": 0.9967848687282528
+      },
+      "top_features": [
+        {
+          "feature": "T1.2_flow_warp_error",
+          "importance": 0.4926375579436442
+        },
+        {
+          "feature": "T2.1_frame_frame_similarity",
+          "importance": 0.23346100041480264
+        },
+        {
+          "feature": "T3.1_clip_i",
+          "importance": 0.071337288640261
+        },
+        {
+          "feature": "T4.2_frozen_ratio",
+          "importance": 0.05997786551498442
+        },
+        {
+          "feature": "T1.4_flicker",
+          "importance": 0.05793403452755651
+        },
+        {
+          "feature": "T3.2_vlm_rubric",
+          "importance": 0.03697776393914095
+        }
+      ]
+    },
+    "target_DD": {
+      "name": "predict VideoScore DD from P1",
+      "n_total": 59,
+      "n_train": 41,
+      "n_test": 18,
+      "direct_single_rho_vs_ytarget": -0.44313977690671447,
+      "ridge": {
+        "r2_test": 0.6287939142971478,
+        "spearman_test": 0.7452205338873646
+      },
+      "gbdt": {
+        "r2_test": 0.39837465503506286,
+        "spearman_test": 0.48062073267354305,
+        "spearman_all": 0.9979968580141352
+      },
+      "top_features": [
+        {
+          "feature": "T1.1_frame_ssim",
+          "importance": 0.6597855425084231
+        },
+        {
+          "feature": "T3.1_clip_i",
+          "importance": 0.06822323806501576
+        },
+        {
+          "feature": "T2.1_frame_frame_similarity",
+          "importance": 0.059916387410861145
+        },
+        {
+          "feature": "T4.1_sharpness",
+          "importance": 0.052394651661208
+        },
+        {
+          "feature": "T1.4_flicker",
+          "importance": 0.04977623254699376
+        },
+        {
+          "feature": "T1.3_temporal_jitter",
+          "importance": 0.048735150869491255
+        }
+      ]
+    },
+    "target_TVA": {
+      "name": "predict VideoScore TVA from P1",
+      "n_total": 59,
+      "n_train": 41,
+      "n_test": 18,
+      "direct_single_rho_vs_ytarget": 0.30909784141883656,
+      "ridge": {
+        "r2_test": -0.47356550918500506,
+        "spearman_test": 0.5919424646234367
+      },
+      "gbdt": {
+        "r2_test": 0.06742755447793036,
+        "spearman_test": 0.5495870701215853,
+        "spearman_all": 0.995980373708486
+      },
+      "top_features": [
+        {
+          "feature": "T3.1_clip_i",
+          "importance": 0.5488118228468543
+        },
+        {
+          "feature": "T1.2_flow_warp_error",
+          "importance": 0.13429291655865475
+        },
+        {
+          "feature": "T3.2_vlm_rubric",
+          "importance": 0.07292620690937772
+        },
+        {
+          "feature": "T2.1_frame_frame_similarity",
+          "importance": 0.06563392017969699
+        },
+        {
+          "feature": "T4.2_frozen_ratio",
+          "importance": 0.03888491483496369
+        },
+        {
+          "feature": "T1.1_frame_ssim",
+          "importance": 0.03544358864597896
+        }
+      ]
+    },
+    "target_FC": {
+      "name": "predict VideoScore FC from P1",
+      "n_total": 59,
+      "n_train": 41,
+      "n_test": 18,
+      "direct_single_rho_vs_ytarget": 0.6020663181241647,
+      "ridge": {
+        "r2_test": 0.22514126151364366,
+        "spearman_test": 0.3869969040247678
+      },
+      "gbdt": {
+        "r2_test": 0.25318823534725277,
+        "spearman_test": 0.48813209494324045,
+        "spearman_all": 0.9969604931347349
+      },
+      "top_features": [
+        {
+          "feature": "T1.2_flow_warp_error",
+          "importance": 0.5596353435990389
+        },
+        {
+          "feature": "T2.1_frame_frame_similarity",
+          "importance": 0.12462602186627592
+        },
+        {
+          "feature": "T3.1_clip_i",
+          "importance": 0.08810716006927781
+        },
+        {
+          "feature": "T1.4_flicker",
+          "importance": 0.0758490382815544
+        },
+        {
+          "feature": "T3.2_vlm_rubric",
+          "importance": 0.05407790451238467
+        },
+        {
+          "feature": "T4.2_frozen_ratio",
+          "importance": 0.03697332623638939
+        }
+      ]
+    }
+  }
+}
