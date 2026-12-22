@@ -95,7 +95,7 @@ metrics:
     flag_above: null
 vlm_judge:
   enabled: false
-  model: /model/ModelScope/Qwen/Qwen3-VL-8B-Instruct
+  model: /model/ModelScope/Qwen/Qwen3-VL-4B-Instruct
   n_samples: 1
   max_frames: 8
   evidence_first: true
