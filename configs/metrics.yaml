@@ -1,4 +1,4 @@
-version: '0.6'
+version: '0.7'
 frame_sampling:
   num_frames: 16
   max_side: 480
@@ -111,3 +111,8 @@ heuristic_weights:
 decision:
   accept_threshold: 0.7
   retry_threshold: 0.4
+  # v0.7: 语义短路规则 (t12_profile 发现 T1.2 主导会误 accept 静态但语义崩的 clip)
+  # 只对极端 T3.1 (≤0.10, CLIP 完全不对齐) 短路; 阈值 0.30 会误伤静态但语义正常的 good clip
+  semantic_floor_dim: T3.1_clip_i
+  semantic_floor_threshold: 0.10
+  semantic_floor_decision: reject

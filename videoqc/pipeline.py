@@ -341,6 +341,21 @@ def score_video(
         if act and act not in actions:
             actions.append(act)
 
+    # ---- v0.7: 语义短路规则 ----
+    # T1.2 主导权重下, 静态稳定画面 + 语义崩 (T3.1_clip_i_norm 极低) 会被误 accept
+    # 例: vf_test_3003801 hs=7 vs=1.96, T1.2=0.875 但 T3.1=0.000 → v0.6 accept 0.87
+    sf_dim = dec_cfg.get("semantic_floor_dim")
+    sf_thr = dec_cfg.get("semantic_floor_threshold")
+    sf_dec = dec_cfg.get("semantic_floor_decision", "reject")
+    if sf_dim and sf_thr is not None and score is not None:
+        sf_d = dims.get(sf_dim)
+        sf_norm = sf_d.normalized if sf_d else None
+        if sf_norm is not None and sf_norm < float(sf_thr):
+            decision = sf_dec
+            actions.append(
+                f"语义短路: {sf_dim} norm={sf_norm:.3f} < {sf_thr} → 强制 {sf_dec}"
+            )
+
     meta: dict[str, Any] = {
         "elapsed_s": round(time.time() - t0, 3),
         "config_version": cfg.get("version"),
