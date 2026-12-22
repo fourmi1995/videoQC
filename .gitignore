@@ -79,3 +79,8 @@ hf_cache/
 !results/reports/p1_vlm_all60.json
 
 !results/reports/p1_decision_v08_evolution.md
+
+!results/reports/p1_scores_vlm_all60.json
+!results/reports/p1_report_vlm_all60.md
+!results/reports/p1_vlm_dev10_artifactfix.json
+!results/reports/p1_vlm_all60_artifactfix.json

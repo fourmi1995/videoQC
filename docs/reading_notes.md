@@ -460,3 +460,52 @@ v0.6（T1.2 主导权重）Spearman vs VideoScore mean=+0.585，但低质量分�
 ### 工程
 - 产物：`results/reports/p1_decision_v08_evolution.md` + `scripts/recompute_decision.py`
 - 复跑：`cd videoqc && python3 scripts/recompute_decision.py`
+
+## 13. VLM 全链路「卡死」真相与修复（2026-12-22）
+
+### 根因：不是卡死，是崩溃
+把 `run_p1_report.py --vlm-semantic` 挂到远程 3080Ti 复现并插桩 `[VLM] starting / done` 后确认：
+
+- 之前诊断的「CPU 预处理卡死」是误判。实际是 `pipeline.py` 里 v0.8 的 VideoScore fallback gate
+  **写在 `meta` 字典定义之前**（`b928292` 引入）：`vs_mean = meta.get("videoscore_mean")` →
+  第一条 clip 就抛 `UnboundLocalError`。
+- 进程在 `score_frames` 返回后立即退出，日志停在「加载权重」之后，于是看起来像卡死、0 clip。
+- 为什么 `run_vlm_dev.py` 能跑：它不走 `score_video`，直接用 `score_frames`，绕开了这段代码。
+
+### 修复
+1. `videoqc/pipeline.py`：先构造 `meta`，再执行 fallback gate；新增 `score_video(..., videoscore_mean=...)`
+   显式入参并写入 `meta["videoscore_mean"]`（此前没有任何路径能填这个字段）。
+2. `configs/metrics.yaml`：版本 0.7 → 0.8，补上 commit message 里声称但实际漏掉的
+   `videoscore_bad_threshold: 1.967` / `videoscore_good_threshold: 2.474`。
+3. 测试：新增 `test_videoscore_gate_uses_passed_mean` 回归用例；同步 `test_vlm_judge.py`
+   里过期的配置断言（v0.5→v0.8、3 采样→1、12 帧→8）。全量 41 测试通过。
+
+### 远程验证：全量 60 条 `--vlm-semantic`
+- 耗时 1104.6s（约 18s/clip，含 CLIP/T1/T4 全部 P1 指标），60/60 出结果；
+- `T3.2_vlm_rubric` 59 条有效（`vf_test_7003885` 无 prompt → `not_applicable`）；
+- decision 分布（未喂 VideoScore gate）：accept 35 / retry 19 / reject 6；
+- 把 `videoscore_all60.json` 的 mean 离线回填后：accept 32 / retry 23 / reject 5，
+  4 条被 gate 改写（`3000397`、`8000454`、`3002539` accept→retry；`4000393` reject→retry），
+  与 v0.8 离线模拟一致；bad(hs≤10) 24 条中 18 条非 accept。
+- 产物：`results/reports/p1_scores_vlm_all60.json` / `p1_report_vlm_all60.md`。
+
+### 语义指标现状（59 条，n_samples=1、8 帧、evidence_first）
+| 维度 | ρ vs human_sum | p |
+|---|---:|---:|
+| prompt_alignment | +0.224 | 0.088 |
+| temporal_quality | +0.254 | 0.052 |
+| subject_consistency | +0.175 | 0.184 |
+| artifact_level | +0.177 | 0.179 |
+
+### artifact_level 新发现：证据与打分自相矛盾
+即使锚点已细化为 1–5 级（`efd9029`），在 `evidence_first=True` 下仍有 **27/59** 条
+evidence 写「无伪影 / 无穿模…」但 `artifact_level ≥ 4`（如 `3003801` evidence=「无文字，无伪影，画面为静态插画」→ 5 分）。
+分布仍然饱和：52×5、4×2、3×3。
+→ 结论不变：**artifact_level 目前不能当画质指标用**；下一步若要修，方向是「打分前强制对齐 evidence
+与分数（规则校验/重采样）」或干脆从 rubric 里移除该维度、改用像素域 T4。
+
+### 结论
+1. 「VLMJudge 卡死」已闭环：是 v0.8 的一个 Python 作用域 bug，不是模型/硬件问题；
+2. `score_video(vlm=True)` 全链路现在可稳定跑全量；`--vlm-semantic` 可重新作为主评估入口；
+3. 语义维度对人工分的相关性仍在 0.17–0.25，只适合当弱信号（当前权重 0.1/0.05），
+   真正的 decision 增益仍来自 VideoScore fallback gate。
