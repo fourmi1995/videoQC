@@ -74,3 +74,6 @@ hf_cache/
 !results/reports/p1_scores_v2.json
 !results/reports/p1_scores_v06.json
 !results/reports/p1_scores_dev10_v06.json
+
+!results/reports/low_quality_analysis.md
+!results/reports/p1_vlm_all60.json
