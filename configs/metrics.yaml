@@ -1,73 +1,80 @@
-# VideoQC 指标配置（v0.5 · 主评估接入 Qwen3-VL-8B 语义检测；按 v2 多标签 dev10 校准 T2.1/T3.2 阈值）
-# 说明：normalization 区间与阈值均为 dev10（n=10）临时值，待 P3 扩标后校准；
-# 任何改动都要同步 docs/metric_definitions.md 的变更记录。
-# CLIP 模型默认 openai/clip-vit-base-patch32，可用环境变量 VIDEOQC_CLIP_MODEL（本地目录/模型名）覆盖；
-# VLM 默认 Qwen/Qwen3-VL-8B-Instruct，可用环境变量 VIDEOQC_VLM_MODEL 指向本地模型目录（如远程 /model/...）；
-# 换权重即换口径，需重新校准 T2.1/T3.1/T3.2 区间与阈值。
-version: "0.6"
-
+version: '0.6'
 frame_sampling:
-  num_frames: 16          # 均匀抽帧；帧数不足则全取
-  max_side: 480           # 解码/像素域指标的最长边上限
-  flow_max_side: 240      # 光流（T1.2/T6.1）最长边：本地 CPU 档 240（GPU 可调 480）
-  flow_max_pairs: 8       # 最多计算的光流帧对数（控时延）
-  # 校准来源：t12_profile (2026-12-22, 60 clips RTX 3080Ti)
-  #   flow_warp_error 是 VideoScore mean 最强单一信号 aligned ρ=+0.605
-  #   TC (时序一致性) 上最强 ρ=+0.721，DD(动态程度) 方向反 -0.461
-  #   normalized ≈ raw 单调变换 (ρ 差 <0.001)
-  #   mag_mean 是 DD 最佳预测 ρ=+0.637 (flow_warp_error vs DD 反)
-
+  num_frames: 16
+  max_side: 480
+  flow_max_side: 240
+  flow_max_pairs: 8
 metrics:
   T1.1_frame_ssim:
     module: temporal
     direction: higher_is_better
-    norm: [0.60, 0.99]
-    flag_below: null       # 待 P1 校准
+    norm:
+    - 0.6
+    - 0.99
+    flag_below: null
   T1.2_flow_warp_error:
     module: temporal
     direction: lower_is_better
-    norm: [0.00, 0.08]
-    flag_above: 0.08       # t12_profile p75=0.0267；flag_above 0.08 → 抓严重时序问题
+    norm:
+    - 0.0
+    - 0.08
+    flag_above: 0.08
   T1.3_temporal_jitter:
     module: temporal
     direction: lower_is_better
-    norm: [0.00, 12.0]
+    norm:
+    - 0.0
+    - 12.0
     flag_above: null
   T1.4_flicker:
     module: temporal
     direction: lower_is_better
-    norm: [0.00, 6.0]
+    norm:
+    - 0.0
+    - 6.0
     flag_above: 6.0
   T2.1_frame_frame_similarity:
     module: identity
     direction: higher_is_better
-    norm: [0.80, 1.00]
-    flag_below: 0.976      # 临时阈值，P3 校准后更新
+    norm:
+    - 0.8
+    - 1.0
+    flag_below: 0.976
   T2.2_reference_similarity:
     module: identity
     direction: higher_is_better
-    norm: [0.55, 0.90]
+    norm:
+    - 0.55
+    - 0.9
     flag_below: null
   T3.1_clip_i:
     module: semantic
     direction: higher_is_better
-    norm: [0.20, 0.38]
+    norm:
+    - 0.2
+    - 0.38
     flag_below: null
   T3.2_vlm_rubric:
     module: judge
     direction: higher_is_better
-    norm: [1.0, 5.0]
+    norm:
+    - 1.0
+    - 5.0
     flag_below: 2.5
   T4.1_sharpness:
     module: quality
     direction: higher_is_better
-    norm: [20.0, 300.0]
+    norm:
+    - 20.0
+    - 300.0
     flag_below: null
   T4.2_frozen_ratio:
     module: quality
     direction: lower_is_better
-    norm: [0.0, 0.50]
-    flag_above: 0.50
+    norm:
+    - 0.0
+    - 0.5
+    flag_above: 0.5
   T4.3_exposure:
     module: quality
     direction: higher_is_better
@@ -76,37 +83,31 @@ metrics:
   T5.1_ocr_cer:
     module: text
     direction: lower_is_better
-    norm: [0.0, 0.20]
+    norm:
+    - 0.0
+    - 0.2
     flag_above: 0.05
     applicable_when: prompt_contains_text
   T6.1_flow_magnitude:
     module: motion
     direction: higher_is_better
-    norm: null             # 仅作特征，不参与门禁；DD target 上 mag_mean ρ=+0.637
+    norm: null
     flag_above: null
-
 vlm_judge:
   enabled: false
-  model: /model/ModelScope/Qwen/Qwen3-VL-8B-Instruct  # 本地路径，避免 HF Hub 429
-  n_samples: 3
-  max_frames: 12
+  model: /model/ModelScope/Qwen/Qwen3-VL-8B-Instruct
+  n_samples: 1
+  max_frames: 8
   evidence_first: true
   max_new_tokens: null
-
-# P1 decision 启发式权重 (v0.6 · t12_profile 60 clips 校准)
-# 核心结论：T1.2_flow_warp_error 单独就是 ρ=+0.605 vs VideoScore mean
-#          其他特征最多边际 +0.003 (噪声级)
-# → 决策以 T1.2 为主 (92%)，次强 T2.1 为辅 (5%)，其余点缀 (3%)
 heuristic_weights:
-  T1.2_flow_warp_error: 10.0      # 主信号 (ρ=+0.605)
-  T2.1_frame_frame_similarity: 0.5  # 次强 (ρ=+0.538)，边际增益
-  T1.3_temporal_jitter: 0.3        # 时序辅助 (ρ=+0.512)
-  T1.1_frame_ssim: 0.2             # 时序辅助 (ρ=+0.432)
-  T1.4_flicker: 0.1                # 时序辅助 (ρ=+0.367)
-  T3.2_vlm_rubric: 0.1             # 语义弱 (ρ=+0.219)
-  T3.1_clip_i: 0.05                # 语义最弱 (ρ=+0.147)
-  # T4.1/T4.2 暂不纳入：spearman 方向存疑，normalized ceiling/floor 堆叠
-
+  T1.2_flow_warp_error: 10.0
+  T2.1_frame_frame_similarity: 0.5
+  T1.3_temporal_jitter: 0.3
+  T1.1_frame_ssim: 0.2
+  T1.4_flicker: 0.1
+  T3.2_vlm_rubric: 0.1
+  T3.1_clip_i: 0.05
 decision:
-  accept_threshold: 0.70    # P1 score ≥ 0.7 → accept
-  retry_threshold: 0.40     # P1 score 0.40–0.70 → retry；< 0.40 → reject
+  accept_threshold: 0.7
+  retry_threshold: 0.4
