@@ -499,8 +499,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8654,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -830,8 +830,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8521,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -1171,8 +1171,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "reject",
+        "score": 0.0131,
         "suggested_actions": [
           "换 sampler / 提高步数 / 换模型重生成",
           "锁定参考图、换 seed、prompt 补充主体描述",
@@ -1499,8 +1499,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.637,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -1829,8 +1829,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6628,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -2156,8 +2156,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6426,
         "suggested_actions": [
           "换 sampler / 提高步数 / 换模型重生成",
           "锁定参考图、换 seed、prompt 补充主体描述",
@@ -2478,8 +2478,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.879,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 42.58,
@@ -2801,8 +2801,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8183,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 40.986,
@@ -3120,8 +3120,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6467,
         "suggested_actions": [
           "换 sampler / 提高步数 / 换模型重生成",
           "锁定参考图、换 seed、prompt 补充主体描述"
@@ -3455,8 +3455,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6853,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -3790,8 +3790,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.7368,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -4106,8 +4106,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6709,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 38.045,
@@ -4420,8 +4420,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6222,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述"
         ],
@@ -4746,8 +4746,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.5231,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -5079,8 +5079,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.5764,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述"
         ],
@@ -5405,8 +5405,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6733,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -5738,8 +5738,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6551,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -6067,8 +6067,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6349,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -6398,8 +6398,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8329,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 38.49,
@@ -6716,8 +6716,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6671,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述"
         ],
@@ -7042,8 +7042,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.4534,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述"
         ],
@@ -7373,8 +7373,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9411,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -7700,8 +7700,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.4065,
         "suggested_actions": [
           "换 sampler / 提高步数 / 换模型重生成",
           "锁定参考图、换 seed、prompt 补充主体描述",
@@ -8010,8 +8010,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.6151,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述"
         ],
@@ -8334,8 +8334,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9362,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 43.346,
@@ -8648,8 +8648,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8074,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 40.609,
@@ -8976,8 +8976,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.5185,
         "suggested_actions": [
           "换 sampler / 提高步数 / 换模型重生成",
           "锁定参考图、换 seed、prompt 补充主体描述"
@@ -9303,8 +9303,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8787,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -9637,8 +9637,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.5937,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -9956,8 +9956,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.7234,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -10292,8 +10292,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9556,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -10626,8 +10626,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9365,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -10942,8 +10942,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9232,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 38.642,
@@ -11268,8 +11268,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.7892,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -11584,8 +11584,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.7225,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 38.018,
@@ -11908,8 +11908,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.7957,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -12243,8 +12243,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "reject",
+        "score": 0.3668,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述"
         ],
@@ -12557,8 +12557,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "retry",
+        "score": 0.5272,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述"
         ],
@@ -12901,8 +12901,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9492,
         "suggested_actions": [
           "换模型 / 换 seed",
           "重写 prompt、换模型"
@@ -13240,8 +13240,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9321,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -13566,8 +13566,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8449,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -13895,8 +13895,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "reject",
+        "score": 0.0144,
         "suggested_actions": [
           "换 sampler / 提高步数 / 换模型重生成",
           "锁定参考图、换 seed、prompt 补充主体描述"
@@ -14222,8 +14222,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8123,
         "suggested_actions": [
           "锁定参考图、换 seed、prompt 补充主体描述",
           "重写 prompt、换模型"
@@ -14545,8 +14545,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9403,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 37.117,
@@ -14851,8 +14851,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.797,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 37.543,
@@ -15073,8 +15073,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8953,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 5.179,
@@ -15405,8 +15405,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8761,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -15729,8 +15729,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9002,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 41.358,
@@ -16054,8 +16054,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8082,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -16381,8 +16381,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9228,
         "suggested_actions": [
           "重写 prompt、换模型"
         ],
@@ -16699,8 +16699,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8329,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 43.197,
@@ -17013,8 +17013,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "reject",
+        "score": 0.3603,
         "suggested_actions": [
           "换 sampler / 提高步数 / 换模型重生成",
           "锁定参考图、换 seed、prompt 补充主体描述"
@@ -17338,8 +17338,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.7673,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 39.464,
@@ -17660,8 +17660,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8358,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 37.371,
@@ -17974,8 +17974,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8886,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 38.409,
@@ -18288,8 +18288,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.7748,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 38.755,
@@ -18608,8 +18608,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.9593,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 41.607,
@@ -18930,8 +18930,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8764,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 38.709,
@@ -19252,8 +19252,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.869,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 36.937,
@@ -19574,8 +19574,8 @@
             }
           }
         },
-        "decision": "unknown",
-        "score": null,
+        "decision": "accept",
+        "score": 0.8948,
         "suggested_actions": [],
         "meta": {
           "elapsed_s": 36.194,

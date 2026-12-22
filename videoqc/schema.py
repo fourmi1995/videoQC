@@ -76,7 +76,7 @@ class ClipReport:
 
 
 def weighted_total(
-    dims: dict[str, DimensionScore],
+    dims: dict[str, DimensionScore | dict],
     weights: dict[str, float],
     *,
     require_all: bool = False,
@@ -84,6 +84,7 @@ def weighted_total(
     """对可用维度（normalized 非空）做加权平均，返回 0–1；权重不要求归一化。
 
     require_all=True 时，只要 weights 中任一维度缺失（或 normalized 为 None）就返回 None。
+    dims value 可以是 DimensionScore dataclass 或 dict (兼容 json 反序列化后的结构)。
     """
     num = 0.0
     den = 0.0
@@ -91,11 +92,20 @@ def weighted_total(
         if w <= 0:
             continue
         d = dims.get(name)
-        if d is None or d.normalized is None:
+        if d is None:
             if require_all:
                 return None
             continue
-        num += float(w) * float(d.normalized)
+        # 兼容 DimensionScore dataclass 和 dict
+        if isinstance(d, dict):
+            nv = d.get("normalized")
+        else:
+            nv = getattr(d, "normalized", None)
+        if nv is None:
+            if require_all:
+                return None
+            continue
+        num += float(w) * float(nv)
         den += float(w)
     if den == 0:
         return None

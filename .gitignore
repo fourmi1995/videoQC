@@ -43,6 +43,7 @@ results/reports/*
 !results/reports/calibration_pack_v1.json
 !results/reports/calibration_pack_v1.md
 !results/reports/gbdt_p1_vs_videoscore.md
+!results/reports/p1_decision_v06_recompute.md
 results/figures/*
 !results/figures/.gitkeep
 *.mp4
@@ -68,3 +69,4 @@ hf_cache/
 !results/reports/t12_profile.md
 !results/reports/p1_decision_v2.json
 !results/reports/p1_decision_v2.md
+!results/reports/p1_scores_v2.json
