@@ -87,7 +87,7 @@ metrics:
 
 vlm_judge:
   enabled: false
-  model: null
+  model: /model/ModelScope/Qwen/Qwen3-VL-8B-Instruct  # 本地路径，避免 HF Hub 429
   n_samples: 3
   max_frames: 12
   evidence_first: true
