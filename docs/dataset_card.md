@@ -36,6 +36,26 @@
 - 划分：按 prompt 划分 train/val/test；保留「未见生成器」测试集；
 - 数据源扩展时每条都补：来源、许可、采样脚本、checksum。
 
+## 3. P2 偏好数据集：`videofeedback-p2-degrade-v1`
+
+> 2026-12-22 构建；脚本 `scripts/build_p2_dataset.py`、`videoqc/data/build_dataset.py`、`scripts/run_teacher_p2.py`；统计见 `results/reports/p2_build_summary.json`。
+
+| 项 | 内容 |
+|---|---|
+| 名称 | `videofeedback-p2-degrade-v1`（原片 60 + 降质变体 900） |
+| 来源 | 原片同上（VideoFeedback，Apache-2.0）；变体由 `videoqc/data/degrade.py` 对原片做帧级可控降质得到（**不重新生成**） |
+| 变体目录（15 种） | `low_res_050/025/015`、`noise_10/20/30/40`、`truncate_075/050`、`shuffle_adj`、`shuffle_rnd1`、`frozen_030/050/070`、`wrong_prompt`（仅换 prompt 文本不改帧） |
+| 许可 | Apache-2.0（原片）+ 本项目自造变体（MIT） |
+| 样本量 | pointwise **960**（60 × 16，`data/processed/points.jsonl`）≥ 200 ✅；pairwise **2852**（原片 vs 变体 900 + 变体 vs 变体 1952，`data/processed/prefs.jsonl`）≥ 500 ✅ |
+| 划分 | 按 prompt（1 clip = 1 prompt，变体随 clip 不跨界）：train 28 / val 9 / test 10 clip（448/144/160 条）；**未见生成器** test_unseen 13 clip（208 条：fastsvd/hotshot/zs_576w/anidiff）。写于 `data/processed/splits.json` 与每行 `split` 字段 |
+| 标签（pointwise） | `labels = {parent_quality, teacher_quality(1–5), teacher_usable, teacher_penalty, teacher_source}`；`teacher_source=human_sum_ladder`：原片 quality = `human_score_sum` 粗映射（≥17→5、≥14→4、≥11→3、≥9→2、否则 1），变体 = `max(1, base - penalty)`。**弱标签，非人工金标** |
+| 标签（pairwise） | 同 clip 内 teacher_quality 更高者为 winner；a/b 位置随机交换（去位置捷径）；`pair_kind ∈ {original_vs_variant, variant_variant}` |
+| 特征/报告 | 每行带完整 P1 报告 `report`（像素域 T1/T4/T6 + CLIP T2.1/T3.1；原片另含此前 GPU 产出的 T3.2 VLM 与 VideoScore；变体无 VLM/VS） |
+| 视频文件 | `data/processed/p2_candidates/{clip_id}/{variant}.mp4`（**不入 git**；约 60×15 小文件）；缓存 `data/processed/p2_cache/` |
+| teacher 抽检 | 10% 分层抽样 **96 条** → `results/reports/p2_human_spotcheck_sheet.md`（待人工填写）；填完 `python scripts/run_teacher_p2.py --backend ladder --agreement data/processed/p2_human_spotcheck.jsonl` 回算一致率与 kappa |
+| 未做/局限 | Qwen-VL pointwise/pairwise teacher（`--backend vlm`）需 GPU，远程 3080Ti 当前不可达 → 未跑；标签因此是阶梯弱标签而非 VLM 共识；wrong_prompt 是全池唯一语义/元数据降质（仅 60 条），CLIP-I 对帧内降质区分力弱 |
+| 无 prompt 泄漏 | 划分以 clip_id（= prompt）为组；`wrong_prompt` 变体的错配 prompt 取自**同 split 内**另一 clip 的 prompt，未跨 split 引入其他 prompt 文本；`splits.json` 已固化，评测按 `split` 字段过滤 |
+
 ## 4. 使用与合规
 
 - 仅本地研究/评测使用；不将原视频重新分发；

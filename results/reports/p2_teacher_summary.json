@@ -1,0 +1,12 @@
+{
+  "backend": "ladder",
+  "n_points": 960,
+  "n_prefs": 2852,
+  "ladder_consistent": true,
+  "ladder_mismatches": 0,
+  "spot_check_n": 96,
+  "spot_check_sheet": "results/reports/p2_human_spotcheck_sheet.md",
+  "teacher_source": "human_sum_ladder",
+  "notes": "local CPU 后端：teacher 标签来自人工总分阶梯（弱监督）；VLM teacher 需 GPU（见 --backend vlm）",
+  "generated_at": "2026-12-22 22:19:47"
+}

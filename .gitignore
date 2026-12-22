@@ -87,3 +87,18 @@ hf_cache/
 !results/reports/p1_scores_full_all60.json
 !results/reports/p1_report_full_all60.md
 !results/reports/dispute_review_v1.md
+
+# P2/P3/P4/P5 产物白名单
+!results/reports/p2_build_summary.json
+!results/reports/p2_teacher_summary.json
+!results/reports/p2_human_spotcheck_sheet.md
+!results/reports/reward_p3.json
+!results/reports/reward_p3.md
+!results/reports/bon.json
+!results/reports/bon.md
+!results/figures/bon_n_quality.png
+!results/figures/bon_overopt.png
+!results/models/
+results/models/*.joblib
+!results/models/reward_gbdt_p3.json
+!results/models/calibrator_p3.json
