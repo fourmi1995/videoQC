@@ -9,8 +9,10 @@
 
 from __future__ import annotations
 
+import json
 import random
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 # 未见生成器：样本量较小、只在 test_unseen 中评估的 source_model
@@ -97,6 +99,86 @@ def ladder_labels(human_score_sum: int | float | None, penalty: int) -> dict[str
         "teacher_penalty": int(penalty),
         "teacher_source": "human_sum_ladder",
     }
+
+
+def rubric_composite(rubric: dict[str, Any] | None) -> float | None:
+    """把 1–5 rubric 分数合成为 1–5 综合分（artifact_level 反向，权重 0.25）。
+
+    - 正向维（prompt_alignment / subject_consistency / temporal_quality）取均值；
+    - artifact_level 是「越大越差」，转成 (6 - x) 后以 0.25 权重混入；
+    - 全部缺失返回 None。
+    """
+    if not rubric:
+        return None
+    pos = [rubric.get(k) for k in ("prompt_alignment", "subject_consistency", "temporal_quality")]
+    pos = [float(v) for v in pos if v is not None]
+    if not pos:
+        return None
+    base = sum(pos) / len(pos)
+    art = rubric.get("artifact_level")
+    if art is None:
+        return round(base, 4)
+    return round(base * 0.75 + (6.0 - float(art)) * 0.25, 4)
+
+
+def vlm_quality_5(annotation: dict[str, Any] | None) -> int | None:
+    """VLM 标注 → 1–5 质量档（四舍五入 rubric 综合分）；无标注返回 None。"""
+    if not annotation:
+        return None
+    comp = rubric_composite(annotation.get("rubric_scores"))
+    if comp is None:
+        return None
+    return int(max(1, min(5, round(comp))))
+
+
+def vlm_labels(
+    annotation: dict[str, Any] | None,
+    penalty: int,
+    *,
+    human_score_sum: int | float | None = None,
+) -> dict[str, Any]:
+    """以 VLM 标注为 teacher 的弱标签（优先），无标注时回退人工总分阶梯。
+
+    - 原片（penalty=0）：teacher_quality = vlm_quality_5，teacher_usable = (verdict == usable)；
+    - 变体（penalty>0）：在原片 VLM 质量上按降质严重度扣分（clamp ≥ 1），usable 需 quality ≥ 3；
+    - 无 VLM 标注 → 走 `ladder_labels`（teacher_source=human_sum_ladder）。
+    """
+    q0 = vlm_quality_5(annotation)
+    if q0 is None:
+        return ladder_labels(human_score_sum, penalty)
+    quality = max(1, q0 - int(penalty)) if penalty > 0 else q0
+    if penalty == 0:
+        verdict = (annotation or {}).get("verdict")
+        usable = int(verdict == "usable") if verdict else int(quality >= 3)
+    else:
+        usable = int(quality >= 3)
+    return {
+        "parent_quality": q0,
+        "teacher_quality": quality,
+        "teacher_usable": usable,
+        "teacher_penalty": int(penalty),
+        "teacher_source": "vlm_agent" if penalty == 0 else "vlm_agent_ladder",
+        "vlm_verdict": (annotation or {}).get("verdict"),
+        "vlm_rubric_composite": rubric_composite((annotation or {}).get("rubric_scores")),
+        "vlm_primary_labels": list((annotation or {}).get("primary_labels") or []),
+    }
+
+
+def load_vlm_annotations(path: str | Path) -> dict[str, dict[str, Any]]:
+    """读取 `data/processed/vlm_annotations.jsonl` → {clip_id: annotation}。"""
+    out: dict[str, dict[str, Any]] = {}
+    p = Path(path)
+    if not p.exists():
+        return out
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        obj = json.loads(line)
+        cid = obj.get("clip_id")
+        if cid:
+            out[str(cid)] = obj
+    return out
 
 
 def assign_splits(
@@ -256,6 +338,10 @@ __all__ = [
     "parent_quality_5",
     "human_usable",
     "ladder_labels",
+    "rubric_composite",
+    "vlm_quality_5",
+    "vlm_labels",
+    "load_vlm_annotations",
     "assign_splits",
     "mismatch_prompt_map",
     "build_pair_rows",

@@ -72,10 +72,10 @@
     "vs"
   ],
   "seed": 42,
-  "n_train": 448,
+  "n_train": 1824,
   "n_features": 62,
   "train_metrics": {
-    "test_auc": 0.866,
-    "test_unseen_auc": 0.8266
+    "test_auc": 0.7908,
+    "test_unseen_auc": 0.7857
   }
 }

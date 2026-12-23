@@ -102,3 +102,27 @@ hf_cache/
 results/models/*.joblib
 !results/models/reward_gbdt_p3.json
 !results/models/calibrator_p3.json
+
+# 2026-12-23 扩样 + VLM 标注产物
+!data/processed/clips_all.jsonl
+!data/processed/vlm_annotations.jsonl
+data/processed/sheets/
+data/processed/sheets2/
+!results/reports/p2_vlm_annotation_report.md
+!results/reports/p2_vlm_annotation_report.json
+!results/reports/reward_p3_vlm.md
+!results/reports/reward_p3_vlm.json
+!results/reports/reward_p3_human.md
+!results/reports/reward_p3_human.json
+!results/models/reward_gbdt_p3_vlm.json
+!results/models/calibrator_p3_vlm.json
+!results/models/reward_gbdt_p3_human.json
+!results/models/calibrator_p3_human.json
+!results/reports/bon_vlm.md
+!results/reports/bon_vlm.json
+!results/reports/bon_human.md
+!results/reports/bon_human.json
+!results/figures/bon_n_quality_vlm.png
+!results/figures/bon_overopt_vlm.png
+!results/figures/bon_n_quality_human.png
+!results/figures/bon_overopt_human.png

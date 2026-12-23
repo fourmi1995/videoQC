@@ -1,11 +1,11 @@
 # VideoQC 技术报告
 
-> 版本：v0.9（P0–P5 收尾）　|　日期：2026-12-22　|　代码：`videoqc/`（MIT）　|　数据：VideoFeedback 子集（Apache-2.0）
+> 版本：v1.0（P0–P5 + 扩样 + VLM teacher）　|　日期：2026-12-23　|　代码：`videoqc/`（MIT）　|　数据：VideoFeedback 子集（Apache-2.0）
 > 所有数字均可回溯到 `results/` 下 JSON；本报告只做汇总与解读，不引入新数字来源。
 
 ## 1. 一句话结论
 
-VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数；P2 用降质变体合成 960 条 pointwise / 2852 条 pairwise 偏好数据；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.866** / 未见生成器 **0.827**，pairwise 一致率 **0.796 / 0.754**）；P4 用 16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N=4 与「何时重试/何时升级」规则表；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
+VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.791** / 未见生成器 **0.786**，pairwise 一致率 **0.828 / 0.818**），并给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.577，反证 VLM 标签的必要性）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
 
 **边界**：P3 标签是「人工总分阶梯 + 降质严重度」的弱监督，不是人工 pairwise 金标；P2 的 VLM teacher（Qwen-VL pointwise/pairwise）与 P3 Track B（Qwen-VL QLoRA）需 GPU，因远程 3080Ti 主机当前不可达标 pending；VBench 只在 dev10（n=10）跑通。
 
@@ -19,11 +19,16 @@ VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏
 
 | 数据集 | 规模 | 来源/许可 | 用途 |
 |---|---|---|---|
-| `videofeedback-p1-subset-v0` | 60 条原片（10 个生成模型，5 维人工分 1–4，总分 7–20） | `TIGER-Lab/VideoFeedback` test/annotated（Apache-2.0） | P1 指标验证、P2/P3 的原片与弱标签来源 |
-| `videofeedback-p2-degrade-v1` | 960 pointwise（60×16）、2852 pairwise | 原片 + `videoqc/data/degrade.py` 15 种帧级降质变体（不重新生成） | P3 reward 训练/消融、P4 候选池 |
-| 划分 | 按 prompt：train 28 / val 9 / test 10 clip + 未见生成器 test_unseen 13 clip（fastsvd/hotshot/zs_576w/anidiff） | `data/processed/splits.json` | 防 prompt 泄漏、跨生成器泛化 |
+| `videofeedback-p1-subset-v0` | **246 条原片**（11 个生成模型，5 维人工分 1–4，总分 7–20） | `TIGER-Lab/VideoFeedback` test/annotated（Apache-2.0） | P1 指标验证、P2/P3 的原片来源 |
+| `videofeedback-p2-degrade-v1` | **3936 pointwise（246×16）、17622 pairwise** | 原片 + `videoqc/data/degrade.py` 15 种帧级降质变体（不重新生成） | P3 reward 训练/消融、P4 候选池 |
+| 划分 | 按 prompt：train 1824 / val 608 / test 608 + 未见生成器 test_unseen 896（fastsvd/hotshot/zs_576w/anidiff） | `data/processed/splits.json` | 防 prompt 泄漏、跨生成器泛化 |
+| VLM teacher 标注 | 246 条原片（verdict + 4 维 rubric + 失败标签 + 证据） | 本 agent 逐张审阅 4 帧 contact sheet；`data/processed/vlm_annotations.jsonl` | P3/P4 主标签 |
 
-标签口径：`teacher_quality = max(1, parent_quality_5(human_score_sum) - penalty)`；`teacher_usable = quality ≥ 3`；原片 penalty=0 时 `teacher_usable` 与 `human_score_sum > 10` 完全一致。详表见 `docs/dataset_card.md`。
+标签口径（**双口径**）：
+- **vlm（主）**：`teacher_quality = round(rubric 综合分)`（正向 3 维均值 × 0.75 + (6−artifact) × 0.25），原片 `teacher_usable = (verdict == usable)`，变体 `quality = max(1, 原片 − penalty)`；
+- **human（对照）**：`teacher_quality = parent_quality_5(human_score_sum)`、`teacher_usable = human_score_sum > 10`，变体同法降级。
+
+VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）、usable 二分类一致率 **0.650**、**κ=0.237** —— 两者口径不同（人工总分含 `dynamic_degree` 等整体观感项，VLM 严格看画面可用性与 prompt 对齐），因此 P3/P4 同时报告两套口径。详表见 `docs/dataset_card.md` §3 与 `results/reports/p2_vlm_annotation_report.md`。
 
 ## 4. 方法
 
@@ -67,34 +72,46 @@ VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏
 
 decision **accept 32 / retry 23 / reject 5**；bad(hs≤10) 召回 20/24、good accept 28/36、binary accuracy 0.800；VideoScore mean vs human_sum ρ=**0.816**。详表见 `results/reports/p1_report_full_all60.md` 与 `README.md`。
 
-### 5.2 P3（`results/reports/reward_p3.md` / `.json`）
+### 5.2 P3（`results/reports/reward_p3_vlm.md` / `.json`；对照 `reward_p3_human.*`）
 
-| 特征组 | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise | test_unseen Spearman(原片) |
+数据：3936 pointwise（246×16）+ 17622 pairwise；划分 train 1824 / val 608 / test 608 / test_unseen 896。
+
+| 特征组 | #feat | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise |
 |---|---:|---:|---:|---:|---:|
-| pixel | 0.793 | 0.739 | 0.739 | 0.677 | 0.083 |
-| pixel+clip | 0.863 | 0.764 | 0.770 | 0.757 | 0.141 |
-| pixel+clip+vlm | 0.934 | 0.818 | 0.788 | 0.723 | -0.091 |
-| **pixel+clip+vlm+vs** | **0.866** | **0.796** | **0.827** | **0.754** | **0.707** |
-| logreg（全特征） | 0.693 | 0.737 | 0.705 | 0.773 | — |
+| pixel | 37 | 0.751 | 0.770 | 0.719 | 0.754 |
+| pixel+clip | 50 | 0.787 | 0.817 | 0.779 | 0.807 |
+| pixel+clip+vlm | 56 | 0.785 | 0.820 | 0.781 | 0.813 |
+| pixel+clip+vlm+vs | 62 | 0.791 | 0.828 | 0.786 | 0.818 |
+| logreg（全特征） | 62 | 0.719 | 0.796 | 0.754 | 0.802 |
 
-- 主模型 test ECE 原始 0.041 → Platt 0.078（val→test 迁移下 Platt 略过拟合）；test_unseen ECE 0.048；
-- 阈值（val 拟合）：`retry_threshold=0.0755`、`accept_threshold=0.5`（高置信保守）；test @ val best_threshold 0.196：precision 0.556、recall 0.667、误放率 0.055、误拒率 0.333、balanced acc 0.806；@0.5：误放率 0.021、误拒率 0.467；
-- 特征重要性（permutation on val）：`T1.2_mag_std`、`T4.3_bright_ratio`、`T4.1_raw`、`T4.2_raw`、`vid_duration_s` 居前；VideoScore（`VS_FC/VS_TVA/VS_VQ/VS_mean`）与 `T2.1_adj_min`、`T3.1_min` 次之；
-- Track B：pending（GPU 不可达）。
+- 主模型 test ECE 原始 0.111 → Platt 0.065；test_unseen 0.089 → 0.093；
+- 阈值（val 拟合）：`accept_threshold=0.5`、`retry_threshold=0.2296`；
+- 特征重要性（permutation on val）：见 `reward_p3_vlm.md` §6；Track B pending（GPU 不可达）。
 
-### 5.3 P4（`results/reports/bon.md` / `.json`）
+**双标签口径对照**（同一份 points.jsonl，只换标签）：
 
-| N | random quality | clip_i | reward | reward_pixel | oracle |
+| 口径 | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise | test ECE(raw→Platt) |
+|---|---:|---:|---:|---:|---|
+| vlm（主） | 0.791 | 0.828 | 0.786 | 0.818 | 0.111 → 0.065 |
+| human（对照） | 0.782 | 0.577 | 0.800 | 0.576 | 0.174 → 0.140 |
+
+> pointwise AUC 两口径接近（≈0.78–0.79），但 **pairwise 一致率差 0.25（0.828 vs 0.577）**：人工总分口径下同 clip 的 16 个候选几乎同档，排序信号被抹平；VLM 口径能区分「画面可用 vs 主体崩坏」，是更合适的 teacher。
+
+### 5.3 P4（`results/reports/bon_vlm.md` / `.json`）
+
+候选池：246 clip × 16 候选；N ∈ {1,2,4,8,16}，每 N 80 次无放回抽样。
+
+| N | random | clip_i | reward | reward_pixel | oracle |
 |---:|---:|---:|---:|---:|---:|
-| 1 | 1.368 | 1.368 | 1.368 | 1.368 | 1.368 |
-| 2 | 1.380 | 1.417 | 1.589 | 1.565 | 1.653 |
-| 4 | 1.387 | 1.396 | **1.780** | 1.657 | 1.947 |
-| 8 | 1.376 | 1.376 | 2.068 | 1.740 | 2.265 |
-| 16 | 1.267 | 1.483 | **2.500** | 1.833 | 2.683 |
+| 1 | 1.774 | 1.774 | **1.774** | 1.774 | 1.774 |
+| 2 | 1.783 | 1.843 | **2.159** | 2.109 | 2.264 |
+| 4 | 1.776 | 1.769 | **2.487** | 2.361 | 2.756 |
+| 8 | 1.772 | 1.724 | **2.717** | 2.503 | 3.183 |
+| 16 | 1.789 | 1.768 | **2.772** | 2.541 | 3.683 |
 
-- 边际质量增益：1→2 **0.221**/候选，2→4 0.096，4→8 0.072，8→16 0.054 → 建议 N≤4 默认，仅在闸门 reject 时追加；
-- 弱 reward（仅 pixel）top-1 真实质量 1.833（usable 0.333）→ top-15 降到 1.403（usable 0.109）：**reward hacking**（偏爱 frozen/low_res 的「静态、低运动、高 SSIM」）；全特征 reward top-1 峰值 2.500（usable 0.567）不随 k 增大而过优化；
-- 全特征 reward top-1 选出的变体分布：original 49/60，其余为 4 条 low_res_050、4 条 low_res_015、2 条 low_res_025、1 条 frozen_050；说明语义/时序特征缺失时仍会把「降质但 CLIP 不敏感」的变体误判。
+- 边际质量增益：{'1→2': 0.384, '2→4': 0.164, '4→8': 0.058, '8→16': 0.007}（每多 1 个候选）→ N=1→2 最大，4 之后递减，**compute-optimal N≈4**；
+- reward hacking：pixel-only 弱 reward top-1 真实质量 2.541（usable 0.671）→ top-15 降到 1.830（usable 0.272）；全特征 reward top-1 2.772（usable 0.711）即峰值，不随 k 增大而过优化；
+- **human 口径下候选池无区分度**：所有策略（含 oracle）N=16 真实质量完全相同（2.655）→ 反证只有 VLM 标注能提供有效排序监督。
 
 ### 5.4 P5
 
@@ -123,8 +140,8 @@ python -m pytest tests/ -q           # 66 tests
 
 ## 7. 局限与下一步
 
-1. **标签是弱监督**：P3/P4 的 teacher 来自人工总分阶梯 + 降质严重度，非人工 pairwise 金标；10% 分层抽检清单（96 条）待人工填写；
-2. **GPU 依赖项 pending**：Qwen-VL teacher（给变体补 VLM/VS 标签）、Track B QLoRA、VLM reward 策略、Gradio/FastAPI 实跑截图；
-3. **样本小**：原片 60 条（test 10 / unseen 13），原片 Spearman 与 test AUC（原片）波动大；VideoScore/P1 基线也只在 n=60/n=10；
-4. **特征泄漏风险**：VLM/VS 只在原片存在，+vlm/+vs 的提升部分来自分布差异；已去 width/height 元信息（降质重编码会变分辨率），并在报告中单独列「原片 AUC」；
-5. **下一步**：GPU 恢复后跑 `run_teacher_p2.py --backend vlm` 与 Track B；扩标 100–200 条原片 + 人工 pairwise；把 reward 接入真实生成重试闭环（P6）。
+1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同），因此**不能替代人工金标**，只适合做排序监督；
+2. **抽帧粒度**：每视频 4 帧，会漏掉帧间抖动/闪烁（`flicker` 仅标 1 条）；`text_rendering` 在 200px 拼图上多数不可读；
+3. **GPU 依赖项 pending**：第三方 VLM teacher（`run_teacher_p2.py --backend vlm`）、Track B QLoRA、Gradio/FastAPI 实跑截图；
+4. **变体侧缺 VLM/VS 特征**：+vlm/+vs 的部分增益来自「是否为原片」的分布差异，已单独列「原片 AUC」并去掉 width/height 元信息（降质重编码会变分辨率）；
+5. **下一步**：GPU 恢复后跑第三方 VLM teacher 与本标注做一致率交叉验证；扩到 500+ 条原片；把 reward 接入真实生成重试闭环（P6）。

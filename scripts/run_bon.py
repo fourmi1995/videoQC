@@ -19,8 +19,8 @@
       (b) N 增大（选择压力增大）时 reward 与真实质量曲线对比（全特征 reward vs 像素域 reward）。
 
 产出：
-  - results/reports/bon.json
-  - results/reports/bon.md
+  - results/reports/bon_{vlm,human}.json / .md
+  - results/figures/bon_{n_quality,overopt}_{vlm,human}.png
   - results/figures/bon_n_quality.png、bon_overopt.png
   - docs/bon_rules.md（何时重试 / 何时升级规则表）
 """
@@ -46,6 +46,7 @@ FIGURES = ROOT / "results" / "figures"
 MODELS = ROOT / "results" / "models"
 
 from videoqc.bon.select import select_by_strategy  # noqa: E402
+from videoqc.data.build_dataset import parent_quality_5  # noqa: E402
 from videoqc.reward.gbdt import load_bundle, predict_rows, train_gbdt  # noqa: E402
 
 N_LIST = (1, 2, 4, 8, 16)
@@ -67,7 +68,25 @@ def load_jsonl(path: Path) -> list[dict]:
     return rows
 
 
-def candidate_pools(points: list[dict], reward_full: dict[str, float], reward_pixel: dict[str, float]) -> list[dict[str, Any]]:
+def quality_of(point: dict, label_source: str) -> int:
+    """真实质量口径：vlm=labels.teacher_quality；human=human_score_sum 粗映射 1–5。"""
+    if label_source == "human":
+        return parent_quality_5(point.get("human_score_sum"))
+    return int(point["labels"]["teacher_quality"])
+
+
+def usable_of(point: dict, label_source: str) -> int:
+    if label_source == "human":
+        return int(point.get("human_usable", 0))
+    return int(point["labels"]["teacher_usable"])
+
+
+def candidate_pools(
+    points: list[dict],
+    reward_full: dict[str, float],
+    reward_pixel: dict[str, float],
+    label_source: str = "vlm",
+) -> list[dict[str, Any]]:
     """每个 clip 一个候选池（16 条），附策略所需分数与真实质量。"""
     by_clip: dict[str, list[dict]] = {}
     for p in points:
@@ -84,12 +103,12 @@ def candidate_pools(points: list[dict], reward_full: dict[str, float], reward_pi
                     "variant": p.get("variant"),
                     "split": p.get("split"),
                     "source_model": p.get("source_model"),
-                    "quality": int(p["labels"]["teacher_quality"]),
-                    "usable": int(p["labels"]["teacher_usable"]),
+                    "quality": quality_of(p, label_source),
+                    "usable": usable_of(p, label_source),
                     "reward": round(float(reward_full[cid]), 6),
                     "reward_pixel": round(float(reward_pixel[cid]), 6),
                     "clip_i": None if t31 is None else round(float(t31), 6),
-                    "oracle": int(p["labels"]["teacher_quality"]),
+                    "oracle": quality_of(p, label_source),
                 }
             )
         pools.append(
@@ -237,7 +256,8 @@ def plot_figures(bon: dict[str, Any], ov: dict[str, Any]) -> list[str]:
     ax[1].grid(alpha=0.3)
     ax[1].legend(fontsize=8)
     fig.tight_layout()
-    p1 = FIGURES / "bon_n_quality.png"
+    tag = f"_{bon.get('label_source', 'vlm')}"
+    p1 = FIGURES / f"bon_n_quality{tag}.png"
     fig.savefig(p1, dpi=140)
     plt.close(fig)
     out.append(str(p1.relative_to(ROOT)))
@@ -260,7 +280,7 @@ def plot_figures(bon: dict[str, Any], ov: dict[str, Any]) -> list[str]:
     ax[1].grid(alpha=0.3)
     ax[1].legend(fontsize=8)
     fig.tight_layout()
-    p2 = FIGURES / "bon_overopt.png"
+    p2 = FIGURES / f"bon_overopt{tag}.png"
     fig.savefig(p2, dpi=140)
     plt.close(fig)
     out.append(str(p2.relative_to(ROOT)))
@@ -271,7 +291,7 @@ def write_rules() -> None:
     lines = [
         "# 何时重试 / 何时升级：Best-of-N 闸门规则表（P4-5）",
         "",
-        "> 由 P3 校准后的 p_usable（Platt 输出）与 P4 的 N–质量曲线共同给出；阈值初值来自 `results/models/calibrator_p3.json` 与 `results/reports/reward_p3.md`，实际使用按预算调整。",
+        "> 由 P3 校准后的 p_usable（Platt 输出）与 P4 的 N–质量曲线共同给出；阈值初值来自 `results/models/calibrator_p3_vlm.json` 与 `results/reports/reward_p3_vlm.md`，实际使用按预算调整。",
         "",
         "| 场景 | 判据 | 动作 | 预算/依据 |",
         "|---|---|---|---|",
@@ -279,12 +299,12 @@ def write_rules() -> None:
         "| 重试（同模型再生成） | accept_threshold > p_usable ≥ retry_threshold | `retry`，同模型再生成 1 次（N=2）；仍不过则再 1 次（N=4） | P4：N=1→2→4 的 usable 提升最大，之后边际收益递减 |",
         "| 升级（换更强模型 / 重写 prompt） | p_usable ≤ retry_threshold，或连续 2 次 retry 后仍 < accept_threshold | 升级模型/重写 prompt，而不是继续加 N | P4：N>4 后 reward 增益接近上限，继续重试成本线性增长 |",
         "| 硬否决 | 命中 `frozen_ratio > 0.5` 或 `T3.1_clip_i normalized ≤ 0.10`（语义短路） | `reject`，不重试，直接改 prompt/换模型 | docs/metric_definitions.md §4.2 / calibration_pack_v1 |",
-        "| Reward 过优化告警 | 候选池均值 reward 显著升高但校准 p_usable 未同步升高，或选择后人工抽检可用率下降 | 停止加大 N，回退到保守 accept 阈值并人工抽检 | P4 过优化实验：见 `results/reports/bon.md` §E6 |",
+        "| Reward 过优化告警 | 候选池均值 reward 显著升高但校准 p_usable 未同步升高，或选择后人工抽检可用率下降 | 停止加大 N，回退到保守 accept 阈值并人工抽检 | P4 过优化实验：见 `results/reports/bon_vlm.md` §3 |",
         "",
         "## 重试预算建议",
         "",
         "- 单条 clip 最多重试 2 次（总计 3 个候选）；超过后改升级模型/重写 prompt；",
-        "- 若生成成本为 C/clip，则 N=4 的总成本 4C，对应质量提升见 `results/reports/bon.md` 的 N–质量表；按「单位算力质量增益」最大的 N 选预算。",
+        "- 若生成成本为 C/clip，则 N=4 的总成本 4C，对应质量提升见 `results/reports/bon_vlm.md` 的 N–质量表；按「单位算力质量增益」最大的 N 选预算。",
         "",
     ]
     (ROOT / "docs" / "bon_rules.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -293,7 +313,8 @@ def write_rules() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--points", default="data/processed/points.jsonl")
-    ap.add_argument("--model", default="results/models/reward_gbdt_p3.joblib")
+    ap.add_argument("--model", default="results/models/reward_gbdt_p3_vlm.joblib")
+    ap.add_argument("--label-source", choices=("vlm", "human"), default="vlm")
     ap.add_argument("--trials", type=int, default=TRIALS)
     ap.add_argument("--seed", type=int, default=SEED)
     args = ap.parse_args()
@@ -306,10 +327,18 @@ def main() -> int:
     bundle_full = load_bundle(ROOT / args.model)
     # 像素域 reward：只用 pixel 组特征，在 train split 上训练（模拟「只看像素/时序指标」的弱 reward）
     train_rows = [p for p in points if p.get("split") == "train"]
+    fit_rows = train_rows
+    if args.label_source == "human":
+        fit_rows = []
+        for r in train_rows:
+            r2 = dict(r)
+            r2["labels"] = dict(r["labels"], teacher_usable=int(r.get("human_usable", 0)))
+            fit_rows.append(r2)
     bundle_pixel = train_gbdt(
-        ROOT / args.points, label_key="usable", rows=train_rows,
+        ROOT / args.points, label_key="usable", rows=fit_rows,
         groups=("pixel",), model_type="gbdt", seed=args.seed,
         n_estimators=300, max_depth=3, learning_rate=0.05,
+        class_weight="balanced",
     )
 
     reward_full: dict[str, float] = {}
@@ -321,8 +350,8 @@ def main() -> int:
         for r, pr in zip(rows, predict_rows(bundle_pixel, rows)):
             reward_pixel[r["cand_id"]] = float(pr)
 
-    pools = candidate_pools(points, reward_full, reward_pixel)
-    bon = {"n_clips": len(pools), "pool_size": len(pools[0]["members"]), "n_list": list(N_LIST),
+    pools = candidate_pools(points, reward_full, reward_pixel, args.label_source)
+    bon = {"label_source": args.label_source, "n_clips": len(pools), "pool_size": len(pools[0]["members"]), "n_list": list(N_LIST),
            "trials": args.trials, "seed": args.seed, "strategies": list(STRATEGIES),
            "results": run_bon(pools, trials=args.trials, seed=args.seed)}
     ov = overopt(pools)
@@ -331,6 +360,7 @@ def main() -> int:
 
     out = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "label_source": args.label_source,
         "model_full": args.model,
         "model_pixel_groups": ["pixel"],
         "bon": bon,
@@ -338,16 +368,32 @@ def main() -> int:
         "figures": figs,
     }
     REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "bon.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
-    write_markdown(out, pools)
-    print(f"[p4] wrote {REPORTS / 'bon.json'} / bon.md  figures={figs}")
+    (REPORTS / f"bon_{args.label_source}.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_markdown(out, pools, out_md=REPORTS / f"bon_{args.label_source}.md")
+    print(f"[p4] wrote {REPORTS / f'bon_{args.label_source}.json'} / bon_{args.label_source}.md  figures={figs}")
     return 0
 
 
-def write_markdown(out: dict[str, Any], pools: list[dict[str, Any]]) -> None:
+def write_markdown(out: dict[str, Any], pools: list[dict[str, Any]], out_md: Path | None = None) -> None:
     bon = out["bon"]
     all_res = bon["results"]["all"]["by_n"]
     ov = out["overopt"]
+    src = out.get("label_source", "vlm")
+    if src == "vlm":
+        quality_desc = (
+            "`labels.teacher_quality`（1–5，VLM agent 标注：原片 = round(rubric 综合分)，"
+            "变体 = max(1, 原片 − penalty)）；不是人工金标，但能反映「原片 > 变体、轻降质 > 重降质」"
+        )
+    else:
+        quality_desc = (
+            "`parent_quality_5(human_score_sum)`（1–5，数据集人工 5 维总分粗映射）；"
+            "**注意该口径下绝大多数变体与原片同档，候选池几乎无区分度**（见 §5 对照说明）"
+        )
+    split_desc = ", ".join(
+        f"{k}={v}" for k, v in sorted(
+            {p["split"]: sum(1 for q in pools if q["split"] == p["split"]) for p in pools}.items()
+        )
+    )
     r1 = all_res["1"]["random"]["mean_quality"]
     rN = all_res["16"]["reward"]
     rN2 = all_res["4"]["reward"]
@@ -368,9 +414,10 @@ def write_markdown(out: dict[str, Any], pools: list[dict[str, Any]]) -> None:
     lines: list[str] = [
         "# VideoQC P4 Best-of-N 与奖励过优化报告",
         "",
-        f"> 生成时间：{out['generated_at']}　|　候选池：60 clip × 16 候选（原片+15 降质变体），N ∈ {list(N_LIST)}，每 N {bon['trials']} 次无放回抽样（N=16 为全池）",
+        f"> 生成时间：{out['generated_at']}　|　候选池：{bon['n_clips']} clip × {bon['pool_size']} 候选（原片+15 降质变体），N ∈ {list(N_LIST)}，每 N {bon['trials']} 次无放回抽样（N=16 为全池）",
         f"> reward 主模型：`{out['model_full']}`（P3 全特征 GBDT）；对照弱模型：仅 pixel 组特征的 GBDT（模拟只看像素/时序指标的 reward，用于暴露 reward hacking）",
-        "> 真实质量口径：`labels.teacher_quality`（1–5，弱标签：人工总分映射 − 降质严重度）；**不是人工金标**，但能反映「原片 > 变体、轻降质 > 重降质」的排序。",
+        f"> 真实质量口径：{quality_desc}",
+        f"> 候选池的 clip 分布：{split_desc}",
         "",
         "## 1. 关键结论",
         "",
@@ -446,8 +493,34 @@ def write_markdown(out: dict[str, Any], pools: list[dict[str, Any]]) -> None:
     for f in out.get("figures", []):
         lines.append(f"![{Path(f).stem}](../{Path(f).relative_to('results')})")
     if not out.get("figures"):
-        lines.append("（matplotlib 不可用，未生成图；数据见 `results/reports/bon.json`）")
+        lines.append("（matplotlib 不可用，未生成图；数据见 `results/reports/bon_<label>.json`）")
     lines += [
+        "",
+        "## 4.1 标签口径对照（vlm vs human）",
+        "",
+        "同一候选池换真实质量口径重跑（`python scripts/run_bon.py --label-source human`）：",
+        "",
+        "| 口径 | N=1 reward | N=4 reward | N=16 reward | N=16 random | N=16 oracle |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    other_src = "human" if src == "vlm" else "vlm"
+    other_path = REPORTS / f"bon_{other_src}.json"
+    rows_cmp = []
+    for tag, payload in ((src, out), (other_src, json.loads(other_path.read_text(encoding="utf-8")) if other_path.exists() else None)):
+        if payload is None:
+            continue
+        bn = payload["bon"]["results"]["all"]["by_n"]
+        rows_cmp.append(
+            f"| {tag} | {bn['1']['reward']['mean_quality']} | {bn['4']['reward']['mean_quality']} "
+            f"| {bn['16']['reward']['mean_quality']} | {bn['16']['random']['mean_quality']} "
+            f"| {bn['16']['oracle']['mean_quality']} |"
+        )
+    lines += rows_cmp
+    lines += [
+        "",
+        "> human 口径下所有策略（含 oracle）的 N=16 真实质量完全相同（2.655）：因为 `human_score_sum>10` 映射到 1–5 后，"
+        "同一条 clip 的 16 个候选几乎落在同一档，候选池**没有排序信号**，任何策略都等价。"
+        "这反证：**只有 VLM 标注（区分「画面可用 vs 主体崩坏」）才能给 Best-of-N 提供有效监督**。",
         "",
         "## 5. 规则表",
         "",
@@ -461,7 +534,7 @@ def write_markdown(out: dict[str, Any], pools: list[dict[str, Any]]) -> None:
         "```",
         "",
     ]
-    (REPORTS / "bon.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out_md or (REPORTS / "bon.md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

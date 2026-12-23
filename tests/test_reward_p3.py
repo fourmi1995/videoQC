@@ -15,7 +15,11 @@ from videoqc.data.build_dataset import (
     build_pair_rows,
     human_usable,
     ladder_labels,
+    load_vlm_annotations,
     parent_quality_5,
+    rubric_composite,
+    vlm_labels,
+    vlm_quality_5,
 )
 from videoqc.reward.calibrate import (
     apply_calibrator,
@@ -118,6 +122,51 @@ class TestBuildDataset(unittest.TestCase):
         big = build_pair_rows(points_many, seed=1)
         a_count = sum(1 for p in big if p["winner"] == "a")
         self.assertTrue(0.2 < a_count / len(big) < 0.8)
+
+    def test_vlm_labels_preferred_over_ladder(self) -> None:
+        """VLM 标注优先：原片 usable 由 verdict 决定，变体按 penalty 递减。"""
+        ann = {
+            "clip_id": "c0",
+            "verdict": "usable",
+            "primary_labels": ["subject_drift"],
+            "rubric_scores": {
+                "prompt_alignment": 4, "subject_consistency": 3,
+                "temporal_quality": 4, "text_rendering": None, "artifact_level": 2,
+            },
+        }
+        comp = rubric_composite(ann["rubric_scores"])
+        self.assertAlmostEqual(comp, round((4 + 3 + 4) / 3 * 0.75 + 4 * 0.25, 4), places=4)
+        self.assertEqual(vlm_quality_5(ann), round(comp))
+        lab0 = vlm_labels(ann, 0)
+        self.assertEqual(lab0["teacher_source"], "vlm_agent")
+        self.assertEqual(lab0["teacher_usable"], 1)
+        self.assertEqual(lab0["vlm_verdict"], "usable")
+        self.assertEqual(lab0["vlm_primary_labels"], ["subject_drift"])
+        lab2 = vlm_labels(ann, 2)
+        self.assertEqual(lab2["teacher_source"], "vlm_agent_ladder")
+        self.assertEqual(lab2["teacher_quality"], max(1, lab0["teacher_quality"] - 2))
+        self.assertEqual(lab2["teacher_usable"], int(lab2["teacher_quality"] >= 3))
+        # 无标注 → 回退阶梯
+        fb = vlm_labels(None, 0, human_score_sum=13)
+        self.assertEqual(fb["teacher_source"], "human_sum_ladder")
+        self.assertEqual(fb["teacher_quality"], parent_quality_5(13))
+        # verdict=bad 的原片即使 rubric 尚可也判不可用
+        bad = dict(ann, verdict="bad")
+        self.assertEqual(vlm_labels(bad, 0)["teacher_usable"], 0)
+
+    def test_load_vlm_annotations(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "ann.jsonl"
+            p.write_text(
+                json.dumps({"_note": "header"}) + "\n"
+                + json.dumps({"clip_id": "a", "verdict": "usable"}) + "\n"
+                + json.dumps({"clip_id": "b", "verdict": "bad"}) + "\n",
+                encoding="utf-8",
+            )
+            got = load_vlm_annotations(p)
+            self.assertEqual(set(got), {"a", "b"})
+            self.assertEqual(got["b"]["verdict"], "bad")
+            self.assertEqual(load_vlm_annotations(Path(td) / "missing.jsonl"), {})
 
 
 class TestFeatures(unittest.TestCase):

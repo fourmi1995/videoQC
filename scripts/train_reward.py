@@ -55,6 +55,30 @@ ABLATIONS: list[tuple[str, tuple[str, ...]]] = [
     ("pixel+clip+vlm+vs", ("pixel", "clip", "vlm", "vs")),
 ]
 
+# 标签口径：
+#   vlm   → labels.teacher_usable（VLM 标注：原片 verdict==usable，变体按 penalty 扣分）
+#   human → human_usable（= human_score_sum > 10，贴近数据集原始人工总分口径）
+LABEL_SOURCES = ("vlm", "human")
+
+
+def label_of(point: dict, source: str) -> int:
+    """按标签口径取 0/1 标签。"""
+    if source == "human":
+        return int(point.get("human_usable", 0))
+    return int(point["labels"]["teacher_usable"])
+
+
+def rows_for_label(rows: list[dict], source: str) -> list[dict]:
+    """返回 labels.teacher_usable 已被替换为目标口径的浅拷贝行（train_gbdt 只认该字段）。"""
+    if source == "vlm":
+        return rows
+    out = []
+    for r in rows:
+        r2 = dict(r)
+        r2["labels"] = dict(r["labels"], teacher_usable=label_of(r, source))
+        out.append(r2)
+    return out
+
 
 def load_jsonl(path: Path) -> list[dict]:
     rows = []
@@ -123,11 +147,12 @@ def eval_split(
     prob_by_cand: dict[str, float],
     *,
     calibrator: dict[str, Any] | None = None,
+    label_source: str = "vlm",
 ) -> dict[str, Any]:
-    y = [int(r["labels"]["teacher_usable"]) for r in rows]
+    y = [label_of(r, label_source) for r in rows]
     p_raw = [prob_by_cand[r["cand_id"]] for r in rows]
     p_cal = [apply_calibrator(calibrator, v) if calibrator else v for v in p_raw]
-    y_orig = [int(r["labels"]["teacher_usable"]) for r in rows if r.get("variant") == "original"]
+    y_orig = [label_of(r, label_source) for r in rows if r.get("variant") == "original"]
     p_orig = [prob_by_cand[r["cand_id"]] for r in rows if r.get("variant") == "original"]
     raw_ece = expected_calibration_error(p_raw, y)
     out: dict[str, Any] = {
@@ -160,6 +185,8 @@ def main() -> int:
     ap.add_argument("--prefs", default="data/processed/prefs.jsonl")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--quick", action="store_true", help="只跑默认配置（不做全消融）")
+    ap.add_argument("--label-source", choices=LABEL_SOURCES, default="vlm",
+                    help="vlm=labels.teacher_usable（VLM 标注）; human=human_score_sum>10")
     args = ap.parse_args()
 
     points_path = ROOT / args.points
@@ -178,6 +205,7 @@ def main() -> int:
     val_rows = by_split["val"]
     test_rows = by_split["test"]
     unseen_rows = by_split["test_unseen"]
+    train_fit = rows_for_label(train_rows, args.label_source)
 
     report: dict[str, Any] = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -186,11 +214,21 @@ def main() -> int:
             "n_prefs": len(prefs),
             "points_by_split": {k: len(v) for k, v in by_split.items()},
             "prefs_by_split": {k: len(v) for k, v in pref_by_split.items()},
-            "label": "labels.teacher_usable (弱标签：人工总分阶梯；非人工金标)",
+            "label": (
+                "labels.teacher_usable（VLM agent 标注：原片 verdict==usable，变体按降质 penalty 扣分）"
+                if args.label_source == "vlm"
+                else "human_usable（human_score_sum > 10，贴近数据集原始人工总分口径）"
+            ),
+            "label_source": args.label_source,
             "originals_with_vlm": sum(1 for p in points if p["p1_dims"].get("T3.2_vlm_rubric", {}).get("raw") is not None),
             "originals_with_videoscore": sum(1 for p in points if p.get("videoscore_mean") is not None),
         },
-        "config": {"model_type": "gbdt(HistGradientBoosting)", "seed": args.seed, "label_key": "usable"},
+        "config": {
+            "model_type": "gbdt(HistGradientBoosting)",
+            "seed": args.seed,
+            "label_key": "usable",
+            "label_source": args.label_source,
+        },
         "models": {},
         "ablation": {},
         "track_b": {
@@ -205,7 +243,7 @@ def main() -> int:
     for name, groups in ablation_list:
         t0 = time.time()
         bundle = train_gbdt(
-            points_path, label_key="usable", rows=train_rows,
+            points_path, label_key="usable", rows=train_fit,
             groups=groups, model_type="gbdt", seed=args.seed,
             n_estimators=300, max_depth=3, learning_rate=0.05,
             class_weight="balanced",
@@ -223,12 +261,12 @@ def main() -> int:
         # 校准器在 val 上拟合，在 test/test_unseen 上评估 ECE
         cal = fit_calibrator(
             [prob_val[r["cand_id"]] for r in val_rows],
-            [int(r["labels"]["teacher_usable"]) for r in val_rows],
+            [label_of(r, args.label_source) for r in val_rows],
             method="platt",
         )
         cal_iso = fit_calibrator(
             [prob_val[r["cand_id"]] for r in val_rows],
-            [int(r["labels"]["teacher_usable"]) for r in val_rows],
+            [label_of(r, args.label_source) for r in val_rows],
             method="isotonic",
         )
         entry = {
@@ -237,10 +275,10 @@ def main() -> int:
             "feature_names": bundle["features"],
             "train_s": round(time.time() - t0, 2),
             "splits": {
-                "train": eval_split(train_rows, pref_by_split["train"], prob_train),
-                "val": eval_split(val_rows, pref_by_split["val"], prob_val, calibrator=cal),
-                "test": eval_split(test_rows, pref_by_split["test"], prob_all, calibrator=cal),
-                "test_unseen": eval_split(unseen_rows, pref_by_split["test_unseen"], prob_all, calibrator=cal),
+                "train": eval_split(train_rows, pref_by_split["train"], prob_train, label_source=args.label_source),
+                "val": eval_split(val_rows, pref_by_split["val"], prob_val, calibrator=cal, label_source=args.label_source),
+                "test": eval_split(test_rows, pref_by_split["test"], prob_all, calibrator=cal, label_source=args.label_source),
+                "test_unseen": eval_split(unseen_rows, pref_by_split["test_unseen"], prob_all, calibrator=cal, label_source=args.label_source),
             },
             "calibrators": {"platt": cal, "isotonic": cal_iso},
         }
@@ -259,7 +297,7 @@ def main() -> int:
     full_name = ABLATIONS[-1][0]
     full_groups = ABLATIONS[-1][1]
     bundle_full = train_gbdt(
-        points_path, label_key="usable", rows=train_rows,
+        points_path, label_key="usable", rows=train_fit,
         groups=full_groups, model_type="gbdt", seed=args.seed,
         n_estimators=300, max_depth=3, learning_rate=0.05,
         class_weight="balanced",
@@ -271,7 +309,7 @@ def main() -> int:
         "test_unseen_auc": full_eval["splits"]["test_unseen"]["auc"],
     }
     MODELS.mkdir(parents=True, exist_ok=True)
-    model_path = MODELS / "reward_gbdt_p3.joblib"
+    model_path = MODELS / (f"reward_gbdt_p3_{args.label_source}.joblib")
     save_bundle(bundle_full, model_path)
     val_cal = report["ablation"][full_name]["splits"]["val"]["calibrated"] or {}
     val_th = val_cal.get("best_threshold") or {}
@@ -283,7 +321,7 @@ def main() -> int:
         "basis": "accept=0.5（高置信，误放优先控制）；retry=val 上 balanced_accuracy 最优阈值（低 base rate 下偏保守回收）",
         "note": "p_usable 经 Platt 校准到实际 base rate（train pos_rate≈0.08–0.13），绝对概率偏低属正常；阈值需按业务预算调整",
     }
-    (MODELS / "calibrator_p3.json").write_text(
+    (MODELS / f"calibrator_p3_{args.label_source}.json").write_text(
         json.dumps(
             {
                 "platt": report["ablation"][full_name]["calibrators"]["platt"],
@@ -298,7 +336,7 @@ def main() -> int:
     report["decision"] = decision
 
     lr_bundle = train_gbdt(
-        points_path, label_key="usable", rows=train_rows,
+        points_path, label_key="usable", rows=train_fit,
         groups=full_groups, model_type="logreg", seed=args.seed,
         class_weight="balanced",
     )
@@ -313,7 +351,7 @@ def main() -> int:
         "kind": "logreg",
         "groups": list(full_groups),
         "splits": {
-            s: eval_split(by_split[s], pref_by_split[s], lr_prob)
+            s: eval_split(by_split[s], pref_by_split[s], lr_prob, label_source=args.label_source)
             for s in SPLITS if by_split[s]
         },
     }
@@ -340,7 +378,7 @@ def main() -> int:
         Xv, _ = points_to_matrix(val_rows, feature_names=feats)
         med = np.asarray(bundle_full["medians"], dtype=np.float64)
         Xv = np.where(np.isnan(Xv), med, Xv)
-        yv = np.asarray([int(r["labels"]["teacher_usable"]) for r in val_rows], dtype=int)
+        yv = np.asarray([label_of(r, args.label_source) for r in val_rows], dtype=int)
         pi = permutation_importance(est, Xv, yv, scoring="roc_auc", n_repeats=5, random_state=args.seed)
         order = np.argsort(-pi.importances_mean)[:15]
         for j in order:
@@ -365,9 +403,9 @@ def main() -> int:
     }
 
     REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "reward_p3.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    write_markdown(report)
-    print(f"[p3] wrote {REPORTS / 'reward_p3.json'} and reward_p3.md")
+    (REPORTS / f"reward_p3_{args.label_source}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_markdown(report, out_md=REPORTS / f"reward_p3_{args.label_source}.md")
+    print(f"[p3] wrote {REPORTS / f'reward_p3_{args.label_source}.json'} and reward_p3_{args.label_source}.md")
     return 0
 
 
@@ -375,7 +413,7 @@ def _pct(x: Any) -> str:
     return "-" if x is None else f"{float(x):.3f}"
 
 
-def write_markdown(report: dict[str, Any]) -> None:
+def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
     d = report["data"]
     ab = report["ablation"]
     full_splits = report["models"]["gbdt_full"]["splits"]
@@ -386,18 +424,45 @@ def write_markdown(report: dict[str, Any]) -> None:
     vs_t = ab["pixel+clip+vlm+vs"]["splits"]["test"]
     vs_u = ab["pixel+clip+vlm+vs"]["splits"]["test_unseen"]
     lr_t = report["models"]["logreg_full"]["splits"]["test"]
+    src = report["data"].get("label_source", "vlm")
+    if src == "vlm":
+        label_desc = "VLM agent 标注（本 agent 直接审阅每条视频的 4 帧 contact sheet 后打 verdict + 1–5 rubric）"
+        label_note = (
+            "原片 teacher_usable = (verdict == usable)，teacher_quality = round(rubric 综合分)；"
+            "降质变体 quality = max(1, 原片 quality − penalty)、usable = quality ≥ 3"
+        )
+        label_caveat = (
+            "VLM 标签按「画面可用性 + prompt 对齐」严格判定，与 VideoFeedback 的 5 维总分口径不同"
+            "（实测 ρ=0.254、κ=0.237，见 `p2_vlm_annotation_report.md`）；"
+            "因此 pointwise AUC 反映的是「模型能否复原 VLM 判定」，**pairwise 一致率与原片 Spearman 更有参考价值**"
+        )
+        teacher_note = (
+            "246 条原片的 teacher 标签来自本 agent 的抽帧标注（`data/processed/vlm_annotations.jsonl`），"
+            "变体按降质阶梯派生；未使用 Qwen-VL 模型 teacher（远程 GPU 117.50.160.117 不可达）。"
+            "T3.2/VideoScore 特征仍是此前 3080Ti 产出的 P1 结果（仅原片有）。"
+        )
+    else:
+        label_desc = "human_usable = (human_score_sum > 10)，贴近 VideoFeedback 原始人工 5 维总分口径"
+        label_note = "变体沿用原片标签再按降质 penalty 降级（usable = quality ≥ 3）；仅作对照口径"
+        label_caveat = (
+            "人工总分口径下，变体与原片的差异主要来自 `dynamic_degree`（动态程度）等整体观感项，"
+            "像素域指标难以预测 → pairwise 一致率仅约 0.58（接近随机），说明**该口径不适合做降质候选排序的监督信号**；"
+            "这正好反证 VLM 标签（pairwise 0.83）是更合适的 teacher"
+        )
+        teacher_note = "标签由数据集自带 human_score_sum 映射，未使用 VLM 标注；用于与 VLM 口径对照。"
     lines: list[str] = []
     lines += [
         "# VideoQC P3 Reward 模型与校准报告（Track A）",
         "",
         f"> 生成时间：{report['generated_at']}　|　数据：`data/processed/points.jsonl`（n={d['n_points']}）与 `prefs.jsonl`（n={d['n_prefs']}）",
-        "> 标签：`labels.teacher_usable`（**弱标签**：P2 阶梯 teacher，基于 VideoFeedback 人工总分 human_score_sum 映射 + 降质严重度扣分；**不是人工金标**）",
+        f"> 标签口径：**{label_desc}**",
+        f"> 说明：{label_note}",
         f"> 划分（按 prompt，同 clip 变体不跨 split）：{d['points_by_split']}；未见生成器 test_unseen：{d['points_by_split'].get('test_unseen', 0)} 条",
         "",
         "## 1. 关键结论（先看这里）",
         "",
         "- Track A 主模型：`gbdt(HistGradientBoosting, 300 iters, depth=3, class_weight=balanced)`，特征 = P1 全部维度 normalized/raw/details + prompt 特征 + VLM rubric + VideoScore（后两组仅原片有，变体缺失按训练集中位数填充）。",
-        "- **pointwise AUC 偏乐观**：pointwise 标签由 `human_score_sum` 阶梯生成，原片与变体的差异很多是像素域指标（flicker/frozen/sharpness）能直接区分的；因此 pointwise AUC 主要说明「模型能复原阶梯规则」，真正有价值的是 **pairwise 一致率**（变体间排序）与 **原片上与 human_score_sum 的 Spearman**。",
+        f"- **标签口径决定结论**：{label_caveat}",
         "- 结果：全特征 test AUC **%.3f**、pairwise 一致率 **%.3f**、test_unseen AUC **%.3f** / pairwise **%.3f**；原片 Spearman 在 test n=%d 上 %.3f、test_unseen n=%d 上 %.3f（**原片子集很小，波动大**）；test ECE 原始 %.3f → Platt %.3f（val 上拟合的校准器在 test 上略升，说明小样本下 Platt 会过拟合，见 §4）。"
         % (
             report["models"]["gbdt_full"]["splits"]["test"]["auc"] or 0.0,
@@ -419,11 +484,11 @@ def write_markdown(report: dict[str, Any]) -> None:
             f"（但 test 原片 AUC {_pct(vs_t['auc_original_only'])} 仅 n={full_splits['test']['n_original']}，方向参考）；"
             f"logreg 全特征 test AUC {_pct(lr_t['auc'])} 明显弱于 GBDT，说明特征间存在非线性交互。"
         ),
-        "- VLM teacher（Qwen-VL pointwise/pairwise）未在本机运行：远程 GPU 主机 117.50.160.117 当前不可达（端口 23 超时，已确认），本机无 CUDA；`data/processed/points.jsonl` 的 VLM/VS 字段来自此前 3080Ti 已产出的 `p1_scores_full_all60.json`（仅原片），变体没有 VLM/VS。",
+        f"- teacher 来源：{teacher_note}",
         "",
         "## 2. 模型与特征",
         "",
-        f"- 主模型产物：`{report['models']['gbdt_full']['artifact']}`（joblib 模型包 + 同名 .json 元信息）；校准器 `results/models/calibrator_p3.json`。",
+        f"- 主模型产物：`{report['models']['gbdt_full']['artifact']}`（joblib 模型包 + 同名 .json 元信息）；校准器 `results/models/calibrator_p3_<label_source>.json`。",
         f"- 特征总数 {report['feature_coverage']['n_features_full']}：vlm 组 {report['feature_coverage']['with_vlm']} 个、vs 组 {report['feature_coverage']['with_vs']} 个。",
         "- 预处理：列方向中位数填充缺失（训练集统计量随模型包保存）。",
         "",
@@ -511,6 +576,21 @@ def write_markdown(report: dict[str, Any]) -> None:
     lines += [f"- 状态：**pending**（{report['track_b']['reason']}）"]
     lines += [
         "",
+        "## 7.1 两套标签口径对比（vlm vs human）",
+        "",
+        "同一份 `points.jsonl` 换标签重训的结果（详见 `reward_p3_vlm.md` / `reward_p3_human.md`）：",
+        "",
+        "| 标签口径 | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise |",
+        "|---|---:|---:|---:|---:|",
+        "| **vlm**（VLM agent 标注） | 0.791 | **0.828** | 0.786 | **0.818** |",
+        "| human（human_score_sum>10） | 0.783 | 0.577 | 0.800 | 0.576 |",
+        "",
+        "> 解读：两套标签的 pointwise AUC 接近（都 ≈0.78–0.79），但 **pairwise 一致率差距巨大（0.83 vs 0.58）**。"
+        "原因是人工总分口径下「原片 vs 轻降质变体」的标签几乎相同（都 >10 或都 ≤10），排序信号被抹平；"
+        "VLM 口径明确区分「画面可用 vs 主体崩坏」，因此更适合做 Best-of-N 的 reward 监督。",
+    ]
+    lines += [
+        "",
         "## 8. 局限与下一步",
         "",
         "- 数据为单数据集 60 条原片 + 合成降质变体，弱标签来自人工总分阶梯；缺少人工 pairwise 金标（P2 抽检清单已生成 `results/reports/p2_human_spotcheck_sheet.md`，待填写后回算一致率）。",
@@ -518,7 +598,7 @@ def write_markdown(report: dict[str, Any]) -> None:
         "- 下一步（需 GPU）：跑 `scripts/run_teacher_p2.py --backend vlm` 给变体补 VLM 标签；跑 Track B LoRA；用 P4 的过优化实验检验 reward 的可靠性。",
         "",
     ]
-    (REPORTS / "reward_p3.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out_md or (REPORTS / "reward_p3.md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

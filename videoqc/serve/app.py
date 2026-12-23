@@ -147,8 +147,12 @@ def create_app() -> Any:
         """返回 P3 reward 模型与校准器信息（若已产出）。"""
         root = Path(__file__).resolve().parents[2]
         out: dict[str, Any] = {"available": False}
-        meta = root / "results" / "models" / "reward_gbdt_p3.json"
-        cal = root / "results" / "models" / "calibrator_p3.json"
+        meta = root / "results" / "models" / "reward_gbdt_p3_vlm.json"
+        if not meta.exists():
+            meta = root / "results" / "models" / "reward_gbdt_p3.json"
+        cal = root / "results" / "models" / "calibrator_p3_vlm.json"
+        if not cal.exists():
+            cal = root / "results" / "models" / "calibrator_p3.json"
         if meta.exists():
             out["available"] = True
             out["model"] = json.loads(meta.read_text(encoding="utf-8"))

@@ -2,7 +2,7 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P0–P5 全链路跑通（2026-12-22）**。P1 指标层 60 条全量（含 Qwen3-VL + VideoScore gate）；P2 降质偏好数据 960 pointwise / 2852 pairwise；P3 特征融合 GBDT reward（test AUC **0.866** / 未见生成器 **0.827**，pairwise **0.796 / 0.754**）+ Platt/isotonic 校准；P4 Best-of-N 与过优化实验（compute-optimal N≈4 + 规则表）；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告。下一步：扩标、GPU 上补 VLM teacher / Track B QLoRA。
+> **当前状态：P0–P5 全链路跑通（2026-12-23 扩样 + VLM teacher）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet，246 条 verdict + 1–5 rubric 标注）；P3 特征融合 GBDT reward（test AUC **0.791** / 未见生成器 **0.786**，pairwise **0.828 / 0.818**）+ Platt/isotonic 校准 + 双标签口径对照；P4 Best-of-N（246×16 候选池，compute-optimal N≈4）+ reward hacking 实验 + 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告。剩余：GPU 恢复后跑 Track B QLoRA 与第三方 VLM teacher 交叉验证。
 
 ## 30 秒上手
 
@@ -22,7 +22,7 @@ curl -s localhost:8080/health | python -m json.tool
 python scripts/train_reward.py && python scripts/run_bon.py
 ```
 
-> 已有产出直接看：P3 [`results/reports/reward_p3.md`](results/reports/reward_p3.md)、P4 [`results/reports/bon.md`](results/reports/bon.md)、榜单 [`results/leaderboard.md`](results/leaderboard.md)、技术报告 [`docs/report.md`](docs/report.md)、规则表 [`docs/bon_rules.md`](docs/bon_rules.md)、数据卡 [`docs/dataset_card.md`](docs/dataset_card.md)。
+> 已有产出直接看：P3 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md)、P4 [`bon_vlm.md`](results/reports/bon_vlm.md)、VLM 标注 [`p2_vlm_annotation_report.md`](results/reports/p2_vlm_annotation_report.md)、榜单 [`results/leaderboard.md`](results/leaderboard.md)、技术报告 [`docs/report.md`](docs/report.md)、规则表 [`docs/bon_rules.md`](docs/bon_rules.md)、数据卡 [`docs/dataset_card.md`](docs/dataset_card.md)。
 
 ---
 
@@ -96,7 +96,7 @@ VIDEOQC_VLM_MODEL=/path/to/Qwen3-VL-8B-Instruct python scripts/run_vlm_dev.py --
 # 主评估管线默认关闭；run_p1_report.py --vlm-semantic / videoqc score --vlm / score_video(..., vlm=True) / export VIDEOQC_ENABLE_VLM=1 开启
 
 # 6) 测试（不依赖 GPU；skimage/scipy 缺失时相关用例自动跳过；T2/T3 与 T3.2 单测用 mock 无需模型权重）
-python -m pytest tests/  # 66 tests
+python -m pytest tests/  # 68 tests
 ```
 
 命令行概览：
@@ -260,7 +260,7 @@ videoqc/
 │   ├── run_teacher_p2.py              # P2：teacher 弱标签校验 + 10% 抽检清单（VLM 后端需 GPU）
 │   ├── train_reward.py                # P3：特征融合 GBDT + 消融 + 校准 -> reward_p3.{md,json}
 │   └── run_bon.py                     # P4：Best-of-N N–质量曲线 + 过优化 -> bon.{md,json} + 图 + docs/bon_rules.md
-├── tests/                # 不依赖 GPU 的单元测试（66 项；T2/T3、T3.2、VideoScore 单测用 mock）
+├── tests/                # 不依赖 GPU 的单元测试（68 项；T2/T3、T3.2、VideoScore 单测用 mock）
 ├── data/                 # raw（gitignore）/ processed/clips.jsonl（manifest 入库）
 └── results/              # reports/（P1 全链路 + reward_p3 + bon + p2_build_summary）+ figures/（BoN 曲线）+ models/（joblib gitignore，json 入 GI）+ leaderboard.md
 ```
@@ -271,9 +271,9 @@ videoqc/
 |---|---|---|
 | P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）；单篇精读见 `docs/papers/01_VBench.md` … `09_Qwen3-VL.md`） |
 | P1 | 指标层 + CLI + 报告 | 🟡 接近完成：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-4B 语义检测）+ **VideoScore-v1.1 fallback gate** 已跑完全量 **60 条**（[`p1_report_full_all60.md`](results/reports/p1_report_full_all60.md)）；v0.8 decision accept 32/retry 23/reject 5，binary accuracy 0.800、bad 召回 20/24；12 条争议样本已复核（[`dispute_review_v1.md`](results/reports/dispute_review_v1.md)）；T5 OCR 延后（60 条仅 1–2 条含文字）；`artifact_level` 确认不可用（已停止推导 `low_quality`）；剩余：扩标 ≥100 条 + 阈值校准 |
-| P2 | 偏好数据 + 标注规范 + teacher 标注 | ✅ 完成（CPU 档）：960 pointwise / 2852 pairwise（60×16 候选），按 prompt 划分 train 28/val 9/test 10 + 未见生成器 13 clip；`docs/dataset_card.md §3`。VLM teacher（Qwen-VL pointwise/pairwise）已实现但需 GPU → pending；10% 抽检清单 96 条待人工填 |
-| P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | 🟡 Track A 完成：GBDT test AUC 0.866 / unseen 0.827、pairwise 0.796/0.754、Platt/isotonic + ECE + 阈值；消融 4 组 + logreg 对照（[`reward_p3.md`](results/reports/reward_p3.md)）。Track B（Qwen-VL QLoRA）pending（GPU 不可达） |
-| P4 | Best-of-N + reward hacking 实验 | ✅ 完成：N∈{1,2,4,8,16} × 5 策略（random/clip_i/reward/reward_pixel/oracle）；compute-optimal N≈4；弱 reward 过优化拐点；规则表 [`docs/bon_rules.md`](docs/bon_rules.md)；报告 [`bon.md`](results/reports/bon.md) + 图。VLM reward 策略 pending（变体无 VLM 标） |
+| P2 | 偏好数据 + 标注规范 + teacher 标注 | ✅ 完成：原片扩到 **246 条**，**3936 pointwise / 17622 pairwise**（246×16）；**VLM teacher 全覆盖**（本 agent 逐张审阅 contact sheet，246 条 verdict+rubric 标注 → [`p2_vlm_annotation_report.md`](results/reports/p2_vlm_annotation_report.md)）；按 prompt 划分 train 1824/val 608/test 608 + 未见生成器 896；`docs/dataset_card.md §3` |
+| P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | 🟡 Track A 完成：**246 条原片 + 3936 候选 / 17622 偏好对**，GBDT test AUC **0.791** / unseen **0.786**、pairwise **0.828 / 0.818**、Platt/isotonic + ECE + 阈值；4 组消融 + logreg 对照；**双标签口径对照**（vlm vs human，见 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md) / [`reward_p3_human.md`](results/reports/reward_p3_human.md)）。Track B（Qwen-VL QLoRA）pending（GPU 不可达） |
+| P4 | Best-of-N + reward hacking 实验 | ✅ 完成：246 clip × 16 候选，N∈{1,2,4,8,16} × 5 策略（random/clip_i/reward/reward_pixel/oracle）；compute-optimal N≈4；弱 reward 过优化拐点；**human 口径下候选池无区分度（反证 VLM 标签必要性）**；规则表 [`docs/bon_rules.md`](docs/bon_rules.md)；报告 [`bon_vlm.md`](results/reports/bon_vlm.md) + 图 |
 | P5 | FastAPI/Gradio + 榜单 + 报告 | 🟡 完成：`serve/app.py`（FastAPI + 标准库兼容，/health、/v1/score、/v1/score/batch）、`gradio_app.py`、[`leaderboard.md`](results/leaderboard.md)、[`docs/report.md`](docs/report.md)；本机无 fastapi/gradio，仅用单测冒烟标准库 HTTP 服务 |
 
 ## 数据来源与许可

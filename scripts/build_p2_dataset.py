@@ -39,8 +39,11 @@ from videoqc.data.build_dataset import (  # noqa: E402
     catalog_map,
     count_by,
     ladder_labels,
+    load_vlm_annotations,
     mismatch_prompt_map,
     parent_quality_5,
+    rubric_composite,
+    vlm_labels,
 )
 
 PROCESSED = ROOT / "data" / "processed"
@@ -97,6 +100,17 @@ def _make_variant_video(clip: dict, variant: str, out_path: Path, fps: float, nu
     return True
 
 
+def _apply_labels(row: dict, clip: dict, ann: dict | None) -> dict:
+    """统一刷新标签（缓存命中时也要刷新，保证 VLM 标注更新后生效）。"""
+    penalty = int(row.get("penalty") or 0)
+    labels = vlm_labels(ann, penalty, human_score_sum=clip.get("human_score_sum"))
+    row["labels"] = labels
+    row["parent_quality"] = labels.get("parent_quality")
+    row["vlm_annotation"] = ann
+    row["human_score_sum"] = clip.get("human_score_sum")
+    return row
+
+
 def _score_one(task: dict) -> dict:
     """worker：生成变体视频（如需要）并跑 P1 打分，写缓存。"""
     clip = task["clip"]
@@ -106,7 +120,10 @@ def _score_one(task: dict) -> dict:
     cand_id = _cand_id(clip_id, variant)
     cache_path = CACHE_DIR / f"{cand_id}.json"
     if cache_path.exists():
-        return json.loads(cache_path.read_text(encoding="utf-8"))
+        row = json.loads(cache_path.read_text(encoding="utf-8"))
+        row = _apply_labels(row, clip, task.get("annotation"))
+        cache_path.write_text(json.dumps(row, ensure_ascii=False), encoding="utf-8")
+        return row
 
     from videoqc.pipeline import score_video
 
@@ -132,6 +149,8 @@ def _score_one(task: dict) -> dict:
     spec = catalog_map().get(variant)
     degrade_kind = "original" if spec is None else spec.kind
     penalty = 0 if spec is None else spec.penalty
+    ann = task.get("annotation")
+    labels = vlm_labels(ann, penalty, human_score_sum=clip.get("human_score_sum"))
     row = {
         "cand_id": cand_id,
         "clip_id": clip_id,
@@ -143,8 +162,9 @@ def _score_one(task: dict) -> dict:
         "source_model": clip.get("source_model"),
         "human_score_sum": clip.get("human_score_sum"),
         "human_scores": clip.get("human_scores"),
-        "parent_quality": parent_quality_5(clip.get("human_score_sum")),
-        "labels": ladder_labels(clip.get("human_score_sum"), penalty),
+        "parent_quality": labels.get("parent_quality"),
+        "labels": labels,
+        "vlm_annotation": ann,
         "report": report,
         "elapsed_s": round(time.time() - t0, 2),
     }
@@ -162,6 +182,8 @@ def main() -> int:
     ap.add_argument("--num-frames", type=int, default=16)
     ap.add_argument("--max-side", type=int, default=480)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--annotations", default="data/processed/vlm_annotations.jsonl",
+                    help="VLM 标注文件；存在则作为 teacher 主标签，缺失 clip 回退人工总分阶梯")
     args = ap.parse_args()
 
     from videoqc.io import probe_video
@@ -169,7 +191,9 @@ def main() -> int:
     clips = load_jsonl(ROOT / args.clips)
     if args.limit_clips > 0:
         clips = clips[: args.limit_clips]
-    print(f"[p2] clips={len(clips)}")
+    annotations = load_vlm_annotations(ROOT / args.annotations)
+    covered = sum(1 for c in clips if c["clip_id"] in annotations)
+    print(f"[p2] clips={len(clips)}  vlm_annotated={covered}  (fallback ladder for {len(clips) - covered})")
 
     splits = assign_splits(clips, seed=args.seed)
     mismatch = mismatch_prompt_map(clips, splits)
@@ -183,6 +207,7 @@ def main() -> int:
     for clip in clips:
         info = probe_video(ROOT / clip["video"])
         cid = clip["clip_id"]
+        ann = annotations.get(cid)
         for variant in variants:
             prompt = clip.get("prompt")
             if variant == "wrong_prompt":
@@ -192,6 +217,7 @@ def main() -> int:
                     "clip": clip,
                     "variant": variant,
                     "prompt": prompt,
+                    "annotation": ann,
                     "fps": info.get("fps") or 8.0,
                     "num_frames": args.num_frames,
                     "max_side": args.max_side,
@@ -238,6 +264,7 @@ def main() -> int:
             "human_usable": int((r["human_score_sum"] or 0) > 10),
             "parent_quality": r["parent_quality"],
             "labels": r["labels"],
+            "vlm_annotation": r.get("vlm_annotation"),
             "p1_decision": rep.get("decision"),
             "p1_heuristic_score": rep.get("score"),
             "p1_dims": {
@@ -259,11 +286,11 @@ def main() -> int:
     # 写盘（JSONL，第一条为 _note）
     notes = {
         "points": {
-            "_note": "VideoQC P2 pointwise 候选（原片+降质变体）；teacher 标签为 human_sum_ladder 弱标签；report 为 P1 报告；split 按 prompt 划分，source_model∈UNSEEN 进 test_unseen",
+            "_note": "VideoQC P2 pointwise 候选（原片+降质变体）；teacher 标签优先来自 VLM 标注（vlm_agent，agent 直接审阅抽帧），缺失时回退 human_sum_ladder 弱标签；report 为 P1 报告；split 按 prompt 划分，source_model∈UNSEEN 进 test_unseen",
             "_meta": {"n": len(points), "pool_size": POOL_SIZE, "seed": args.seed, "unseen_models": list(UNSEEN_GENERATOR_MODELS)},
         },
         "prefs": {
-            "_note": "VideoQC P2 pairwise 偏好对（同 clip 内原片 vs 变体、变体 vs 变体；teacher_quality 更高者为 winner；a/b 位置随机）；teacher=human_sum_ladder 弱标签",
+            "_note": "VideoQC P2 pairwise 偏好对（同 clip 内原片 vs 变体、变体 vs 变体；teacher_quality 更高者为 winner；a/b 位置随机）；teacher 优先 VLM 标注（vlm_agent），缺失时回退 human_sum_ladder",
             "_meta": {"n": len(prefs), "seed": args.seed},
         },
     }
@@ -306,8 +333,13 @@ def main() -> int:
             "teacher_quality": count_by([{"k": str(p["labels"]["teacher_quality"])} for p in points], "k"),
             "source": count_by([{"k": str(p["labels"]["teacher_source"])} for p in points], "k"),
         },
+        "vlm_verdict_dist": count_by(
+            [{"k": str((p.get("vlm_annotation") or {}).get("verdict"))} for p in points if p["variant"] == "original"],
+            "k",
+        ),
         "originals_with_vlm": sum(1 for p in points if p["vlm"] is not None),
         "originals_with_videoscore": sum(1 for p in points if p["videoscore_mean"] is not None),
+        "vlm_annotations_used": covered,
         "splits": splits,
     }
     SUMMARY_JSON.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,80 @@
+{
+  "n": 246,
+  "verdicts": {
+    "usable": 190,
+    "bad": 36,
+    "fixable": 20
+  },
+  "primary_labels": {
+    "low_quality": 30,
+    "subject_drift": 20,
+    "semantic_mismatch": 15,
+    "text_error": 3,
+    "flicker": 1
+  },
+  "secondary_labels": {
+    "low_quality": 37,
+    "text_error": 18,
+    "subject_drift": 18,
+    "semantic_mismatch": 16,
+    "frozen": 6
+  },
+  "spearman_vlm_composite_vs_human_sum": {
+    "rho": 0.2542,
+    "p": 5.52e-05,
+    "n": 246
+  },
+  "usable_agreement": {
+    "agreement": 0.6504,
+    "kappa": 0.2366,
+    "tp": 123,
+    "fp": 67,
+    "fn": 19,
+    "tn": 37,
+    "note": "正类 = usable；人工正类 = human_score_sum > 10"
+  },
+  "by_human_bucket": [
+    {
+      "bucket": "hs≤8",
+      "n": 45,
+      "usable": 20,
+      "fixable": 9,
+      "bad": 16
+    },
+    {
+      "bucket": "9–10",
+      "n": 59,
+      "usable": 47,
+      "fixable": 4,
+      "bad": 8
+    },
+    {
+      "bucket": "11–13",
+      "n": 87,
+      "usable": 80,
+      "fixable": 2,
+      "bad": 5
+    },
+    {
+      "bucket": "14–20",
+      "n": 55,
+      "usable": 43,
+      "fixable": 5,
+      "bad": 7
+    }
+  ],
+  "rubric_dim_mean": {
+    "prompt_alignment": 3.79,
+    "subject_consistency": 4.041,
+    "temporal_quality": 3.833,
+    "artifact_level": 2.837
+  },
+  "text_rendering_na": 216,
+  "quality_5_dist": {
+    "4": 156,
+    "3": 24,
+    "5": 27,
+    "2": 36,
+    "1": 3
+  }
+}

@@ -38,23 +38,37 @@
 
 ## 3. P2 偏好数据集：`videofeedback-p2-degrade-v1`
 
-> 2026-12-22 构建；脚本 `scripts/build_p2_dataset.py`、`videoqc/data/build_dataset.py`、`scripts/run_teacher_p2.py`；统计见 `results/reports/p2_build_summary.json`。
+> 2026-12-23 重建（原片扩到 246 条，teacher 换为 VLM 标注）；脚本 `scripts/build_p2_dataset.py`、`videoqc/data/build_dataset.py`、`scripts/make_contact_sheets.py`；统计见 `results/reports/p2_build_summary.json`。
+
+### 3.0 扩样与 VLM teacher（2026-12-23）
 
 | 项 | 内容 |
 |---|---|
-| 名称 | `videofeedback-p2-degrade-v1`（原片 60 + 降质变体 900） |
+| 原片扩充 | 60 → **246 条**（新增 186 条，`scripts/fetch_videofeedback_subset.py --n 200 --seed 7`，与旧 60 条并集去重，manifest `data/processed/clips_all.jsonl`）；11 个生成模型（新增 sora 7 条） |
+| VLM teacher | **本 agent 直接充当 VLM 标注员**：用 `scripts/make_contact_sheets.py` 把每条视频抽 4 帧拼成 contact sheet（每张 8–12 条），逐张审阅后按 `docs/annotation_guide.md` v2.0 打标 → `data/processed/vlm_annotations.jsonl`（246 条，无重复） |
+| 标注字段 | `verdict(usable/fixable/bad)`、`primary_labels/secondary_labels`、`rubric_scores`（prompt_alignment / subject_consistency / temporal_quality / text_rendering / artifact_level 1–5，artifact 反向）、`confidence`、`note`（含具体证据） |
+| 标注分布 | usable **190** / fixable **20** / bad **36**；失败标签：low_quality 30、subject_drift 20、semantic_mismatch 15、text_error 3、flicker 1 |
+| 与人工分一致性 | VLM 综合分 vs `human_score_sum`：Spearman **ρ=0.254**（n=246, p=5.5e-5）；usable 二分类一致率 **0.650**、Cohen's **κ=0.237** |
+| 差异解读（重要） | 67 条 `hs≤10` 但 VLM 判 usable：VideoFeedback 的 `dynamic_degree` 会显著拉低低  运动视频的总分，而这些画面本身干净可用；19 条 `hs>10` 但 VLM 判 fixable/bad：主要是主体漂移/语义错配（人工总分更看整体观感）。两者口径不同，**不视为标注错误**，报告里分别给出两套标签的模型结果 |
+| 标签合成规则 | `teacher_quality = round(rubric 综合分)`（正向 3 维均值 × 0.75 + (6−artifact) × 0.25）；原片 `teacher_usable = (verdict == usable)`；变体 `quality = max(1, 原片 quality − penalty)`、`usable = quality ≥ 3`；`teacher_source ∈ {vlm_agent, vlm_agent_ladder}`，无标注回退 `human_sum_ladder` |
+
+### 3.1 数据集规格
+
+| 项 | 内容 |
+|---|---|
+| 名称 | `videofeedback-p2-degrade-v1`（原片 246 + 降质变体 3690） |
 | 来源 | 原片同上（VideoFeedback，Apache-2.0）；变体由 `videoqc/data/degrade.py` 对原片做帧级可控降质得到（**不重新生成**） |
 | 变体目录（15 种） | `low_res_050/025/015`、`noise_10/20/30/40`、`truncate_075/050`、`shuffle_adj`、`shuffle_rnd1`、`frozen_030/050/070`、`wrong_prompt`（仅换 prompt 文本不改帧） |
 | 许可 | Apache-2.0（原片）+ 本项目自造变体（MIT） |
-| 样本量 | pointwise **960**（60 × 16，`data/processed/points.jsonl`）≥ 200 ✅；pairwise **2852**（原片 vs 变体 900 + 变体 vs 变体 1952，`data/processed/prefs.jsonl`）≥ 500 ✅ |
-| 划分 | 按 prompt（1 clip = 1 prompt，变体随 clip 不跨界）：train 28 / val 9 / test 10 clip（448/144/160 条）；**未见生成器** test_unseen 13 clip（208 条：fastsvd/hotshot/zs_576w/anidiff）。写于 `data/processed/splits.json` 与每行 `split` 字段 |
-| 标签（pointwise） | `labels = {parent_quality, teacher_quality(1–5), teacher_usable, teacher_penalty, teacher_source}`；`teacher_source=human_sum_ladder`：原片 quality = `human_score_sum` 粗映射（≥17→5、≥14→4、≥11→3、≥9→2、否则 1），变体 = `max(1, base - penalty)`。**弱标签，非人工金标** |
+| 样本量 | pointwise **3936**（246 × 16，`data/processed/points.jsonl`）；pairwise 见 `p2_build_summary.json`（原片 vs 变体 + 变体 vs 变体） |
+| 划分 | 按 prompt（1 clip = 1 prompt，变体随 clip 不跨界），train/val/test + **未见生成器** test_unseen（fastsvd/hotshot/zs_576w/anidiff）。具体条数见 `p2_build_summary.json` 的 `points_by_split`；写于 `data/processed/splits.json` 与每行 `split` 字段 |
+| 标签（pointwise） | `labels = {parent_quality, teacher_quality(1–5), teacher_usable, teacher_penalty, teacher_source, vlm_verdict, vlm_rubric_composite, vlm_primary_labels}`；teacher 优先 VLM 标注（见 §3.0），无标注回退 `human_sum_ladder`（≥17→5、≥14→4、≥11→3、≥9→2、否则 1） |
 | 标签（pairwise） | 同 clip 内 teacher_quality 更高者为 winner；a/b 位置随机交换（去位置捷径）；`pair_kind ∈ {original_vs_variant, variant_variant}` |
 | 特征/报告 | 每行带完整 P1 报告 `report`（像素域 T1/T4/T6 + CLIP T2.1/T3.1；原片另含此前 GPU 产出的 T3.2 VLM 与 VideoScore；变体无 VLM/VS） |
-| 视频文件 | `data/processed/p2_candidates/{clip_id}/{variant}.mp4`（**不入 git**；约 60×15 小文件）；缓存 `data/processed/p2_cache/` |
-| teacher 抽检 | 10% 分层抽样 **96 条** → `results/reports/p2_human_spotcheck_sheet.md`（待人工填写）；填完 `python scripts/run_teacher_p2.py --backend ladder --agreement data/processed/p2_human_spotcheck.jsonl` 回算一致率与 kappa |
-| 未做/局限 | Qwen-VL pointwise/pairwise teacher（`--backend vlm`）需 GPU，远程 3080Ti 当前不可达 → 未跑；标签因此是阶梯弱标签而非 VLM 共识；wrong_prompt 是全池唯一语义/元数据降质（仅 60 条），CLIP-I 对帧内降质区分力弱 |
-| 无 prompt 泄漏 | 划分以 clip_id（= prompt）为组；`wrong_prompt` 变体的错配 prompt 取自**同 split 内**另一 clip 的 prompt，未跨 split 引入其他 prompt 文本；`splits.json` 已固化，评测按 `split` 字段过滤 |
+| 视频文件 | `data/processed/p2_candidates/{clip_id}/{variant}.mp4`（**不入 git**）；缓存 `data/processed/p2_cache/`；抽帧拼图 `data/processed/sheets*/`（**不入 git**） |
+| teacher 抽检 | 早期 10% 分层抽样清单 96 条 → `results/reports/p2_human_spotcheck_sheet.md`（可继续人工复核）；VLM 标注本身即 246 条全覆盖 teacher |
+| 未做/局限 | 未用 Qwen-VL 模型跑 teacher（`run_teacher_p2.py --backend vlm` 需 GPU，远程 3080Ti 当前不可达）；改用本 agent 读抽帧标注，**非独立第三方标注**，存在单标注者偏置；`text_rendering` 对低分辨率抽帧不敏感（多处记 null） |
+| 无 prompt 泄漏 | 划分以 clip_id（= prompt）为组；`wrong_prompt` 变体的错配 prompt 取自**同 split 内**另一 clip 的 prompt，已脚本校验跨 split 泄漏 = 0；`splits.json` 已固化，评测按 `split` 字段过滤 |
 
 ## 4. 使用与合规
 
