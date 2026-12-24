@@ -15,8 +15,6 @@
   /health → {"status": "ok", "version": "0.1.0", "service": "videoqc", "metrics": [...]}
 """
 
-from __future__ import annotations
-
 import base64
 import json
 import tempfile
@@ -99,6 +97,29 @@ def score_batch_payload(payload: dict[str, Any], *, config_path: str | None = No
     return {"ok": True, "results": results, "n": len(results), "elapsed_s": round(time.time() - t0, 3)}
 
 
+def _make_score_request(base: Any) -> Any:
+    """构造 ScoreRequest（在调用处动态建类，字段注解直接给真实类型而非字符串）。"""
+
+    class ScoreRequest(base):
+        video_path: str | None = None
+        video_b64: str | None = None
+        prompt: str | None = None
+        vlm: bool | None = None
+        videoscore: bool | None = None
+        videoscore_mean: float | None = None
+
+    return ScoreRequest
+
+
+def _make_batch_request(base: Any, item_cls: Any) -> Any:
+    """构造 BatchRequest。items 用真实 list[item_cls] 而非字符串注解。"""
+
+    class BatchRequest(base):
+        items: list[item_cls]  # type: ignore[valid-type]
+
+    return BatchRequest
+
+
 def create_app() -> Any:
     """构建 FastAPI app（需要 `pip install fastapi`）。无 FastAPI 时抛 ImportError 并提示 fallback。"""
     try:
@@ -111,16 +132,10 @@ def create_app() -> Any:
             "无 FastAPI 环境可改用 `python -m videoqc.serve.app --http 8080`（标准库兼容服务）"
         ) from exc
 
-    class ScoreRequest(BaseModel):
-        video_path: str | None = None
-        video_b64: str | None = None
-        prompt: str | None = None
-        vlm: bool | None = None
-        videoscore: bool | None = None
-        videoscore_mean: float | None = None
-
-    class BatchRequest(BaseModel):
-        items: list[ScoreRequest]
+    # 注意：本文件顶部不能有 `from __future__ import annotations`——否则局部类的注解会变成
+    # 字符串，FastAPI 无法解析成请求体（会把 req 当 query 参数 → 所有请求 422）。
+    ScoreRequest = _make_score_request(BaseModel)
+    BatchRequest = _make_batch_request(BaseModel, ScoreRequest)
 
     app = FastAPI(title="VideoQC", version=__version__, description="视频生成质量评分与偏好奖励服务")
 
@@ -232,7 +247,16 @@ def main() -> int:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--http", action="store_true", help="强制用标准库 http.server（即使已安装 fastapi）")
+    ap.add_argument("--offline", action="store_true", default=True,
+                    help="强制 HF 离线（默认开）：避免服务在无网环境下卡在 CLIP 权重下载重试")
+    ap.add_argument("--allow-download", dest="offline", action="store_false",
+                    help="允许服务联网下载 CLIP/模型权重")
     args = ap.parse_args()
+    if args.offline:
+        import os
+
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
     if not args.http:
         try:
             import uvicorn

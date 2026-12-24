@@ -91,6 +91,27 @@ class TestServeApp(unittest.TestCase):
             app = create_app()
             self.assertIsNotNone(app)
 
+    def test_fastapi_request_body_is_parsed(self) -> None:
+        """回归：`/v1/score` 的请求体必须被识别为 body（曾因局部类注解变成字符串 → 恒 422）。"""
+        try:
+            import fastapi  # noqa: F401
+            from fastapi.testclient import TestClient
+        except ImportError:
+            self.skipTest("未安装 fastapi/httpx")
+        from videoqc.serve.app import create_app
+
+        client = TestClient(create_app())
+        # 空 body 应报 422（字段校验），但错误里必须指向 body 而非 query
+        r = client.post("/v1/score", json={})
+        self.assertEqual(r.status_code, 400)  # 缺 video_path → ValueError → 400
+        # 真实不存在的路径 → 400（而不是 422）
+        r2 = client.post("/v1/score", json={"video_path": "/nope/x.mp4", "prompt": "x"})
+        self.assertEqual(r2.status_code, 400)
+        # batch 同样必须解析 body
+        r3 = client.post("/v1/score/batch", json={"items": [{"video_path": "/nope/x.mp4"}]})
+        self.assertEqual(r3.status_code, 200)
+        self.assertFalse(r3.json()["results"][0]["ok"])
+
 
 class TestGradioFormat(unittest.TestCase):
     def test_format_report(self) -> None:

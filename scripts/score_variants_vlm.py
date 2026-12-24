@@ -52,6 +52,8 @@ def main() -> int:
     ap.add_argument("--splits", default="test,test_unseen")
     ap.add_argument("--variants", default="", help="逗号分隔变体名；默认全部（含 original）")
     ap.add_argument("--max-clips", type=int, default=0, help="每个 split 最多取多少个 clip（0=全部）")
+    ap.add_argument("--shard", type=int, default=0, help="当前分片编号（0-based），配合 --n-shards 并行加速")
+    ap.add_argument("--n-shards", type=int, default=1, help="总分片数；按 clip_id 取模分配，保证同 clip 的候选同片")
     ap.add_argument("--n-samples", type=int, default=1, help="采样次数（1 最快，3 最稳）")
     ap.add_argument("--max-frames", type=int, default=8)
     ap.add_argument("--out", default="results/reports/p4_variant_vlm.json")
@@ -79,6 +81,13 @@ def main() -> int:
             ids = ids[: args.max_clips]
         for cid in ids:
             tasks.extend(sorted(clips[cid], key=lambda x: x["variant"]))
+
+    # 分片：按 clip_id 排序后取模，保证同一 clip 的全部候选落在同一片
+    if args.n_shards > 1:
+        clip_ids = sorted({t["clip_id"] for t in tasks})
+        keep = {c for i, c in enumerate(clip_ids) if i % args.n_shards == args.shard}
+        tasks = [t for t in tasks if t["clip_id"] in keep]
+        print(f"[variants-vlm] shard {args.shard}/{args.n_shards} clips={len(keep)}", flush=True)
     print(f"[variants-vlm] clips={sum(len(v) for v in by_split.values())} tasks={len(tasks)}", flush=True)
 
     out_path = ROOT / args.out
