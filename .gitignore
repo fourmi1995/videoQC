@@ -131,3 +131,6 @@ data/processed/sheets2/
 !results/figures/bon_overopt_vlm.png
 !results/figures/bon_n_quality_human.png
 !results/figures/bon_overopt_human.png
+!data/processed/p2_human_spotcheck.jsonl
+!results/reports/p2_human_spotcheck_report.md
+data/processed/spotcheck_sheets/
