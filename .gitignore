@@ -86,6 +86,11 @@ hf_cache/
 !results/reports/p1_vlm_all60_artifactfix.json
 !results/reports/p1_scores_full_all60.json
 !results/reports/p1_report_full_all60.md
+!results/reports/p1_scores_all246.json
+!results/reports/p1_report_all246.md
+!results/reports/p2_teacher_crosscheck.json
+!results/reports/p2_teacher_crosscheck.md
+!results/reports/reward_p3_lora.json
 !results/reports/dispute_review_v1.md
 
 # P2/P3/P4/P5 产物白名单

@@ -1,0 +1,85 @@
+{
+  "p1_source": "results/reports/p1_scores_all246.json",
+  "annotations": "data/processed/vlm_annotations.jsonl",
+  "n_agent": 246,
+  "n_qwen": 244,
+  "n_common": 244,
+  "dimension_agreement": {
+    "prompt_alignment": {
+      "n": 243,
+      "rho": 0.4614,
+      "p": 0.0,
+      "agent_mean": 3.79,
+      "qwen_mean": 3.037,
+      "mean_abs_diff": 1.321
+    },
+    "subject_consistency": {
+      "n": 244,
+      "rho": 0.1433,
+      "p": 0.02521,
+      "agent_mean": 4.033,
+      "qwen_mean": 4.475,
+      "mean_abs_diff": 1.066
+    },
+    "temporal_quality": {
+      "n": 244,
+      "rho": 0.2151,
+      "p": 0.00072,
+      "agent_mean": 3.824,
+      "qwen_mean": 4.684,
+      "mean_abs_diff": 1.082
+    },
+    "artifact_level": {
+      "n": 244,
+      "rho": -0.208,
+      "p": 0.00108,
+      "agent_mean": 2.848,
+      "qwen_mean": 4.725,
+      "mean_abs_diff": 2.074
+    }
+  },
+  "usable_binary": {
+    "agent_rule": "verdict == usable",
+    "qwen_rule": "round(rubric_composite) >= 3",
+    "agreement": 0.7541,
+    "cohen_kappa": 0.2163,
+    "confusion": {
+      "tp": 167,
+      "fp": 39,
+      "fn": 21,
+      "tn": 17
+    }
+  },
+  "label_overlap": {
+    "flicker": {
+      "agent_pos": 1,
+      "qwen_pos": 9,
+      "both": 0,
+      "jaccard": 0.0
+    },
+    "subject_drift": {
+      "agent_pos": 38,
+      "qwen_pos": 27,
+      "both": 7,
+      "jaccard": 0.121
+    },
+    "semantic_mismatch": {
+      "agent_pos": 31,
+      "qwen_pos": 100,
+      "both": 22,
+      "jaccard": 0.202
+    },
+    "low_quality": {
+      "agent_pos": 67,
+      "qwen_pos": 0,
+      "both": 0,
+      "jaccard": 0.0
+    },
+    "text_error": {
+      "agent_pos": 20,
+      "qwen_pos": 12,
+      "both": 4,
+      "jaccard": 0.143
+    }
+  }
+}
