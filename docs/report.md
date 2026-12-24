@@ -5,7 +5,7 @@
 
 ## 1. 一句话结论
 
-VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.791** / 未见生成器 **0.786**，pairwise 一致率 **0.828 / 0.818**），并给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.577，反证 VLM 标签的必要性）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
+VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.754 / κ=0.216）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.804** / 未见生成器 **0.803**，pairwise 一致率 **0.852 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.585，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
 
 **边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方 Qwen-VL teacher 交叉验证（`run_teacher_p2.py --backend vlm`）与 P3 Track B（Qwen-VL QLoRA）需 GPU，因远程 3080Ti 主机当前不可达而 pending；VBench 只在 dev10（n=10）跑通。
 
@@ -120,7 +120,6 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 - 榜单 `results/leaderboard.md`；本机无 fastapi/gradio，未实际启动 FastAPI/Gradio UI。
 
 ### 5.5 第三方 VLM teacher 交叉验证（`results/reports/p2_teacher_crosscheck.md`）
-
 用 3080Ti 上 Qwen3-VL-4B 对 246 条原片跑出的 rubric 分（244 条解析成功），与 agent 标注在同一批 clip（244 条交集）上比对：
 
 | 维度 | n | Spearman ρ | agent 均值 | Qwen 均值 | 平均绝对差 |
@@ -133,6 +132,13 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 - usable 二分类一致率 **0.754**、Cohen's **κ=0.216**（agent `verdict==usable` vs Qwen `round(rubric_composite)>=3`）；
 - 解读：`prompt_alignment` 上二者中等正相关（0.46），说明「像不像 prompt」这一类判断可复现；`subject_consistency` / `temporal_quality` 弱正相关，`artifact_level` 甚至负相关（Qwen 侧该项严重饱和于 5，agent 会按实际伪影给 2–4），与 P1 dev10 观察一致；
 - 结论：agent 标注与第三方 VLM 在**主维度方向一致但尺度不同**，κ 偏低源于口径差异（严格/宽松）而非随机错误；P3/P4 主标签仍用 agent 标注，Qwen 结果作为交叉验证与 `+vlm` 特征来源。
+
+### 5.6 P3 Track B（Qwen3-VL-4B 4-bit QLoRA，`results/reports/reward_p3_lora.json`）
+
+- 配置：nf4 4-bit + LoRA r=8（q/k/v/o_proj）+ gradient checkpointing，pairwise Bradley-Terry loss（`-log σ(s_win − s_lose)`，s 为「1–5 分数 token 的期望值」），1200 训练对 × 1 epoch、梯度累积 4、lr=1e-4、每候选 8 帧；3080Ti 12GB 峰值显存 **6.0GB**，训练 2252s（约 38 分钟）；
+- 评估（test/test_unseen 原片 94 条，**不参与训练**）：test AUC **0.596**（n=38）、test_unseen AUC **0.610**（n=56）；
+- 解读：显著弱于 Track A（0.804），但**高于随机**，说明「4-bit QLoRA 小 VLM 直接学偏好」这条路在 12GB 卡上跑得通，只是 1200 对/1 epoch 的训练量远不足（常规需数万对 + 2–3 epoch）；Track B 的价值在于**不依赖任何手工指标**、端到端读帧 + prompt，可作为 Track A 在指标失效场景下的补充；
+- 产物：adapter `results/models/vlm_lora_p3/`（本机不存，远程训练生成）、指标 `results/reports/reward_p3_lora.json`。
 
 ## 6. 复现
 

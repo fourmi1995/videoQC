@@ -1,6 +1,6 @@
 # VideoQC P3 Reward 模型与校准报告（Track A）
 
-> 生成时间：2026-12-24 15:01:39　|　数据：`data/processed/points.jsonl`（n=3936）与 `prefs.jsonl`（n=17622）
+> 生成时间：2026-12-24 15:49:01　|　数据：`data/processed/points.jsonl`（n=3936）与 `prefs.jsonl`（n=17622）
 > 标签口径：**VLM agent 标注（本 agent 直接审阅每条视频的 4 帧 contact sheet 后打 verdict + 1–5 rubric）**
 > 说明：原片 teacher_usable = (verdict == usable)，teacher_quality = round(rubric 综合分)；降质变体 quality = max(1, 原片 quality − penalty)、usable = quality ≥ 3
 > 划分（按 prompt，同 clip 变体不跨 split）：{'train': 1824, 'val': 608, 'test': 608, 'test_unseen': 896}；未见生成器 test_unseen：896 条
@@ -11,7 +11,7 @@
 - **标签口径决定结论**：VLM 标签按「画面可用性 + prompt 对齐」严格判定，与 VideoFeedback 的 5 维总分口径不同（实测 ρ=0.254、κ=0.237，见 `p2_vlm_annotation_report.md`）；因此 pointwise AUC 反映的是「模型能否复原 VLM 判定」，**pairwise 一致率与原片 Spearman 更有参考价值**
 - 结果：全特征 test AUC **0.804**、pairwise 一致率 **0.852**、test_unseen AUC **0.802** / pairwise **0.845**；原片 Spearman 在 test n=38 上 0.167、test_unseen n=56 上 -0.004（**原片子集很小，波动大**）；test ECE 原始 0.114 → Platt 0.059（val 上拟合的校准器在 test 上略升，说明小样本下 Platt 会过拟合，见 §4）。
 - 消融：`pixel` 组是跨 split 最稳的底座（test AUC 0.752 / unseen 0.720）；加 `clip` 后 test AUC 0.787 / unseen 0.780；加 `vlm` 只提 test（n=38，噪声大），`+vs` 才让 test_unseen 原片 Spearman 跳到 -0.004（但 test 原片 AUC 0.492 仅 n=38，方向参考）；logreg 全特征 test AUC 0.738 明显弱于 GBDT，说明特征间存在非线性交互。
-- teacher 来源：246 条原片的 teacher 标签来自本 agent 的抽帧标注（`data/processed/vlm_annotations.jsonl`），变体按降质阶梯派生；未使用 Qwen-VL 模型 teacher（远程 GPU 117.50.160.117 不可达）。T3.2/VideoScore 特征仍是此前 3080Ti 产出的 P1 结果（仅原片有）。
+- teacher 来源：246 条原片的 teacher 标签来自本 agent 的抽帧标注（`data/processed/vlm_annotations.jsonl`），变体按降质阶梯派生；第三方 Qwen3-VL 的交叉验证见 `p2_teacher_crosscheck.md`。T3.2/VideoScore 特征来自 3080Ti 远程主机对全部 246 条原片的 P1 全量结果（`p1_scores_all246.json`，覆盖 244/246 与 242/246），变体仍无该两类特征。
 
 ## 2. 模型与特征
 
@@ -92,9 +92,18 @@
 | 14 | `T1.2_mag_mean` | pixel | 0.00332 | 0.00151 |
 | 15 | `VS_VQ` | vs | 0.00234 | 0.00209 |
 
-## 7. Track B（Qwen-VL LoRA）
+## 7. Track B（Qwen3-VL 4-bit QLoRA）
 
-- 状态：**pending**（Qwen-VL 2B/4-bit QLoRA 需 GPU（RTX 3080Ti 远程主机当前不可达；本机 macOS 无 CUDA 且未安装 torch/transformers/peft/bitsandbytes 于主环境））
+- 模型：`/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct`，4-bit nf4 + LoRA r=8，pairwise Bradley-Terry 目标，训练对 1200 条 × 1 epoch，梯度累积 4、lr=0.0001、每候选 8 帧
+- 评估样本：test / test_unseen 原片共 94 条
+
+| split | n | AUC（1–5 期望分作为正类分数） |
+|---|---:|---:|
+| test | 38 | 0.5958 |
+| test_unseen | 56 | 0.6101 |
+
+- 产物：adapter `results/models/vlm_lora_p3`，指标 `results/reports/reward_p3_lora.json`
+- 对比 Track A（GBDT 全特征）：Track B 不依赖手工指标，直接读帧 + prompt；1 epoch / 1200 对的训练量远小于常规做法，主要用于验证「小 VLM 可在 12GB 卡上做 reward 微调」这条路线可行。
 
 ## 7.1 两套标签口径对比（vlm vs human）
 

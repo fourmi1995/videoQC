@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 15:01:39",
+  "generated_at": "2026-12-24 15:49:01",
   "data": {
     "n_points": 3936,
     "n_prefs": 17622,
@@ -593,7 +593,7 @@
         "prompt_has_motion_hint",
         "prompt_has_human_hint"
       ],
-      "train_s": 4.69,
+      "train_s": 3.57,
       "splits": {
         "train": {
           "n": 1824,
@@ -1160,7 +1160,7 @@
         "prompt_has_motion_hint",
         "prompt_has_human_hint"
       ],
-      "train_s": 0.79,
+      "train_s": 0.73,
       "splits": {
         "train": {
           "n": 1824,
@@ -1742,7 +1742,7 @@
         "prompt_has_motion_hint",
         "prompt_has_human_hint"
       ],
-      "train_s": 0.82,
+      "train_s": 0.75,
       "splits": {
         "train": {
           "n": 1824,
@@ -2331,7 +2331,7 @@
         "prompt_has_motion_hint",
         "prompt_has_human_hint"
       ],
-      "train_s": 0.8,
+      "train_s": 0.76,
       "splits": {
         "train": {
           "n": 1824,
@@ -2846,8 +2846,31 @@
     }
   },
   "track_b": {
-    "status": "pending",
-    "reason": "Qwen-VL 2B/4-bit QLoRA 需 GPU（RTX 3080Ti 远程主机当前不可达；本机 macOS 无 CUDA 且未安装 torch/transformers/peft/bitsandbytes 于主环境）"
+    "status": "done",
+    "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+    "adapter": "results/models/vlm_lora_p3",
+    "config": {
+      "epochs": 1,
+      "max_pairs": 1200,
+      "lora_r": 8,
+      "accum": 4,
+      "lr": 0.0001,
+      "max_frames": 8
+    },
+    "n_scored": 94,
+    "splits": {
+      "test": {
+        "n": 38,
+        "auc": 0.5958,
+        "label_pos_rate": 0.7895
+      },
+      "test_unseen": {
+        "n": 56,
+        "auc": 0.6101,
+        "label_pos_rate": 0.8036
+      }
+    },
+    "report": "results/reports/reward_p3_lora.json"
   },
   "decision": {
     "accept_threshold": 0.5,

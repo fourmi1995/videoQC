@@ -180,6 +180,27 @@ class PairwiseScorer:
             return float((p * weights).sum().item())
 
 
+def _auc(y: list[int], s: list[float]) -> float:
+    """秩和法 AUC（避免依赖 sklearn，远程 GPU 环境可能没装）。"""
+    pairs = sorted(zip(s, y))
+    ranks = [0.0] * len(pairs)
+    i = 0
+    while i < len(pairs):
+        j = i
+        while j + 1 < len(pairs) and pairs[j + 1][0] == pairs[i][0]:
+            j += 1
+        avg = (i + j) / 2 + 1
+        for k in range(i, j + 1):
+            ranks[k] = avg
+        i = j + 1
+    pos = sum(1 for _, label in pairs if label == 1)
+    neg = len(pairs) - pos
+    if pos == 0 or neg == 0:
+        return None
+    rank_sum_pos = sum(r for r, (_, label) in zip(ranks, pairs) if label == 1)
+    return round((rank_sum_pos - pos * (pos + 1) / 2) / (pos * neg), 4)
+
+
 def bt_loss(scorer: PairwiseScorer, frames_w, frames_l, prompt: str):
     """Bradley-Terry 损失：-log sigmoid(E[s_w] - E[s_l])。"""
     torch = scorer.torch
@@ -317,11 +338,10 @@ def main() -> int:
         if len(sub) < 2 or len({r["label"] for r in sub}) < 2:
             report["splits"][split] = {"n": len(sub), "auc": None}
             continue
-        from sklearn.metrics import roc_auc_score
-
         report["splits"][split] = {
             "n": len(sub),
-            "auc": round(float(roc_auc_score([r["label"] for r in sub], [r["score"] for r in sub])), 4),
+            "auc": _auc([r["label"] for r in sub], [r["score"] for r in sub]),
+            "label_pos_rate": round(sum(r["label"] for r in sub) / len(sub), 4),
         }
 
     REPORTS.mkdir(parents=True, exist_ok=True)
