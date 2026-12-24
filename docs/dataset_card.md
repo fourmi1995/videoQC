@@ -52,6 +52,7 @@
 | 第三方交叉验证 | 3080Ti 上 Qwen3-VL-4B 对全部原片跑 rubric（**246/246 成功**），与 agent 标注在 246 条交集上：usable 一致率 **0.756**、Cohen's **κ=0.218**；分维度 ρ：prompt_alignment **0.461**（n=243）、temporal_quality 0.218、subject_consistency 0.146、artifact_level **−0.210**（Qwen 该项严重饱和于 5）。详见 `results/reports/p2_teacher_crosscheck.md` |
 | P1 全链路（GPU） | 246 条原片全部跑过 Qwen3-VL-4B rubric + VideoScore-v1.1（4841s）：VLM 成功 **246**、VideoScore 成功 **246**（缺口已补齐；其中 2 条源数据无 prompt，只评画面三维）；VideoScore mean vs `human_score_sum` ρ=**0.785**。产物 `results/reports/p1_scores_all246.json`（入库）与逐条缓存 `p1_cache/`（不入库） |
 | 差异解读（重要） | 67 条 `hs≤10` 但 VLM 判 usable：VideoFeedback 的 `dynamic_degree` 会显著拉低低  运动视频的总分，而这些画面本身干净可用；19 条 `hs>10` 但 VLM 判 fixable/bad：主要是主体漂移/语义错配（人工总分更看整体观感）。两者口径不同，**不视为标注错误**，报告里分别给出两套标签的模型结果 |
+| 变体侧 VLM 特征 | 3080Ti 对 **全部 3936 个候选**（246×16）逐个跑 Qwen3-VL-4B rubric（两路分片并行，约 3.5s/条），经 `scripts/inject_variant_vlm.py` 写回 P2 缓存 → `points.jsonl` 的 VLM 特征覆盖 **3936/3936**（原片 246 + 变体 3690）。产物 `results/reports/p4_variant_vlm_full.json`（n=3936，error=0） |
 | 标签合成规则 | `teacher_quality = round(rubric 综合分)`（正向 3 维均值 × 0.75 + (6−artifact) × 0.25）；原片 `teacher_usable = (verdict == usable)`；变体 `quality = max(1, 原片 quality − penalty)`、`usable = quality ≥ 3`；`teacher_source ∈ {vlm_agent, vlm_agent_ladder}`，无标注回退 `human_sum_ladder` |
 
 ### 3.1 数据集规格

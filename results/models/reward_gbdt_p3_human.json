@@ -75,7 +75,7 @@
   "n_train": 1824,
   "n_features": 62,
   "train_metrics": {
-    "test_auc": 0.7765,
-    "test_unseen_auc": 0.7854
+    "test_auc": 0.7807,
+    "test_unseen_auc": 0.8012
   }
 }

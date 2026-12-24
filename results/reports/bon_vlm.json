@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 15:03:22",
+  "generated_at": "2026-12-25 01:58:59",
   "label_source": "vlm",
   "model_full": "results/models/reward_gbdt_p3_vlm.joblib",
   "model_pixel_groups": [
@@ -33,31 +33,31 @@
             "random": {
               "mean_quality": 1.7745,
               "usable_rate": 0.254,
-              "mean_reward": 0.3201,
+              "mean_reward": 0.3211,
               "n": 19680
             },
             "clip_i": {
               "mean_quality": 1.7745,
               "usable_rate": 0.254,
-              "mean_reward": 0.3201,
+              "mean_reward": 0.3211,
               "n": 19680
             },
             "reward": {
               "mean_quality": 1.7745,
               "usable_rate": 0.254,
-              "mean_reward": 0.3201,
+              "mean_reward": 0.3211,
               "n": 19680
             },
             "reward_pixel": {
               "mean_quality": 1.7745,
               "usable_rate": 0.254,
-              "mean_reward": 0.3201,
+              "mean_reward": 0.3211,
               "n": 19680
             },
             "oracle": {
               "mean_quality": 1.7745,
               "usable_rate": 0.254,
-              "mean_reward": 0.3201,
+              "mean_reward": 0.3211,
               "n": 19680
             }
           },
@@ -65,31 +65,31 @@
             "random": {
               "mean_quality": 1.7828,
               "usable_rate": 0.2554,
-              "mean_reward": 0.3207,
+              "mean_reward": 0.3217,
               "n": 19680
             },
             "clip_i": {
               "mean_quality": 1.8425,
               "usable_rate": 0.276,
-              "mean_reward": 0.3402,
+              "mean_reward": 0.3412,
               "n": 19680
             },
             "reward": {
-              "mean_quality": 2.174,
-              "usable_rate": 0.4114,
-              "mean_reward": 0.4779,
+              "mean_quality": 2.173,
+              "usable_rate": 0.4117,
+              "mean_reward": 0.4778,
               "n": 19680
             },
             "reward_pixel": {
               "mean_quality": 2.1099,
               "usable_rate": 0.3994,
-              "mean_reward": 0.4579,
+              "mean_reward": 0.4568,
               "n": 19680
             },
             "oracle": {
               "mean_quality": 2.2642,
               "usable_rate": 0.4326,
-              "mean_reward": 0.4205,
+              "mean_reward": 0.4208,
               "n": 19680
             }
           },
@@ -97,31 +97,31 @@
             "random": {
               "mean_quality": 1.7763,
               "usable_rate": 0.254,
-              "mean_reward": 0.3198,
+              "mean_reward": 0.3212,
               "n": 19680
             },
             "clip_i": {
               "mean_quality": 1.7688,
               "usable_rate": 0.2421,
-              "mean_reward": 0.3127,
+              "mean_reward": 0.3128,
               "n": 19680
             },
             "reward": {
-              "mean_quality": 2.5673,
-              "usable_rate": 0.5808,
-              "mean_reward": 0.6238,
+              "mean_quality": 2.5626,
+              "usable_rate": 0.5789,
+              "mean_reward": 0.6215,
               "n": 19680
             },
             "reward_pixel": {
               "mean_quality": 2.3581,
               "usable_rate": 0.5355,
-              "mean_reward": 0.5717,
+              "mean_reward": 0.5672,
               "n": 19680
             },
             "oracle": {
               "mean_quality": 2.756,
               "usable_rate": 0.6302,
-              "mean_reward": 0.5426,
+              "mean_reward": 0.5418,
               "n": 19680
             }
           },
@@ -129,31 +129,31 @@
             "random": {
               "mean_quality": 1.7724,
               "usable_rate": 0.2532,
-              "mean_reward": 0.3169,
+              "mean_reward": 0.3183,
               "n": 19680
             },
             "clip_i": {
               "mean_quality": 1.724,
               "usable_rate": 0.2197,
-              "mean_reward": 0.2778,
+              "mean_reward": 0.278,
               "n": 19680
             },
             "reward": {
-              "mean_quality": 2.9528,
-              "usable_rate": 0.7103,
-              "mean_reward": 0.7354,
+              "mean_quality": 2.9484,
+              "usable_rate": 0.7064,
+              "mean_reward": 0.7323,
               "n": 19680
             },
             "reward_pixel": {
               "mean_quality": 2.5012,
               "usable_rate": 0.6309,
-              "mean_reward": 0.6472,
+              "mean_reward": 0.6402,
               "n": 19680
             },
             "oracle": {
               "mean_quality": 3.1825,
               "usable_rate": 0.7508,
-              "mean_reward": 0.6545,
+              "mean_reward": 0.6537,
               "n": 19680
             }
           },
@@ -161,31 +161,31 @@
             "random": {
               "mean_quality": 1.7886,
               "usable_rate": 0.2561,
-              "mean_reward": 0.3431,
+              "mean_reward": 0.3433,
               "n": 246
             },
             "clip_i": {
               "mean_quality": 1.7683,
               "usable_rate": 0.2358,
-              "mean_reward": 0.2664,
+              "mean_reward": 0.2652,
               "n": 246
             },
             "reward": {
-              "mean_quality": 3.248,
-              "usable_rate": 0.7602,
-              "mean_reward": 0.8081,
+              "mean_quality": 3.2398,
+              "usable_rate": 0.7642,
+              "mean_reward": 0.8048,
               "n": 246
             },
             "reward_pixel": {
               "mean_quality": 2.561,
               "usable_rate": 0.6748,
-              "mean_reward": 0.7243,
+              "mean_reward": 0.7177,
               "n": 246
             },
             "oracle": {
               "mean_quality": 3.6829,
               "usable_rate": 0.7724,
-              "mean_reward": 0.7498,
+              "mean_reward": 0.7542,
               "n": 246
             }
           }
@@ -198,31 +198,31 @@
             "random": {
               "mean_quality": 1.7531,
               "usable_rate": 0.247,
-              "mean_reward": 0.3401,
+              "mean_reward": 0.3399,
               "n": 9120
             },
             "clip_i": {
               "mean_quality": 1.7531,
               "usable_rate": 0.247,
-              "mean_reward": 0.3401,
+              "mean_reward": 0.3399,
               "n": 9120
             },
             "reward": {
               "mean_quality": 1.7531,
               "usable_rate": 0.247,
-              "mean_reward": 0.3401,
+              "mean_reward": 0.3399,
               "n": 9120
             },
             "reward_pixel": {
               "mean_quality": 1.7531,
               "usable_rate": 0.247,
-              "mean_reward": 0.3401,
+              "mean_reward": 0.3399,
               "n": 9120
             },
             "oracle": {
               "mean_quality": 1.7531,
               "usable_rate": 0.247,
-              "mean_reward": 0.3401,
+              "mean_reward": 0.3399,
               "n": 9120
             }
           },
@@ -230,31 +230,31 @@
             "random": {
               "mean_quality": 1.7522,
               "usable_rate": 0.2466,
-              "mean_reward": 0.3414,
+              "mean_reward": 0.342,
               "n": 9120
             },
             "clip_i": {
               "mean_quality": 1.8337,
               "usable_rate": 0.274,
-              "mean_reward": 0.3633,
+              "mean_reward": 0.3619,
               "n": 9120
             },
             "reward": {
-              "mean_quality": 2.155,
-              "usable_rate": 0.4128,
-              "mean_reward": 0.5024,
+              "mean_quality": 2.1571,
+              "usable_rate": 0.4133,
+              "mean_reward": 0.5014,
               "n": 9120
             },
             "reward_pixel": {
               "mean_quality": 2.1035,
               "usable_rate": 0.4065,
-              "mean_reward": 0.4858,
+              "mean_reward": 0.4842,
               "n": 9120
             },
             "oracle": {
               "mean_quality": 2.2193,
               "usable_rate": 0.4213,
-              "mean_reward": 0.4525,
+              "mean_reward": 0.4517,
               "n": 9120
             }
           },
@@ -262,31 +262,31 @@
             "random": {
               "mean_quality": 1.7396,
               "usable_rate": 0.241,
-              "mean_reward": 0.3391,
+              "mean_reward": 0.3392,
               "n": 9120
             },
             "clip_i": {
               "mean_quality": 1.7879,
               "usable_rate": 0.2532,
-              "mean_reward": 0.3396,
+              "mean_reward": 0.3388,
               "n": 9120
             },
             "reward": {
-              "mean_quality": 2.5707,
-              "usable_rate": 0.5977,
-              "mean_reward": 0.6552,
+              "mean_quality": 2.5746,
+              "usable_rate": 0.598,
+              "mean_reward": 0.6527,
               "n": 9120
             },
             "reward_pixel": {
               "mean_quality": 2.4032,
               "usable_rate": 0.5789,
-              "mean_reward": 0.6138,
+              "mean_reward": 0.609,
               "n": 9120
             },
             "oracle": {
               "mean_quality": 2.7067,
               "usable_rate": 0.6143,
-              "mean_reward": 0.5889,
+              "mean_reward": 0.5866,
               "n": 9120
             }
           },
@@ -300,25 +300,25 @@
             "clip_i": {
               "mean_quality": 1.7374,
               "usable_rate": 0.2327,
-              "mean_reward": 0.3063,
+              "mean_reward": 0.3068,
               "n": 9120
             },
             "reward": {
-              "mean_quality": 2.9367,
-              "usable_rate": 0.7247,
-              "mean_reward": 0.7575,
+              "mean_quality": 2.9433,
+              "usable_rate": 0.7239,
+              "mean_reward": 0.7537,
               "n": 9120
             },
             "reward_pixel": {
               "mean_quality": 2.5715,
               "usable_rate": 0.6945,
-              "mean_reward": 0.6941,
+              "mean_reward": 0.6865,
               "n": 9120
             },
             "oracle": {
               "mean_quality": 3.1166,
               "usable_rate": 0.7315,
-              "mean_reward": 0.6922,
+              "mean_reward": 0.69,
               "n": 9120
             }
           },
@@ -326,31 +326,31 @@
             "random": {
               "mean_quality": 1.8333,
               "usable_rate": 0.2895,
-              "mean_reward": 0.3657,
+              "mean_reward": 0.3632,
               "n": 114
             },
             "clip_i": {
               "mean_quality": 1.7982,
               "usable_rate": 0.2544,
-              "mean_reward": 0.3041,
+              "mean_reward": 0.3044,
               "n": 114
             },
             "reward": {
-              "mean_quality": 3.2105,
+              "mean_quality": 3.2018,
               "usable_rate": 0.7544,
-              "mean_reward": 0.8147,
+              "mean_reward": 0.8104,
               "n": 114
             },
             "reward_pixel": {
               "mean_quality": 2.614,
               "usable_rate": 0.7368,
-              "mean_reward": 0.7657,
+              "mean_reward": 0.7558,
               "n": 114
             },
             "oracle": {
               "mean_quality": 3.6228,
               "usable_rate": 0.7456,
-              "mean_reward": 0.7654,
+              "mean_reward": 0.7688,
               "n": 114
             }
           }
@@ -363,31 +363,31 @@
             "random": {
               "mean_quality": 1.8016,
               "usable_rate": 0.2622,
-              "mean_reward": 0.3256,
+              "mean_reward": 0.3278,
               "n": 3040
             },
             "clip_i": {
               "mean_quality": 1.8016,
               "usable_rate": 0.2622,
-              "mean_reward": 0.3256,
+              "mean_reward": 0.3278,
               "n": 3040
             },
             "reward": {
               "mean_quality": 1.8016,
               "usable_rate": 0.2622,
-              "mean_reward": 0.3256,
+              "mean_reward": 0.3278,
               "n": 3040
             },
             "reward_pixel": {
               "mean_quality": 1.8016,
               "usable_rate": 0.2622,
-              "mean_reward": 0.3256,
+              "mean_reward": 0.3278,
               "n": 3040
             },
             "oracle": {
               "mean_quality": 1.8016,
               "usable_rate": 0.2622,
-              "mean_reward": 0.3256,
+              "mean_reward": 0.3278,
               "n": 3040
             }
           },
@@ -395,31 +395,31 @@
             "random": {
               "mean_quality": 1.8033,
               "usable_rate": 0.2645,
-              "mean_reward": 0.315,
+              "mean_reward": 0.3178,
               "n": 3040
             },
             "clip_i": {
               "mean_quality": 1.8625,
               "usable_rate": 0.2944,
-              "mean_reward": 0.3435,
+              "mean_reward": 0.345,
               "n": 3040
             },
             "reward": {
-              "mean_quality": 2.1812,
-              "usable_rate": 0.4155,
-              "mean_reward": 0.4788,
+              "mean_quality": 2.172,
+              "usable_rate": 0.4118,
+              "mean_reward": 0.4779,
               "n": 3040
             },
             "reward_pixel": {
               "mean_quality": 2.1007,
               "usable_rate": 0.3961,
-              "mean_reward": 0.4549,
+              "mean_reward": 0.4538,
               "n": 3040
             },
             "oracle": {
               "mean_quality": 2.2793,
               "usable_rate": 0.4424,
-              "mean_reward": 0.4104,
+              "mean_reward": 0.411,
               "n": 3040
             }
           },
@@ -427,31 +427,31 @@
             "random": {
               "mean_quality": 1.799,
               "usable_rate": 0.2694,
-              "mean_reward": 0.3263,
+              "mean_reward": 0.3271,
               "n": 3040
             },
             "clip_i": {
               "mean_quality": 1.7655,
               "usable_rate": 0.2493,
-              "mean_reward": 0.325,
+              "mean_reward": 0.3227,
               "n": 3040
             },
             "reward": {
-              "mean_quality": 2.5586,
-              "usable_rate": 0.5789,
-              "mean_reward": 0.6447,
+              "mean_quality": 2.5434,
+              "usable_rate": 0.5714,
+              "mean_reward": 0.6365,
               "n": 3040
             },
             "reward_pixel": {
               "mean_quality": 2.3138,
               "usable_rate": 0.5247,
-              "mean_reward": 0.5768,
+              "mean_reward": 0.5672,
               "n": 3040
             },
             "oracle": {
               "mean_quality": 2.7783,
               "usable_rate": 0.65,
-              "mean_reward": 0.5435,
+              "mean_reward": 0.5386,
               "n": 3040
             }
           },
@@ -459,31 +459,31 @@
             "random": {
               "mean_quality": 1.8309,
               "usable_rate": 0.278,
-              "mean_reward": 0.336,
+              "mean_reward": 0.3364,
               "n": 3040
             },
             "clip_i": {
               "mean_quality": 1.7312,
               "usable_rate": 0.226,
-              "mean_reward": 0.3041,
+              "mean_reward": 0.3004,
               "n": 3040
             },
             "reward": {
-              "mean_quality": 2.9053,
-              "usable_rate": 0.7046,
-              "mean_reward": 0.7734,
+              "mean_quality": 2.9178,
+              "usable_rate": 0.7099,
+              "mean_reward": 0.7579,
               "n": 3040
             },
             "reward_pixel": {
               "mean_quality": 2.4743,
               "usable_rate": 0.6303,
-              "mean_reward": 0.6714,
+              "mean_reward": 0.6574,
               "n": 3040
             },
             "oracle": {
               "mean_quality": 3.2122,
               "usable_rate": 0.7671,
-              "mean_reward": 0.6581,
+              "mean_reward": 0.6555,
               "n": 3040
             }
           },
@@ -491,31 +491,31 @@
             "random": {
               "mean_quality": 1.8684,
               "usable_rate": 0.3421,
-              "mean_reward": 0.3193,
+              "mean_reward": 0.332,
               "n": 38
             },
             "clip_i": {
               "mean_quality": 1.7895,
               "usable_rate": 0.2632,
-              "mean_reward": 0.2991,
+              "mean_reward": 0.2925,
               "n": 38
             },
             "reward": {
-              "mean_quality": 3.1579,
-              "usable_rate": 0.7632,
-              "mean_reward": 0.8482,
+              "mean_quality": 3.1842,
+              "usable_rate": 0.7895,
+              "mean_reward": 0.8327,
               "n": 38
             },
             "reward_pixel": {
               "mean_quality": 2.6053,
               "usable_rate": 0.7105,
-              "mean_reward": 0.7738,
+              "mean_reward": 0.764,
               "n": 38
             },
             "oracle": {
               "mean_quality": 3.7105,
               "usable_rate": 0.7895,
-              "mean_reward": 0.7676,
+              "mean_reward": 0.7643,
               "n": 38
             }
           }
@@ -528,31 +528,31 @@
             "random": {
               "mean_quality": 1.7842,
               "usable_rate": 0.2493,
-              "mean_reward": 0.3247,
+              "mean_reward": 0.3384,
               "n": 3040
             },
             "clip_i": {
               "mean_quality": 1.7842,
               "usable_rate": 0.2493,
-              "mean_reward": 0.3247,
+              "mean_reward": 0.3384,
               "n": 3040
             },
             "reward": {
               "mean_quality": 1.7842,
               "usable_rate": 0.2493,
-              "mean_reward": 0.3247,
+              "mean_reward": 0.3384,
               "n": 3040
             },
             "reward_pixel": {
               "mean_quality": 1.7842,
               "usable_rate": 0.2493,
-              "mean_reward": 0.3247,
+              "mean_reward": 0.3384,
               "n": 3040
             },
             "oracle": {
               "mean_quality": 1.7842,
               "usable_rate": 0.2493,
-              "mean_reward": 0.3247,
+              "mean_reward": 0.3384,
               "n": 3040
             }
           },
@@ -560,31 +560,31 @@
             "random": {
               "mean_quality": 1.797,
               "usable_rate": 0.2572,
-              "mean_reward": 0.338,
+              "mean_reward": 0.3492,
               "n": 3040
             },
             "clip_i": {
               "mean_quality": 1.7928,
               "usable_rate": 0.2493,
-              "mean_reward": 0.3419,
+              "mean_reward": 0.3532,
               "n": 3040
             },
             "reward": {
               "mean_quality": 2.1247,
-              "usable_rate": 0.3809,
-              "mean_reward": 0.4905,
+              "usable_rate": 0.3816,
+              "mean_reward": 0.5059,
               "n": 3040
             },
             "reward_pixel": {
               "mean_quality": 2.0572,
               "usable_rate": 0.3635,
-              "mean_reward": 0.4659,
+              "mean_reward": 0.4789,
               "n": 3040
             },
             "oracle": {
               "mean_quality": 2.2375,
               "usable_rate": 0.4135,
-              "mean_reward": 0.4158,
+              "mean_reward": 0.4307,
               "n": 3040
             }
           },
@@ -592,31 +592,31 @@
             "random": {
               "mean_quality": 1.7937,
               "usable_rate": 0.2516,
-              "mean_reward": 0.3249,
+              "mean_reward": 0.3364,
               "n": 3040
             },
             "clip_i": {
               "mean_quality": 1.7122,
               "usable_rate": 0.2151,
-              "mean_reward": 0.3015,
+              "mean_reward": 0.3118,
               "n": 3040
             },
             "reward": {
-              "mean_quality": 2.5207,
-              "usable_rate": 0.5336,
-              "mean_reward": 0.649,
+              "mean_quality": 2.5224,
+              "usable_rate": 0.5316,
+              "mean_reward": 0.6664,
               "n": 3040
             },
             "reward_pixel": {
               "mean_quality": 2.3099,
               "usable_rate": 0.4776,
-              "mean_reward": 0.5824,
+              "mean_reward": 0.5929,
               "n": 3040
             },
             "oracle": {
               "mean_quality": 2.7461,
               "usable_rate": 0.6128,
-              "mean_reward": 0.5398,
+              "mean_reward": 0.5592,
               "n": 3040
             }
           },
@@ -624,31 +624,31 @@
             "random": {
               "mean_quality": 1.7799,
               "usable_rate": 0.249,
-              "mean_reward": 0.3233,
+              "mean_reward": 0.3361,
               "n": 3040
             },
             "clip_i": {
               "mean_quality": 1.6595,
               "usable_rate": 0.1908,
-              "mean_reward": 0.2498,
+              "mean_reward": 0.2597,
               "n": 3040
             },
             "reward": {
-              "mean_quality": 2.8789,
-              "usable_rate": 0.6474,
-              "mean_reward": 0.7587,
+              "mean_quality": 2.8885,
+              "usable_rate": 0.6418,
+              "mean_reward": 0.7791,
               "n": 3040
             },
             "reward_pixel": {
               "mean_quality": 2.4553,
               "usable_rate": 0.5566,
-              "mean_reward": 0.6637,
+              "mean_reward": 0.6707,
               "n": 3040
             },
             "oracle": {
               "mean_quality": 3.1845,
               "usable_rate": 0.7464,
-              "mean_reward": 0.6491,
+              "mean_reward": 0.6775,
               "n": 3040
             }
           },
@@ -656,31 +656,31 @@
             "random": {
               "mean_quality": 1.8421,
               "usable_rate": 0.3158,
-              "mean_reward": 0.3243,
+              "mean_reward": 0.3436,
               "n": 38
             },
             "clip_i": {
               "mean_quality": 1.6053,
               "usable_rate": 0.1579,
-              "mean_reward": 0.2016,
+              "mean_reward": 0.21,
               "n": 38
             },
             "reward": {
               "mean_quality": 3.0789,
               "usable_rate": 0.6842,
-              "mean_reward": 0.8219,
+              "mean_reward": 0.8424,
               "n": 38
             },
             "reward_pixel": {
               "mean_quality": 2.6053,
               "usable_rate": 0.6316,
-              "mean_reward": 0.7669,
+              "mean_reward": 0.7718,
               "n": 38
             },
             "oracle": {
               "mean_quality": 3.6842,
               "usable_rate": 0.7895,
-              "mean_reward": 0.7532,
+              "mean_reward": 0.7967,
               "n": 38
             }
           }
@@ -693,31 +693,31 @@
             "random": {
               "mean_quality": 1.8344,
               "usable_rate": 0.2757,
-              "mean_reward": 0.2724,
+              "mean_reward": 0.2679,
               "n": 4480
             },
             "clip_i": {
               "mean_quality": 1.8344,
               "usable_rate": 0.2757,
-              "mean_reward": 0.2724,
+              "mean_reward": 0.2679,
               "n": 4480
             },
             "reward": {
               "mean_quality": 1.8344,
               "usable_rate": 0.2757,
-              "mean_reward": 0.2724,
+              "mean_reward": 0.2679,
               "n": 4480
             },
             "reward_pixel": {
               "mean_quality": 1.8344,
               "usable_rate": 0.2757,
-              "mean_reward": 0.2724,
+              "mean_reward": 0.2679,
               "n": 4480
             },
             "oracle": {
               "mean_quality": 1.8344,
               "usable_rate": 0.2757,
-              "mean_reward": 0.2724,
+              "mean_reward": 0.2679,
               "n": 4480
             }
           },
@@ -725,31 +725,31 @@
             "random": {
               "mean_quality": 1.8364,
               "usable_rate": 0.2786,
-              "mean_reward": 0.2716,
+              "mean_reward": 0.2671,
               "n": 4480
             },
             "clip_i": {
               "mean_quality": 1.8362,
               "usable_rate": 0.2757,
-              "mean_reward": 0.2742,
+              "mean_reward": 0.2712,
               "n": 4480
             },
             "reward": {
-              "mean_quality": 2.2132,
+              "mean_quality": 2.2138,
               "usable_rate": 0.427,
-              "mean_reward": 0.407,
+              "mean_reward": 0.4001,
               "n": 4480
             },
             "reward_pixel": {
               "mean_quality": 2.1252,
               "usable_rate": 0.4013,
-              "mean_reward": 0.3878,
+              "mean_reward": 0.3791,
               "n": 4480
             },
             "oracle": {
               "mean_quality": 2.3346,
               "usable_rate": 0.4652,
-              "mean_reward": 0.3507,
+              "mean_reward": 0.3455,
               "n": 4480
             }
           },
@@ -757,31 +757,31 @@
             "random": {
               "mean_quality": 1.8194,
               "usable_rate": 0.2679,
-              "mean_reward": 0.2683,
+              "mean_reward": 0.2633,
               "n": 4480
             },
             "clip_i": {
               "mean_quality": 1.7786,
               "usable_rate": 0.2444,
-              "mean_reward": 0.2588,
+              "mean_reward": 0.2542,
               "n": 4480
             },
             "reward": {
-              "mean_quality": 2.6132,
-              "usable_rate": 0.5804,
-              "mean_reward": 0.5381,
+              "mean_quality": 2.6022,
+              "usable_rate": 0.5759,
+              "mean_reward": 0.529,
               "n": 4480
             },
             "reward_pixel": {
               "mean_quality": 2.3194,
               "usable_rate": 0.4926,
-              "mean_reward": 0.471,
+              "mean_reward": 0.4592,
               "n": 4480
             },
             "oracle": {
               "mean_quality": 2.8623,
               "usable_rate": 0.6714,
-              "mean_reward": 0.4624,
+              "mean_reward": 0.4527,
               "n": 4480
             }
           },
@@ -789,31 +789,31 @@
             "random": {
               "mean_quality": 1.831,
               "usable_rate": 0.2714,
-              "mean_reward": 0.2741,
+              "mean_reward": 0.2694,
               "n": 4480
             },
             "clip_i": {
               "mean_quality": 1.7592,
               "usable_rate": 0.2219,
-              "mean_reward": 0.2266,
+              "mean_reward": 0.2207,
               "n": 4480
             },
             "reward": {
-              "mean_quality": 3.0096,
-              "usable_rate": 0.7105,
-              "mean_reward": 0.65,
+              "mean_quality": 2.9781,
+              "usable_rate": 0.7018,
+              "mean_reward": 0.6398,
               "n": 4480
             },
             "reward_pixel": {
               "mean_quality": 2.3962,
               "usable_rate": 0.5467,
-              "mean_reward": 0.5281,
+              "mean_reward": 0.5162,
               "n": 4480
             },
             "oracle": {
               "mean_quality": 3.275,
               "usable_rate": 0.7846,
-              "mean_reward": 0.5747,
+              "mean_reward": 0.56,
               "n": 4480
             }
           },
@@ -821,31 +821,31 @@
             "random": {
               "mean_quality": 1.8214,
               "usable_rate": 0.1964,
-              "mean_reward": 0.2588,
+              "mean_reward": 0.2561,
               "n": 56
             },
             "clip_i": {
               "mean_quality": 1.8036,
               "usable_rate": 0.2321,
-              "mean_reward": 0.2114,
+              "mean_reward": 0.2041,
               "n": 56
             },
             "reward": {
-              "mean_quality": 3.5,
+              "mean_quality": 3.4643,
               "usable_rate": 0.8214,
-              "mean_reward": 0.7579,
+              "mean_reward": 0.7489,
               "n": 56
             },
             "reward_pixel": {
               "mean_quality": 2.3929,
               "usable_rate": 0.5536,
-              "mean_reward": 0.5775,
+              "mean_reward": 0.5718,
               "n": 56
             },
             "oracle": {
               "mean_quality": 3.7857,
               "usable_rate": 0.8036,
-              "mean_reward": 0.7039,
+              "mean_reward": 0.6891,
               "n": 56
             }
           }
@@ -858,97 +858,97 @@
       "reward": [
         {
           "k": 1,
-          "mean_reward": 0.8081,
-          "mean_quality": 3.248,
-          "usable_rate": 0.7602
+          "mean_reward": 0.8048,
+          "mean_quality": 3.2398,
+          "usable_rate": 0.7642
         },
         {
           "k": 2,
-          "mean_reward": 0.7626,
-          "mean_quality": 3.0081,
-          "usable_rate": 0.7276
+          "mean_reward": 0.7603,
+          "mean_quality": 3.0122,
+          "usable_rate": 0.7195
         },
         {
           "k": 3,
-          "mean_reward": 0.7208,
-          "mean_quality": 2.8767,
-          "usable_rate": 0.7087
+          "mean_reward": 0.717,
+          "mean_quality": 2.8848,
+          "usable_rate": 0.7073
         },
         {
           "k": 4,
-          "mean_reward": 0.6853,
-          "mean_quality": 2.7825,
-          "usable_rate": 0.6829
+          "mean_reward": 0.6814,
+          "mean_quality": 2.7591,
+          "usable_rate": 0.6738
         },
         {
           "k": 5,
-          "mean_reward": 0.6527,
-          "mean_quality": 2.6325,
+          "mean_reward": 0.6495,
+          "mean_quality": 2.6301,
           "usable_rate": 0.6268
         },
         {
           "k": 6,
-          "mean_reward": 0.6182,
-          "mean_quality": 2.5,
-          "usable_rate": 0.5718
+          "mean_reward": 0.6163,
+          "mean_quality": 2.5034,
+          "usable_rate": 0.5738
         },
         {
           "k": 7,
-          "mean_reward": 0.5808,
-          "mean_quality": 2.3885,
-          "usable_rate": 0.5215
+          "mean_reward": 0.5796,
+          "mean_quality": 2.3914,
+          "usable_rate": 0.5232
         },
         {
           "k": 8,
-          "mean_reward": 0.5424,
-          "mean_quality": 2.2917,
-          "usable_rate": 0.4721
+          "mean_reward": 0.5418,
+          "mean_quality": 2.2942,
+          "usable_rate": 0.471
         },
         {
           "k": 9,
-          "mean_reward": 0.5067,
-          "mean_quality": 2.2091,
-          "usable_rate": 0.4313
+          "mean_reward": 0.5064,
+          "mean_quality": 2.2069,
+          "usable_rate": 0.4318
         },
         {
           "k": 10,
-          "mean_reward": 0.4742,
-          "mean_quality": 2.1423,
-          "usable_rate": 0.3972
+          "mean_reward": 0.4745,
+          "mean_quality": 2.1415,
+          "usable_rate": 0.398
         },
         {
           "k": 11,
-          "mean_reward": 0.4442,
-          "mean_quality": 2.0761,
-          "usable_rate": 0.3655
+          "mean_reward": 0.445,
+          "mean_quality": 2.0728,
+          "usable_rate": 0.3659
         },
         {
           "k": 12,
-          "mean_reward": 0.4161,
-          "mean_quality": 2.0112,
-          "usable_rate": 0.3377
+          "mean_reward": 0.4171,
+          "mean_quality": 2.0142,
+          "usable_rate": 0.3381
         },
         {
           "k": 13,
-          "mean_reward": 0.3893,
-          "mean_quality": 1.9493,
-          "usable_rate": 0.3127
+          "mean_reward": 0.3905,
+          "mean_quality": 1.9497,
+          "usable_rate": 0.3133
         },
         {
           "k": 14,
-          "mean_reward": 0.3643,
-          "mean_quality": 1.8897,
-          "usable_rate": 0.2909
+          "mean_reward": 0.3656,
+          "mean_quality": 1.8888,
+          "usable_rate": 0.2912
         },
         {
           "k": 15,
-          "mean_reward": 0.3408,
-          "mean_quality": 1.8309,
+          "mean_reward": 0.342,
+          "mean_quality": 1.8304,
           "usable_rate": 0.2718
         },
         {
           "k": 16,
-          "mean_reward": 0.3198,
+          "mean_reward": 0.321,
           "mean_quality": 1.779,
           "usable_rate": 0.2548
         }
@@ -1059,10 +1059,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.978694,
+        "chosen_reward": 0.975209,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6276,
+        "reward_gain": 0.6105,
         "quality_gain": 2.125
       },
       {
@@ -1071,10 +1071,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.898698,
+        "chosen_reward": 0.917743,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5644,
+        "reward_gain": 0.5108,
         "quality_gain": 2.125
       },
       {
@@ -1083,10 +1083,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.974499,
+        "chosen_reward": 0.982088,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5435,
+        "reward_gain": 0.6102,
         "quality_gain": 2.125
       },
       {
@@ -1095,10 +1095,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.963121,
+        "chosen_reward": 0.972331,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5591,
+        "reward_gain": 0.5606,
         "quality_gain": 2.125
       },
       {
@@ -1107,10 +1107,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.978972,
+        "chosen_reward": 0.9769,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.535,
+        "reward_gain": 0.5219,
         "quality_gain": 2.125
       },
       {
@@ -1119,10 +1119,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.917876,
+        "chosen_reward": 0.940793,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4691,
+        "reward_gain": 0.5204,
         "quality_gain": 2.125
       },
       {
@@ -1131,35 +1131,35 @@
         "chosen_variant": "noise_10",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.783272,
+        "chosen_reward": 0.728256,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.5334,
+        "reward_gain": 0.5015,
         "quality_gain": 0.625
       },
       {
         "clip_id": "vf_test_0001386",
         "split": "test",
-        "chosen_variant": "shuffle_rnd1",
-        "chosen_quality": 1,
-        "chosen_usable": 0,
-        "chosen_reward": 0.578789,
+        "chosen_variant": "noise_10",
+        "chosen_quality": 3,
+        "chosen_usable": 1,
+        "chosen_reward": 0.574421,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.3919,
-        "quality_gain": -0.875
+        "reward_gain": 0.398,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_0001608",
         "split": "test",
-        "chosen_variant": "original",
-        "chosen_quality": 5,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.972,
+        "chosen_reward": 0.944763,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5122,
-        "quality_gain": 2.375
+        "reward_gain": 0.4777,
+        "quality_gain": 1.375
       },
       {
         "clip_id": "vf_test_0001611",
@@ -1167,10 +1167,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.921983,
+        "chosen_reward": 0.937318,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5213,
+        "reward_gain": 0.515,
         "quality_gain": 2.125
       },
       {
@@ -1179,10 +1179,10 @@
         "chosen_variant": "original",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.822143,
+        "chosen_reward": 0.838749,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5635,
+        "reward_gain": 0.5706,
         "quality_gain": 0.9375
       },
       {
@@ -1191,10 +1191,10 @@
         "chosen_variant": "original",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.845131,
+        "chosen_reward": 0.853227,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5606,
+        "reward_gain": 0.5981,
         "quality_gain": 0.9375
       },
       {
@@ -1203,23 +1203,23 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.845529,
+        "chosen_reward": 0.855485,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.7159,
+        "reward_gain": 0.7109,
         "quality_gain": 1.625
       },
       {
         "clip_id": "vf_test_0002425",
         "split": "train",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.952553,
+        "chosen_reward": 0.940016,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5144,
-        "quality_gain": 2.125
+        "reward_gain": 0.4881,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_0002588",
@@ -1227,10 +1227,10 @@
         "chosen_variant": "noise_10",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.631313,
+        "chosen_reward": 0.55934,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4652,
+        "reward_gain": 0.3864,
         "quality_gain": -0.0625
       },
       {
@@ -1239,10 +1239,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.96661,
+        "chosen_reward": 0.968339,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4488,
+        "reward_gain": 0.4507,
         "quality_gain": 2.375
       },
       {
@@ -1251,35 +1251,35 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.521946,
+        "chosen_reward": 0.434331,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.401,
+        "reward_gain": 0.3115,
         "quality_gain": -0.0625
       },
       {
         "clip_id": "vf_test_0002738",
         "split": "val",
-        "chosen_variant": "truncate_075",
+        "chosen_variant": "noise_10",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.800913,
+        "chosen_reward": 0.808338,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5025,
+        "reward_gain": 0.5881,
         "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_0003021",
         "split": "train",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.95284,
+        "chosen_reward": 0.933433,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5241,
-        "quality_gain": 2.125
+        "reward_gain": 0.4774,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_0003746",
@@ -1287,23 +1287,23 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.940968,
+        "chosen_reward": 0.96108,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5793,
+        "reward_gain": 0.6106,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_0004059",
         "split": "val",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "noise_10",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.865153,
+        "chosen_reward": 0.855724,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5617,
-        "quality_gain": 2.125
+        "reward_gain": 0.5394,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_0004282",
@@ -1311,10 +1311,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.955705,
+        "chosen_reward": 0.965753,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6071,
+        "reward_gain": 0.6272,
         "quality_gain": 2.125
       },
       {
@@ -1323,10 +1323,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.91829,
+        "chosen_reward": 0.949528,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4982,
+        "reward_gain": 0.5055,
         "quality_gain": 2.125
       },
       {
@@ -1335,10 +1335,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.915946,
+        "chosen_reward": 0.916982,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6007,
+        "reward_gain": 0.5878,
         "quality_gain": 2.125
       },
       {
@@ -1347,10 +1347,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.966848,
+        "chosen_reward": 0.977372,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5127,
+        "reward_gain": 0.5444,
         "quality_gain": 2.125
       },
       {
@@ -1359,23 +1359,23 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.966846,
+        "chosen_reward": 0.955809,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5623,
+        "reward_gain": 0.5377,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_0005799",
         "split": "test",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.853435,
+        "chosen_reward": 0.796364,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4801,
-        "quality_gain": 2.125
+        "reward_gain": 0.4635,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_0006269",
@@ -1383,10 +1383,10 @@
         "chosen_variant": "noise_20",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.091518,
+        "chosen_reward": 0.136586,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.0675,
+        "reward_gain": 0.1143,
         "quality_gain": -0.0625
       },
       {
@@ -1395,10 +1395,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.498248,
+        "chosen_reward": 0.65909,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4219,
+        "reward_gain": 0.5546,
         "quality_gain": 2.125
       },
       {
@@ -1407,10 +1407,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.951097,
+        "chosen_reward": 0.959824,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4974,
+        "reward_gain": 0.4844,
         "quality_gain": 2.125
       },
       {
@@ -1419,10 +1419,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.385442,
+        "chosen_reward": 0.401969,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.2683,
+        "reward_gain": 0.312,
         "quality_gain": -0.0625
       },
       {
@@ -1431,23 +1431,23 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.924787,
+        "chosen_reward": 0.885454,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5949,
+        "reward_gain": 0.6111,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_1000471",
         "split": "train",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.946923,
+        "chosen_reward": 0.939995,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5422,
-        "quality_gain": 2.125
+        "reward_gain": 0.5495,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_1000744",
@@ -1455,10 +1455,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.941509,
+        "chosen_reward": 0.933114,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5404,
+        "reward_gain": 0.5327,
         "quality_gain": 1.125
       },
       {
@@ -1467,10 +1467,10 @@
         "chosen_variant": "low_res_025",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.823383,
+        "chosen_reward": 0.803886,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5152,
+        "reward_gain": 0.4916,
         "quality_gain": 0.375
       },
       {
@@ -1479,10 +1479,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.874639,
+        "chosen_reward": 0.888393,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5313,
+        "reward_gain": 0.5329,
         "quality_gain": 1.125
       },
       {
@@ -1491,10 +1491,10 @@
         "chosen_variant": "frozen_030",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.709768,
+        "chosen_reward": 0.63559,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4431,
+        "reward_gain": 0.3825,
         "quality_gain": 0.625
       },
       {
@@ -1503,23 +1503,23 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.951959,
+        "chosen_reward": 0.952493,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5995,
+        "reward_gain": 0.6086,
         "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_1001356",
         "split": "train",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 3,
+        "chosen_variant": "original",
+        "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.94726,
+        "chosen_reward": 0.953749,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5733,
-        "quality_gain": 1.125
+        "reward_gain": 0.5797,
+        "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_1001366",
@@ -1527,10 +1527,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.880066,
+        "chosen_reward": 0.903602,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5694,
+        "reward_gain": 0.5584,
         "quality_gain": 1.125
       },
       {
@@ -1539,10 +1539,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.911226,
+        "chosen_reward": 0.921601,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6118,
+        "reward_gain": 0.6092,
         "quality_gain": 2.125
       },
       {
@@ -1551,10 +1551,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.964189,
+        "chosen_reward": 0.971161,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5584,
+        "reward_gain": 0.5553,
         "quality_gain": 1.125
       },
       {
@@ -1563,10 +1563,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.459512,
+        "chosen_reward": 0.496441,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.3415,
+        "reward_gain": 0.3626,
         "quality_gain": -0.0625
       },
       {
@@ -1575,10 +1575,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.929073,
+        "chosen_reward": 0.908477,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.25,
-        "reward_gain": 0.5687,
+        "reward_gain": 0.5532,
         "quality_gain": 1.125
       },
       {
@@ -1587,10 +1587,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.608218,
+        "chosen_reward": 0.608449,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4201,
+        "reward_gain": 0.4129,
         "quality_gain": 0.625
       },
       {
@@ -1599,10 +1599,10 @@
         "chosen_variant": "low_res_025",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.914159,
+        "chosen_reward": 0.905306,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.6321,
+        "reward_gain": 0.6249,
         "quality_gain": -0.0625
       },
       {
@@ -1611,10 +1611,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.937735,
+        "chosen_reward": 0.929583,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5525,
+        "reward_gain": 0.5386,
         "quality_gain": 2.125
       },
       {
@@ -1623,10 +1623,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.921905,
+        "chosen_reward": 0.912491,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5503,
+        "reward_gain": 0.5668,
         "quality_gain": -0.0625
       },
       {
@@ -1635,10 +1635,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.949562,
+        "chosen_reward": 0.957912,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5625,
+        "reward_gain": 0.5732,
         "quality_gain": 2.125
       },
       {
@@ -1647,10 +1647,10 @@
         "chosen_variant": "low_res_050",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.6446,
+        "chosen_reward": 0.681039,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4816,
+        "reward_gain": 0.5018,
         "quality_gain": 1.125
       },
       {
@@ -1659,10 +1659,10 @@
         "chosen_variant": "low_res_050",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.655242,
+        "chosen_reward": 0.615464,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4936,
+        "reward_gain": 0.434,
         "quality_gain": 1.375
       },
       {
@@ -1671,10 +1671,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.927868,
+        "chosen_reward": 0.918289,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5941,
+        "reward_gain": 0.5816,
         "quality_gain": 2.125
       },
       {
@@ -1683,10 +1683,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.532693,
+        "chosen_reward": 0.632607,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.371,
+        "reward_gain": 0.4445,
         "quality_gain": -0.0625
       },
       {
@@ -1695,10 +1695,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.945736,
+        "chosen_reward": 0.953153,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6065,
+        "reward_gain": 0.6025,
         "quality_gain": 1.125
       },
       {
@@ -1707,23 +1707,23 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.831143,
+        "chosen_reward": 0.825996,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4563,
+        "reward_gain": 0.4541,
         "quality_gain": 1.375
       },
       {
         "clip_id": "vf_test_1005423",
         "split": "test",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 3,
+        "chosen_variant": "original",
+        "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.902286,
+        "chosen_reward": 0.901397,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5422,
-        "quality_gain": 1.125
+        "reward_gain": 0.5495,
+        "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_1006633",
@@ -1731,23 +1731,23 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.924324,
+        "chosen_reward": 0.945079,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5506,
+        "reward_gain": 0.5235,
         "quality_gain": 1.375
       },
       {
         "clip_id": "vf_test_1006820",
         "split": "test",
-        "chosen_variant": "low_res_050",
-        "chosen_quality": 3,
-        "chosen_usable": 1,
-        "chosen_reward": 0.656962,
+        "chosen_variant": "low_res_025",
+        "chosen_quality": 2,
+        "chosen_usable": 0,
+        "chosen_reward": 0.721535,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5108,
-        "quality_gain": 1.125
+        "reward_gain": 0.5568,
+        "quality_gain": 0.125
       },
       {
         "clip_id": "vf_test_1006943",
@@ -1755,10 +1755,10 @@
         "chosen_variant": "low_res_025",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.14487,
+        "chosen_reward": 0.115007,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.1184,
+        "reward_gain": 0.0961,
         "quality_gain": -0.375
       },
       {
@@ -1767,23 +1767,23 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.978691,
+        "chosen_reward": 0.976816,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5183,
+        "reward_gain": 0.501,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_2000225",
         "split": "train",
-        "chosen_variant": "low_res_025",
-        "chosen_quality": 1,
+        "chosen_variant": "original",
+        "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.46807,
+        "chosen_reward": 0.433071,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.2701,
-        "quality_gain": -0.0625
+        "reward_gain": 0.2463,
+        "quality_gain": 0.9375
       },
       {
         "clip_id": "vf_test_2000380",
@@ -1791,10 +1791,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.986173,
+        "chosen_reward": 0.989154,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.531,
+        "reward_gain": 0.5298,
         "quality_gain": 2.125
       },
       {
@@ -1803,10 +1803,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.952989,
+        "chosen_reward": 0.970385,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4873,
+        "reward_gain": 0.5198,
         "quality_gain": 2.125
       },
       {
@@ -1815,23 +1815,23 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.977465,
+        "chosen_reward": 0.986224,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4843,
+        "reward_gain": 0.4868,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_2000791",
         "split": "train",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.95571,
+        "chosen_reward": 0.942889,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4912,
-        "quality_gain": 2.125
+        "reward_gain": 0.466,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_2000980",
@@ -1839,10 +1839,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.971106,
+        "chosen_reward": 0.981148,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4592,
+        "reward_gain": 0.4584,
         "quality_gain": 2.375
       },
       {
@@ -1851,10 +1851,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.985277,
+        "chosen_reward": 0.98413,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4265,
+        "reward_gain": 0.4341,
         "quality_gain": 2.375
       },
       {
@@ -1863,10 +1863,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.992581,
+        "chosen_reward": 0.993547,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5355,
+        "reward_gain": 0.5065,
         "quality_gain": 2.125
       },
       {
@@ -1875,10 +1875,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.946181,
+        "chosen_reward": 0.959802,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5101,
+        "reward_gain": 0.5529,
         "quality_gain": 2.125
       },
       {
@@ -1887,10 +1887,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.983173,
+        "chosen_reward": 0.982338,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5265,
+        "reward_gain": 0.5233,
         "quality_gain": 2.125
       },
       {
@@ -1899,10 +1899,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.958698,
+        "chosen_reward": 0.957828,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4828,
+        "reward_gain": 0.474,
         "quality_gain": 2.125
       },
       {
@@ -1911,10 +1911,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.974129,
+        "chosen_reward": 0.973129,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5011,
+        "reward_gain": 0.4783,
         "quality_gain": 2.125
       },
       {
@@ -1923,10 +1923,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.978879,
+        "chosen_reward": 0.985457,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5095,
+        "reward_gain": 0.5103,
         "quality_gain": 2.125
       },
       {
@@ -1935,23 +1935,23 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.972577,
+        "chosen_reward": 0.970419,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5448,
+        "reward_gain": 0.5354,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_2002330",
         "split": "val",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 1,
+        "chosen_variant": "original",
+        "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.960418,
+        "chosen_reward": 0.966856,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4681,
-        "quality_gain": -0.0625
+        "reward_gain": 0.4611,
+        "quality_gain": 0.9375
       },
       {
         "clip_id": "vf_test_2002376",
@@ -1959,10 +1959,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.970085,
+        "chosen_reward": 0.979517,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4692,
+        "reward_gain": 0.4499,
         "quality_gain": 2.375
       },
       {
@@ -1971,10 +1971,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.993474,
+        "chosen_reward": 0.992423,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5662,
+        "reward_gain": 0.5434,
         "quality_gain": 2.125
       },
       {
@@ -1983,10 +1983,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.968411,
+        "chosen_reward": 0.980738,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4767,
+        "reward_gain": 0.4937,
         "quality_gain": 2.125
       },
       {
@@ -1995,10 +1995,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.965354,
+        "chosen_reward": 0.978707,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4642,
+        "reward_gain": 0.4742,
         "quality_gain": 2.125
       },
       {
@@ -2007,10 +2007,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.983138,
+        "chosen_reward": 0.984447,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4956,
+        "reward_gain": 0.4808,
         "quality_gain": 2.125
       },
       {
@@ -2019,10 +2019,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.988206,
+        "chosen_reward": 0.988412,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4634,
+        "reward_gain": 0.432,
         "quality_gain": 2.375
       },
       {
@@ -2031,10 +2031,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.910498,
+        "chosen_reward": 0.97164,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6011,
+        "reward_gain": 0.5166,
         "quality_gain": 2.125
       },
       {
@@ -2043,10 +2043,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.986931,
+        "chosen_reward": 0.98085,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5527,
+        "reward_gain": 0.5247,
         "quality_gain": 2.125
       },
       {
@@ -2055,10 +2055,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.961323,
+        "chosen_reward": 0.97048,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5067,
+        "reward_gain": 0.4932,
         "quality_gain": 2.125
       },
       {
@@ -2067,10 +2067,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.986245,
+        "chosen_reward": 0.985552,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5411,
+        "reward_gain": 0.5248,
         "quality_gain": 2.125
       },
       {
@@ -2079,23 +2079,23 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.963754,
+        "chosen_reward": 0.918757,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.613,
+        "reward_gain": 0.5583,
         "quality_gain": 2.375
       },
       {
         "clip_id": "vf_test_2005387",
         "split": "test",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 4,
-        "chosen_usable": 1,
-        "chosen_reward": 0.200537,
+        "chosen_variant": "shuffle_rnd1",
+        "chosen_quality": 2,
+        "chosen_usable": 0,
+        "chosen_reward": 0.114624,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.1447,
-        "quality_gain": 1.375
+        "reward_gain": 0.0718,
+        "quality_gain": -0.625
       },
       {
         "clip_id": "vf_test_2005543",
@@ -2103,10 +2103,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.964819,
+        "chosen_reward": 0.977473,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.568,
+        "reward_gain": 0.5756,
         "quality_gain": 1.625
       },
       {
@@ -2115,10 +2115,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.903143,
+        "chosen_reward": 0.925732,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5091,
+        "reward_gain": 0.5143,
         "quality_gain": 1.375
       },
       {
@@ -2127,10 +2127,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.617661,
+        "chosen_reward": 0.450884,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.3789,
+        "reward_gain": 0.2728,
         "quality_gain": 1.125
       },
       {
@@ -2139,10 +2139,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.991803,
+        "chosen_reward": 0.993521,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4815,
+        "reward_gain": 0.458,
         "quality_gain": 2.375
       },
       {
@@ -2151,10 +2151,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.858753,
+        "chosen_reward": 0.859062,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4476,
+        "reward_gain": 0.4473,
         "quality_gain": 1.125
       },
       {
@@ -2163,10 +2163,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.957244,
+        "chosen_reward": 0.972522,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.6622,
+        "reward_gain": 0.6722,
         "quality_gain": 0.625
       },
       {
@@ -2175,10 +2175,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.946589,
+        "chosen_reward": 0.95941,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5704,
+        "reward_gain": 0.5841,
         "quality_gain": 2.125
       },
       {
@@ -2187,10 +2187,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.8248,
+        "chosen_reward": 0.765283,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.5909,
+        "reward_gain": 0.5718,
         "quality_gain": 1.625
       },
       {
@@ -2199,23 +2199,23 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.949454,
+        "chosen_reward": 0.95026,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4779,
+        "reward_gain": 0.4626,
         "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_3000397",
         "split": "val",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 4,
+        "chosen_variant": "original",
+        "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.833924,
+        "chosen_reward": 0.772663,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.3877,
-        "quality_gain": 1.375
+        "reward_gain": 0.3284,
+        "quality_gain": 2.375
       },
       {
         "clip_id": "vf_test_3000464",
@@ -2223,10 +2223,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.949027,
+        "chosen_reward": 0.946855,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5568,
+        "reward_gain": 0.5711,
         "quality_gain": -0.0625
       },
       {
@@ -2235,10 +2235,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.884713,
+        "chosen_reward": 0.894872,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5979,
+        "reward_gain": 0.5903,
         "quality_gain": 1.125
       },
       {
@@ -2247,10 +2247,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.890559,
+        "chosen_reward": 0.91331,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5377,
+        "reward_gain": 0.5684,
         "quality_gain": 1.125
       },
       {
@@ -2259,34 +2259,34 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.938218,
+        "chosen_reward": 0.934845,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4656,
+        "reward_gain": 0.4523,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_3001363",
         "split": "train",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.922019,
+        "chosen_reward": 0.916745,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5391,
-        "quality_gain": 2.125
+        "reward_gain": 0.5421,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_3001504",
         "split": "train",
-        "chosen_variant": "frozen_030",
+        "chosen_variant": "low_res_050",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.247836,
+        "chosen_reward": 0.137899,
         "pool_mean_quality": 1.0,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.1846,
+        "reward_gain": 0.0901,
         "quality_gain": 0.0
       },
       {
@@ -2295,10 +2295,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.960747,
+        "chosen_reward": 0.966129,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5481,
+        "reward_gain": 0.5445,
         "quality_gain": 2.125
       },
       {
@@ -2307,10 +2307,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.982955,
+        "chosen_reward": 0.977666,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4732,
+        "reward_gain": 0.448,
         "quality_gain": 2.125
       },
       {
@@ -2319,10 +2319,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.962721,
+        "chosen_reward": 0.962766,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6278,
+        "reward_gain": 0.6145,
         "quality_gain": 2.125
       },
       {
@@ -2331,10 +2331,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.918098,
+        "chosen_reward": 0.910171,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5544,
+        "reward_gain": 0.5487,
         "quality_gain": 1.125
       },
       {
@@ -2343,10 +2343,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.956869,
+        "chosen_reward": 0.960464,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.533,
+        "reward_gain": 0.5435,
         "quality_gain": 0.625
       },
       {
@@ -2355,10 +2355,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.955507,
+        "chosen_reward": 0.957311,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5313,
+        "reward_gain": 0.5298,
         "quality_gain": 1.375
       },
       {
@@ -2367,10 +2367,10 @@
         "chosen_variant": "low_res_050",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.390485,
+        "chosen_reward": 0.410882,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.3229,
+        "reward_gain": 0.338,
         "quality_gain": -0.0625
       },
       {
@@ -2379,10 +2379,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.897608,
+        "chosen_reward": 0.913995,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4512,
+        "reward_gain": 0.5178,
         "quality_gain": 2.125
       },
       {
@@ -2391,10 +2391,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.975928,
+        "chosen_reward": 0.970521,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5117,
+        "reward_gain": 0.5332,
         "quality_gain": 2.125
       },
       {
@@ -2403,10 +2403,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.955833,
+        "chosen_reward": 0.948426,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5327,
+        "reward_gain": 0.5092,
         "quality_gain": 2.125
       },
       {
@@ -2415,10 +2415,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.740019,
+        "chosen_reward": 0.749105,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4873,
+        "reward_gain": 0.4943,
         "quality_gain": 0.625
       },
       {
@@ -2427,10 +2427,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.952465,
+        "chosen_reward": 0.955526,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4824,
+        "reward_gain": 0.4624,
         "quality_gain": 1.125
       },
       {
@@ -2439,10 +2439,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.979596,
+        "chosen_reward": 0.973212,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5682,
+        "reward_gain": 0.541,
         "quality_gain": 2.125
       },
       {
@@ -2451,10 +2451,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.951885,
+        "chosen_reward": 0.950934,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5432,
+        "reward_gain": 0.5299,
         "quality_gain": 1.125
       },
       {
@@ -2463,10 +2463,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.912326,
+        "chosen_reward": 0.951989,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.515,
+        "reward_gain": 0.4693,
         "quality_gain": 2.125
       },
       {
@@ -2475,46 +2475,46 @@
         "chosen_variant": "low_res_050",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.083774,
+        "chosen_reward": 0.121019,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.0552,
+        "reward_gain": 0.0754,
         "quality_gain": 0.625
       },
       {
         "clip_id": "vf_test_3005372",
         "split": "train",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 3,
+        "chosen_variant": "original",
+        "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.940928,
+        "chosen_reward": 0.898038,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5209,
-        "quality_gain": 1.125
+        "reward_gain": 0.4951,
+        "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_3005546",
         "split": "train",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.885763,
+        "chosen_reward": 0.842573,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5483,
-        "quality_gain": 2.125
+        "reward_gain": 0.4899,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_3005701",
         "split": "train",
-        "chosen_variant": "noise_10",
+        "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.256058,
+        "chosen_reward": 0.289525,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.1771,
+        "reward_gain": 0.1964,
         "quality_gain": -0.0625
       },
       {
@@ -2523,10 +2523,10 @@
         "chosen_variant": "frozen_030",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.36108,
+        "chosen_reward": 0.353046,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.2783,
+        "reward_gain": 0.2672,
         "quality_gain": -0.0625
       },
       {
@@ -2535,10 +2535,10 @@
         "chosen_variant": "wrong_prompt",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.232045,
+        "chosen_reward": 0.257864,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.1846,
+        "reward_gain": 0.1955,
         "quality_gain": -0.375
       },
       {
@@ -2547,10 +2547,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.926392,
+        "chosen_reward": 0.921117,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5986,
+        "reward_gain": 0.5993,
         "quality_gain": 2.125
       },
       {
@@ -2559,10 +2559,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.910245,
+        "chosen_reward": 0.932334,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5438,
+        "reward_gain": 0.5493,
         "quality_gain": 2.125
       },
       {
@@ -2571,10 +2571,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.917264,
+        "chosen_reward": 0.92115,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5039,
+        "reward_gain": 0.4983,
         "quality_gain": 1.125
       },
       {
@@ -2583,10 +2583,10 @@
         "chosen_variant": "low_res_050",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.066359,
+        "chosen_reward": 0.039102,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.0573,
+        "reward_gain": 0.033,
         "quality_gain": 0.625
       },
       {
@@ -2595,10 +2595,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.970947,
+        "chosen_reward": 0.974683,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4591,
+        "reward_gain": 0.4699,
         "quality_gain": 2.125
       },
       {
@@ -2607,10 +2607,10 @@
         "chosen_variant": "original",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.962756,
+        "chosen_reward": 0.97389,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5053,
+        "reward_gain": 0.5138,
         "quality_gain": 0.9375
       },
       {
@@ -2619,10 +2619,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.908304,
+        "chosen_reward": 0.947139,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4799,
+        "reward_gain": 0.5229,
         "quality_gain": 2.125
       },
       {
@@ -2631,10 +2631,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.935692,
+        "chosen_reward": 0.951156,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.7299,
+        "reward_gain": 0.7451,
         "quality_gain": 2.125
       },
       {
@@ -2643,10 +2643,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.980836,
+        "chosen_reward": 0.978067,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5735,
+        "reward_gain": 0.5808,
         "quality_gain": 2.125
       },
       {
@@ -2655,10 +2655,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.721663,
+        "chosen_reward": 0.795059,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5011,
+        "reward_gain": 0.5684,
         "quality_gain": 2.125
       },
       {
@@ -2667,10 +2667,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.955944,
+        "chosen_reward": 0.930198,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5495,
+        "reward_gain": 0.5222,
         "quality_gain": 2.125
       },
       {
@@ -2679,10 +2679,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.98078,
+        "chosen_reward": 0.984829,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5826,
+        "reward_gain": 0.5751,
         "quality_gain": 2.125
       },
       {
@@ -2691,23 +2691,23 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.945208,
+        "chosen_reward": 0.96532,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6333,
+        "reward_gain": 0.6661,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_4000997",
         "split": "val",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.928191,
+        "chosen_reward": 0.862915,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5988,
-        "quality_gain": 2.125
+        "reward_gain": 0.6229,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_4001055",
@@ -2715,10 +2715,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.971871,
+        "chosen_reward": 0.986048,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5179,
+        "reward_gain": 0.5056,
         "quality_gain": 2.125
       },
       {
@@ -2727,10 +2727,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 0,
-        "chosen_reward": 0.824024,
+        "chosen_reward": 0.865117,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5938,
+        "reward_gain": 0.6006,
         "quality_gain": 1.625
       },
       {
@@ -2739,10 +2739,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.894297,
+        "chosen_reward": 0.890668,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5093,
+        "reward_gain": 0.5188,
         "quality_gain": 2.125
       },
       {
@@ -2751,10 +2751,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.903847,
+        "chosen_reward": 0.914793,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5588,
+        "reward_gain": 0.5546,
         "quality_gain": 1.125
       },
       {
@@ -2763,10 +2763,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.981903,
+        "chosen_reward": 0.9899,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4,
+        "reward_gain": 0.403,
         "quality_gain": 2.375
       },
       {
@@ -2775,10 +2775,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.97235,
+        "chosen_reward": 0.982515,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5608,
+        "reward_gain": 0.5554,
         "quality_gain": 2.125
       },
       {
@@ -2787,10 +2787,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.694426,
+        "chosen_reward": 0.69801,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.6013,
+        "reward_gain": 0.6122,
         "quality_gain": 1.625
       },
       {
@@ -2799,10 +2799,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.888133,
+        "chosen_reward": 0.694965,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5646,
+        "reward_gain": 0.4801,
         "quality_gain": -0.0625
       },
       {
@@ -2811,10 +2811,10 @@
         "chosen_variant": "noise_10",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.078341,
+        "chosen_reward": 0.052728,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.0647,
+        "reward_gain": 0.0408,
         "quality_gain": -0.0625
       },
       {
@@ -2823,10 +2823,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.97357,
+        "chosen_reward": 0.969734,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4451,
+        "reward_gain": 0.462,
         "quality_gain": 1.375
       },
       {
@@ -2835,10 +2835,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.587339,
+        "chosen_reward": 0.458563,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.39,
+        "reward_gain": 0.3081,
         "quality_gain": 0.625
       },
       {
@@ -2847,10 +2847,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.902198,
+        "chosen_reward": 0.975287,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.592,
+        "reward_gain": 0.5522,
         "quality_gain": 2.125
       },
       {
@@ -2859,23 +2859,23 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.786452,
+        "chosen_reward": 0.858672,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5343,
+        "reward_gain": 0.5622,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_4004321",
         "split": "test",
-        "chosen_variant": "frozen_030",
-        "chosen_quality": 2,
+        "chosen_variant": "wrong_prompt",
+        "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.134555,
+        "chosen_reward": 0.108406,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.0928,
-        "quality_gain": 0.625
+        "reward_gain": 0.0782,
+        "quality_gain": -0.375
       },
       {
         "clip_id": "vf_test_4004564",
@@ -2883,10 +2883,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.969045,
+        "chosen_reward": 0.972605,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.498,
+        "reward_gain": 0.5057,
         "quality_gain": 2.125
       },
       {
@@ -2895,10 +2895,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.840465,
+        "chosen_reward": 0.870779,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5422,
+        "reward_gain": 0.5428,
         "quality_gain": 1.125
       },
       {
@@ -2907,10 +2907,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.906423,
+        "chosen_reward": 0.89264,
         "pool_mean_quality": 1.0,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.483,
+        "reward_gain": 0.4388,
         "quality_gain": 0.0
       },
       {
@@ -2919,10 +2919,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.776408,
+        "chosen_reward": 0.820514,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5694,
+        "reward_gain": 0.5604,
         "quality_gain": 1.125
       },
       {
@@ -2931,10 +2931,10 @@
         "chosen_variant": "frozen_030",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.789165,
+        "chosen_reward": 0.813112,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6398,
+        "reward_gain": 0.6232,
         "quality_gain": 1.125
       },
       {
@@ -2943,10 +2943,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.984877,
+        "chosen_reward": 0.977414,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6378,
+        "reward_gain": 0.6484,
         "quality_gain": 2.125
       },
       {
@@ -2955,10 +2955,10 @@
         "chosen_variant": "frozen_030",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.705521,
+        "chosen_reward": 0.692119,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5745,
+        "reward_gain": 0.5676,
         "quality_gain": 1.125
       },
       {
@@ -2967,7 +2967,7 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.914264,
+        "chosen_reward": 0.909278,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.25,
         "reward_gain": 0.5239,
@@ -2979,10 +2979,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.906511,
+        "chosen_reward": 0.92166,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5395,
+        "reward_gain": 0.5135,
         "quality_gain": 1.125
       },
       {
@@ -2991,10 +2991,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.952544,
+        "chosen_reward": 0.965966,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4973,
+        "reward_gain": 0.515,
         "quality_gain": 2.125
       },
       {
@@ -3003,10 +3003,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.864218,
+        "chosen_reward": 0.833747,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5084,
+        "reward_gain": 0.5347,
         "quality_gain": 1.125
       },
       {
@@ -3015,23 +3015,23 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.94918,
+        "chosen_reward": 0.943436,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5505,
+        "reward_gain": 0.5397,
         "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_6000039",
         "split": "val",
-        "chosen_variant": "low_res_025",
-        "chosen_quality": 2,
-        "chosen_usable": 0,
-        "chosen_reward": 0.852053,
+        "chosen_variant": "frozen_030",
+        "chosen_quality": 3,
+        "chosen_usable": 1,
+        "chosen_reward": 0.767205,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5825,
-        "quality_gain": 0.125
+        "reward_gain": 0.5285,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_6000051",
@@ -3039,10 +3039,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.969857,
+        "chosen_reward": 0.962859,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5338,
+        "reward_gain": 0.5024,
         "quality_gain": 2.125
       },
       {
@@ -3051,10 +3051,10 @@
         "chosen_variant": "frozen_030",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.600885,
+        "chosen_reward": 0.412289,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4898,
+        "reward_gain": 0.3383,
         "quality_gain": -0.0625
       },
       {
@@ -3063,10 +3063,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.927507,
+        "chosen_reward": 0.941299,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5202,
+        "reward_gain": 0.5288,
         "quality_gain": 2.125
       },
       {
@@ -3075,10 +3075,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.960372,
+        "chosen_reward": 0.960262,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5857,
+        "reward_gain": 0.564,
         "quality_gain": 2.375
       },
       {
@@ -3087,22 +3087,22 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.941786,
+        "chosen_reward": 0.959314,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5359,
+        "reward_gain": 0.5166,
         "quality_gain": -0.0625
       },
       {
         "clip_id": "vf_test_6000545",
         "split": "train",
-        "chosen_variant": "low_res_025",
+        "chosen_variant": "low_res_050",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.448471,
+        "chosen_reward": 0.442464,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.3321,
+        "reward_gain": 0.3215,
         "quality_gain": -0.0625
       },
       {
@@ -3111,10 +3111,10 @@
         "chosen_variant": "frozen_030",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.500792,
+        "chosen_reward": 0.339529,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.3441,
+        "reward_gain": 0.2285,
         "quality_gain": -0.0625
       },
       {
@@ -3123,10 +3123,10 @@
         "chosen_variant": "low_res_050",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.724962,
+        "chosen_reward": 0.799042,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5033,
+        "reward_gain": 0.5456,
         "quality_gain": 0.625
       },
       {
@@ -3135,10 +3135,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.972793,
+        "chosen_reward": 0.980289,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4623,
+        "reward_gain": 0.4678,
         "quality_gain": 2.375
       },
       {
@@ -3147,23 +3147,23 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.942108,
+        "chosen_reward": 0.926003,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5644,
+        "reward_gain": 0.5691,
         "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_6001115",
         "split": "test",
-        "chosen_variant": "low_res_025",
-        "chosen_quality": 2,
-        "chosen_usable": 0,
-        "chosen_reward": 0.831115,
+        "chosen_variant": "original",
+        "chosen_quality": 4,
+        "chosen_usable": 1,
+        "chosen_reward": 0.87083,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5168,
-        "quality_gain": 0.125
+        "reward_gain": 0.5324,
+        "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_6001310",
@@ -3171,10 +3171,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.942912,
+        "chosen_reward": 0.968567,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5686,
+        "reward_gain": 0.6086,
         "quality_gain": 2.125
       },
       {
@@ -3183,10 +3183,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.961795,
+        "chosen_reward": 0.956706,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.509,
+        "reward_gain": 0.5224,
         "quality_gain": 2.125
       },
       {
@@ -3195,10 +3195,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.817638,
+        "chosen_reward": 0.855546,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5271,
+        "reward_gain": 0.5472,
         "quality_gain": -0.0625
       },
       {
@@ -3207,10 +3207,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.878655,
+        "chosen_reward": 0.908019,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.7991,
+        "reward_gain": 0.8218,
         "quality_gain": 1.625
       },
       {
@@ -3219,10 +3219,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.891257,
+        "chosen_reward": 0.881041,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.485,
+        "reward_gain": 0.4607,
         "quality_gain": 1.125
       },
       {
@@ -3231,10 +3231,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.865581,
+        "chosen_reward": 0.870031,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6051,
+        "reward_gain": 0.629,
         "quality_gain": 2.125
       },
       {
@@ -3243,10 +3243,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.855143,
+        "chosen_reward": 0.877155,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5171,
+        "reward_gain": 0.6067,
         "quality_gain": -0.0625
       },
       {
@@ -3255,10 +3255,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.920114,
+        "chosen_reward": 0.931398,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4912,
+        "reward_gain": 0.4926,
         "quality_gain": 1.125
       },
       {
@@ -3267,35 +3267,35 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.927367,
+        "chosen_reward": 0.918181,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5653,
+        "reward_gain": 0.581,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_6002885",
         "split": "train",
-        "chosen_variant": "original",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.917069,
+        "chosen_reward": 0.912408,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5368,
-        "quality_gain": 2.125
+        "reward_gain": 0.5653,
+        "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_6003225",
         "split": "test",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 1,
+        "chosen_variant": "original",
+        "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.936712,
+        "chosen_reward": 0.955828,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5682,
-        "quality_gain": -0.0625
+        "reward_gain": 0.5719,
+        "quality_gain": 0.9375
       },
       {
         "clip_id": "vf_test_6003277",
@@ -3303,10 +3303,10 @@
         "chosen_variant": "low_res_050",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.464251,
+        "chosen_reward": 0.24495,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.3782,
+        "reward_gain": 0.1803,
         "quality_gain": 1.125
       },
       {
@@ -3315,10 +3315,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.963854,
+        "chosen_reward": 0.970422,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5181,
+        "reward_gain": 0.5115,
         "quality_gain": 1.125
       },
       {
@@ -3327,10 +3327,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.428247,
+        "chosen_reward": 0.807153,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.3105,
+        "reward_gain": 0.6042,
         "quality_gain": 2.125
       },
       {
@@ -3339,10 +3339,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.905648,
+        "chosen_reward": 0.920599,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4834,
+        "reward_gain": 0.5375,
         "quality_gain": 1.125
       },
       {
@@ -3351,10 +3351,10 @@
         "chosen_variant": "original",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.544168,
+        "chosen_reward": 0.373186,
         "pool_mean_quality": 1.0,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4733,
+        "reward_gain": 0.3135,
         "quality_gain": 0.0
       },
       {
@@ -3363,10 +3363,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.703002,
+        "chosen_reward": 0.513026,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5322,
+        "reward_gain": 0.3868,
         "quality_gain": 2.125
       },
       {
@@ -3375,10 +3375,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.788211,
+        "chosen_reward": 0.789549,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5457,
+        "reward_gain": 0.5732,
         "quality_gain": 2.125
       },
       {
@@ -3387,10 +3387,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.89958,
+        "chosen_reward": 0.846346,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5478,
+        "reward_gain": 0.4698,
         "quality_gain": 2.375
       },
       {
@@ -3399,10 +3399,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.857814,
+        "chosen_reward": 0.783443,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5236,
+        "reward_gain": 0.5036,
         "quality_gain": 2.125
       },
       {
@@ -3411,10 +3411,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.93231,
+        "chosen_reward": 0.909425,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.7165,
+        "reward_gain": 0.6623,
         "quality_gain": 2.125
       },
       {
@@ -3423,10 +3423,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.728432,
+        "chosen_reward": 0.57778,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5973,
+        "reward_gain": 0.4766,
         "quality_gain": 2.125
       },
       {
@@ -3435,10 +3435,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.933256,
+        "chosen_reward": 0.866266,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6178,
+        "reward_gain": 0.5428,
         "quality_gain": 2.125
       },
       {
@@ -3447,10 +3447,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.280714,
+        "chosen_reward": 0.348826,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.1957,
+        "reward_gain": 0.2546,
         "quality_gain": 2.125
       },
       {
@@ -3459,10 +3459,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.899785,
+        "chosen_reward": 0.851474,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.7344,
+        "reward_gain": 0.6983,
         "quality_gain": 2.125
       },
       {
@@ -3471,10 +3471,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.781623,
+        "chosen_reward": 0.696075,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6039,
+        "reward_gain": 0.5378,
         "quality_gain": 2.125
       },
       {
@@ -3483,10 +3483,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 0,
-        "chosen_reward": 0.724616,
+        "chosen_reward": 0.805786,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5443,
+        "reward_gain": 0.6095,
         "quality_gain": 1.625
       },
       {
@@ -3495,10 +3495,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 0,
-        "chosen_reward": 0.661977,
+        "chosen_reward": 0.562625,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.523,
+        "reward_gain": 0.4317,
         "quality_gain": 1.625
       },
       {
@@ -3507,10 +3507,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.507089,
+        "chosen_reward": 0.483133,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.4131,
+        "reward_gain": 0.4074,
         "quality_gain": 1.625
       },
       {
@@ -3519,10 +3519,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.535702,
+        "chosen_reward": 0.421816,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4485,
+        "reward_gain": 0.3507,
         "quality_gain": 2.125
       },
       {
@@ -3531,10 +3531,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.775556,
+        "chosen_reward": 0.864526,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.598,
+        "reward_gain": 0.6781,
         "quality_gain": 2.125
       },
       {
@@ -3543,7 +3543,7 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.934745,
+        "chosen_reward": 0.927956,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
         "reward_gain": 0.6966,
@@ -3555,23 +3555,23 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.048804,
+        "chosen_reward": 0.082654,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0625,
-        "reward_gain": 0.0326,
+        "reward_gain": 0.0609,
         "quality_gain": 1.625
       },
       {
         "clip_id": "vf_test_7002366",
         "split": "test_unseen",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 4,
+        "chosen_variant": "truncate_050",
+        "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.570064,
+        "chosen_reward": 0.545114,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.3266,
-        "quality_gain": 1.375
+        "reward_gain": 0.3243,
+        "quality_gain": 0.375
       },
       {
         "clip_id": "vf_test_7002485",
@@ -3579,10 +3579,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.500514,
+        "chosen_reward": 0.551273,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4302,
+        "reward_gain": 0.4819,
         "quality_gain": 2.125
       },
       {
@@ -3591,22 +3591,22 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.01075,
+        "chosen_reward": 0.008989,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.0086,
+        "reward_gain": 0.0074,
         "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_7003310",
         "split": "test_unseen",
-        "chosen_variant": "frozen_030",
+        "chosen_variant": "noise_10",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.182128,
+        "chosen_reward": 0.160816,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.1094,
+        "reward_gain": 0.0985,
         "quality_gain": 1.125
       },
       {
@@ -3615,10 +3615,10 @@
         "chosen_variant": "original",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.781644,
+        "chosen_reward": 0.646663,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.6161,
+        "reward_gain": 0.5036,
         "quality_gain": 0.9375
       },
       {
@@ -3627,10 +3627,10 @@
         "chosen_variant": "frozen_030",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.327107,
+        "chosen_reward": 0.307514,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.1749,
+        "reward_gain": 0.155,
         "quality_gain": 1.375
       },
       {
@@ -3639,10 +3639,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.654319,
+        "chosen_reward": 0.618342,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5161,
+        "reward_gain": 0.4753,
         "quality_gain": 2.125
       },
       {
@@ -3651,10 +3651,10 @@
         "chosen_variant": "frozen_030",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.046524,
+        "chosen_reward": 0.039954,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.0252,
+        "reward_gain": 0.0193,
         "quality_gain": 1.125
       },
       {
@@ -3663,10 +3663,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.589873,
+        "chosen_reward": 0.719926,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5073,
+        "reward_gain": 0.6163,
         "quality_gain": 2.125
       },
       {
@@ -3675,10 +3675,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.930479,
+        "chosen_reward": 0.943445,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4605,
+        "reward_gain": 0.497,
         "quality_gain": -0.0625
       },
       {
@@ -3687,10 +3687,10 @@
         "chosen_variant": "original",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.939924,
+        "chosen_reward": 0.92556,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.5176,
+        "reward_gain": 0.5595,
         "quality_gain": 0.9375
       },
       {
@@ -3699,10 +3699,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.939339,
+        "chosen_reward": 0.941685,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5454,
+        "reward_gain": 0.5615,
         "quality_gain": 2.125
       },
       {
@@ -3711,10 +3711,10 @@
         "chosen_variant": "original",
         "chosen_quality": 3,
         "chosen_usable": 0,
-        "chosen_reward": 0.952631,
+        "chosen_reward": 0.96079,
         "pool_mean_quality": 1.375,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4511,
+        "reward_gain": 0.4508,
         "quality_gain": 1.625
       },
       {
@@ -3723,10 +3723,10 @@
         "chosen_variant": "low_res_025",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.863341,
+        "chosen_reward": 0.883863,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4777,
+        "reward_gain": 0.5469,
         "quality_gain": -0.0625
       },
       {
@@ -3735,10 +3735,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.991102,
+        "chosen_reward": 0.986875,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5425,
+        "reward_gain": 0.5158,
         "quality_gain": 2.125
       },
       {
@@ -3747,10 +3747,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.600325,
+        "chosen_reward": 0.696237,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4393,
+        "reward_gain": 0.5208,
         "quality_gain": -0.0625
       },
       {
@@ -3759,10 +3759,10 @@
         "chosen_variant": "original",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.944974,
+        "chosen_reward": 0.940546,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.4903,
+        "reward_gain": 0.4966,
         "quality_gain": 0.9375
       },
       {
@@ -3771,10 +3771,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.911423,
+        "chosen_reward": 0.900803,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5117,
+        "reward_gain": 0.4686,
         "quality_gain": 2.125
       },
       {
@@ -3783,10 +3783,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.964145,
+        "chosen_reward": 0.96796,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.497,
+        "reward_gain": 0.4907,
         "quality_gain": 2.125
       },
       {
@@ -3795,23 +3795,23 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.971023,
+        "chosen_reward": 0.970508,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4851,
+        "reward_gain": 0.4945,
         "quality_gain": 2.375
       },
       {
         "clip_id": "vf_test_8003500",
         "split": "test_unseen",
-        "chosen_variant": "original",
-        "chosen_quality": 2,
+        "chosen_variant": "truncate_075",
+        "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.533119,
+        "chosen_reward": 0.58265,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.3544,
-        "quality_gain": 0.9375
+        "reward_gain": 0.4275,
+        "quality_gain": -0.0625
       },
       {
         "clip_id": "vf_test_8003897",
@@ -3819,10 +3819,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.828645,
+        "chosen_reward": 0.862135,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.445,
+        "reward_gain": 0.4714,
         "quality_gain": 2.125
       },
       {
@@ -3831,10 +3831,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.908297,
+        "chosen_reward": 0.861851,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.584,
+        "reward_gain": 0.6237,
         "quality_gain": 2.125
       },
       {
@@ -3843,10 +3843,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.987228,
+        "chosen_reward": 0.986341,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.559,
+        "reward_gain": 0.5319,
         "quality_gain": 2.125
       },
       {
@@ -3855,10 +3855,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.984018,
+        "chosen_reward": 0.980372,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5604,
+        "reward_gain": 0.5603,
         "quality_gain": 2.125
       },
       {
@@ -3867,10 +3867,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.966244,
+        "chosen_reward": 0.976851,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5348,
+        "reward_gain": 0.5233,
         "quality_gain": 2.375
       },
       {
@@ -3879,10 +3879,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.885685,
+        "chosen_reward": 0.887024,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5239,
+        "reward_gain": 0.5454,
         "quality_gain": 1.125
       },
       {
@@ -3891,10 +3891,10 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.954335,
+        "chosen_reward": 0.962448,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.4727,
+        "reward_gain": 0.4629,
         "quality_gain": 1.375
       },
       {
@@ -3903,10 +3903,10 @@
         "chosen_variant": "original",
         "chosen_quality": 5,
         "chosen_usable": 1,
-        "chosen_reward": 0.979389,
+        "chosen_reward": 0.980188,
         "pool_mean_quality": 2.625,
         "pool_mean_usable": 0.5,
-        "reward_gain": 0.5536,
+        "reward_gain": 0.554,
         "quality_gain": 2.375
       },
       {
@@ -3915,10 +3915,10 @@
         "chosen_variant": "original",
         "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.909849,
+        "chosen_reward": 0.932286,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.6186,
+        "reward_gain": 0.65,
         "quality_gain": 2.125
       },
       {
@@ -3927,10 +3927,10 @@
         "chosen_variant": "frozen_050",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.095463,
+        "chosen_reward": 0.065647,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.0832,
+        "reward_gain": 0.0542,
         "quality_gain": -0.0625
       },
       {
@@ -3939,35 +3939,35 @@
         "chosen_variant": "original",
         "chosen_quality": 2,
         "chosen_usable": 0,
-        "chosen_reward": 0.027751,
+        "chosen_reward": 0.006163,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.0241,
+        "reward_gain": 0.005,
         "quality_gain": 0.9375
       },
       {
         "clip_id": "vf_test_s000104",
         "split": "train",
-        "chosen_variant": "wrong_prompt",
+        "chosen_variant": "truncate_075",
         "chosen_quality": 1,
         "chosen_usable": 0,
-        "chosen_reward": 0.110027,
+        "chosen_reward": 0.112045,
         "pool_mean_quality": 1.0625,
         "pool_mean_usable": 0.0,
-        "reward_gain": 0.083,
+        "reward_gain": 0.0839,
         "quality_gain": -0.0625
       },
       {
         "clip_id": "vf_test_s000228",
         "split": "train",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 3,
+        "chosen_variant": "original",
+        "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.879751,
+        "chosen_reward": 0.954737,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.4513,
-        "quality_gain": 1.125
+        "reward_gain": 0.5073,
+        "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_s000281",
@@ -3975,41 +3975,41 @@
         "chosen_variant": "truncate_075",
         "chosen_quality": 3,
         "chosen_usable": 1,
-        "chosen_reward": 0.902559,
+        "chosen_reward": 0.910422,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5344,
+        "reward_gain": 0.5258,
         "quality_gain": 1.125
       },
       {
         "clip_id": "vf_test_s000758",
         "split": "train",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 3,
+        "chosen_variant": "original",
+        "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.86552,
+        "chosen_reward": 0.913423,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5096,
-        "quality_gain": 1.125
+        "reward_gain": 0.5636,
+        "quality_gain": 2.125
       },
       {
         "clip_id": "vf_test_s000913",
         "split": "train",
-        "chosen_variant": "truncate_075",
-        "chosen_quality": 3,
+        "chosen_variant": "original",
+        "chosen_quality": 4,
         "chosen_usable": 1,
-        "chosen_reward": 0.916111,
+        "chosen_reward": 0.920275,
         "pool_mean_quality": 1.875,
         "pool_mean_usable": 0.3125,
-        "reward_gain": 0.5173,
-        "quality_gain": 1.125
+        "reward_gain": 0.5137,
+        "quality_gain": 2.125
       }
     ],
     "peaks": {
       "reward": {
         "peak_k": 1,
-        "peak_value": 3.248
+        "peak_value": 3.2398
       },
       "reward_pixel": {
         "peak_k": 1,

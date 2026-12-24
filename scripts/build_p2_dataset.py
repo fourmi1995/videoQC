@@ -350,8 +350,13 @@ def main() -> int:
             [{"k": str((p.get("vlm_annotation") or {}).get("verdict"))} for p in points if p["variant"] == "original"],
             "k",
         ),
-        "originals_with_vlm": sum(1 for p in points if p["vlm"] is not None),
-        "originals_with_videoscore": sum(1 for p in points if p["videoscore_mean"] is not None),
+        "originals_with_vlm": sum(1 for p in points if p["variant"] == "original" and p["vlm"] is not None),
+        "originals_with_videoscore": sum(
+            1 for p in points if p["variant"] == "original" and p["videoscore_mean"] is not None
+        ),
+        "variants_with_vlm": sum(1 for p in points if p["variant"] != "original" and p["vlm"] is not None),
+        "points_with_vlm": sum(1 for p in points if p["vlm"] is not None),
+        "points_with_videoscore": sum(1 for p in points if p["videoscore_mean"] is not None),
         "vlm_annotations_used": covered,
         "splits": splits,
     }

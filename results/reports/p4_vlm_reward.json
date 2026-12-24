@@ -1,0 +1,227 @@
+{
+  "label_source": "vlm",
+  "n_clips": 246,
+  "n_scored_cands": 3936,
+  "splits": [
+    "test",
+    "test_unseen",
+    "train",
+    "val"
+  ],
+  "correlations": {
+    "vlm_vs_teacher_quality": {
+      "rho": 0.1831,
+      "p": 0.0,
+      "n": 3936
+    },
+    "gbdt_reward_vs_teacher_quality": {
+      "rho": 0.6262,
+      "p": 0.0,
+      "n": 3936
+    },
+    "vlm_vs_gbdt_reward": {
+      "rho": 0.2,
+      "p": 0.0,
+      "n": 3936
+    }
+  },
+  "by_n": {
+    "1": {
+      "random": {
+        "mean_quality": 1.7799,
+        "usable_rate": 0.2545,
+        "n": 19680
+      },
+      "vlm": {
+        "mean_quality": 1.7799,
+        "usable_rate": 0.2545,
+        "n": 19680
+      },
+      "reward": {
+        "mean_quality": 1.7799,
+        "usable_rate": 0.2545,
+        "n": 19680
+      },
+      "oracle": {
+        "mean_quality": 1.7799,
+        "usable_rate": 0.2545,
+        "n": 19680
+      }
+    },
+    "2": {
+      "random": {
+        "mean_quality": 1.7737,
+        "usable_rate": 0.2553,
+        "n": 19680
+      },
+      "vlm": {
+        "mean_quality": 1.8092,
+        "usable_rate": 0.2679,
+        "n": 19680
+      },
+      "reward": {
+        "mean_quality": 2.1696,
+        "usable_rate": 0.414,
+        "n": 19680
+      },
+      "oracle": {
+        "mean_quality": 2.2569,
+        "usable_rate": 0.4352,
+        "n": 19680
+      }
+    },
+    "4": {
+      "random": {
+        "mean_quality": 1.7754,
+        "usable_rate": 0.2544,
+        "n": 19680
+      },
+      "vlm": {
+        "mean_quality": 1.7832,
+        "usable_rate": 0.2578,
+        "n": 19680
+      },
+      "reward": {
+        "mean_quality": 2.5715,
+        "usable_rate": 0.5818,
+        "n": 19680
+      },
+      "oracle": {
+        "mean_quality": 2.7632,
+        "usable_rate": 0.6338,
+        "n": 19680
+      }
+    },
+    "8": {
+      "random": {
+        "mean_quality": 1.7786,
+        "usable_rate": 0.2539,
+        "n": 19680
+      },
+      "vlm": {
+        "mean_quality": 1.7032,
+        "usable_rate": 0.2282,
+        "n": 19680
+      },
+      "reward": {
+        "mean_quality": 2.9391,
+        "usable_rate": 0.7032,
+        "n": 19680
+      },
+      "oracle": {
+        "mean_quality": 3.1826,
+        "usable_rate": 0.7501,
+        "n": 19680
+      }
+    },
+    "16": {
+      "random": {
+        "mean_quality": 1.7927,
+        "usable_rate": 0.2439,
+        "n": 246
+      },
+      "vlm": {
+        "mean_quality": 1.6504,
+        "usable_rate": 0.1911,
+        "n": 246
+      },
+      "reward": {
+        "mean_quality": 3.2398,
+        "usable_rate": 0.7642,
+        "n": 246
+      },
+      "oracle": {
+        "mean_quality": 3.6829,
+        "usable_rate": 0.7724,
+        "n": 246
+      }
+    }
+  },
+  "per_variant": {
+    "frozen_030": {
+      "n": 246,
+      "vlm_mean": 3.339,
+      "quality_mean": 2.695
+    },
+    "frozen_050": {
+      "n": 246,
+      "vlm_mean": 3.307,
+      "quality_mean": 1.854
+    },
+    "frozen_070": {
+      "n": 246,
+      "vlm_mean": 3.332,
+      "quality_mean": 1.11
+    },
+    "low_res_015": {
+      "n": 246,
+      "vlm_mean": 3.349,
+      "quality_mean": 1.11
+    },
+    "low_res_025": {
+      "n": 246,
+      "vlm_mean": 3.333,
+      "quality_mean": 1.854
+    },
+    "low_res_050": {
+      "n": 246,
+      "vlm_mean": 3.393,
+      "quality_mean": 2.695
+    },
+    "noise_10": {
+      "n": 246,
+      "vlm_mean": 3.345,
+      "quality_mean": 2.695
+    },
+    "noise_20": {
+      "n": 246,
+      "vlm_mean": 3.343,
+      "quality_mean": 1.0
+    },
+    "noise_30": {
+      "n": 246,
+      "vlm_mean": 3.384,
+      "quality_mean": 1.0
+    },
+    "noise_40": {
+      "n": 246,
+      "vlm_mean": 3.414,
+      "quality_mean": 1.0
+    },
+    "original": {
+      "n": 246,
+      "vlm_mean": 3.394,
+      "quality_mean": 3.683
+    },
+    "shuffle_adj": {
+      "n": 246,
+      "vlm_mean": 3.361,
+      "quality_mean": 1.11
+    },
+    "shuffle_rnd1": {
+      "n": 246,
+      "vlm_mean": 3.381,
+      "quality_mean": 1.11
+    },
+    "truncate_050": {
+      "n": 246,
+      "vlm_mean": 3.332,
+      "quality_mean": 1.854
+    },
+    "truncate_075": {
+      "n": 246,
+      "vlm_mean": 3.329,
+      "quality_mean": 2.695
+    },
+    "wrong_prompt": {
+      "n": 246,
+      "vlm_mean": 2.538,
+      "quality_mean": 1.0
+    }
+  },
+  "notes": [
+    "vlm 策略 = 直接用 Qwen3-VL rubric 综合分（prompt_alignment/subject_consistency/temporal_quality 均值×0.75 + (6-artifact)×0.25）argmax；",
+    "reward 策略 = P3 GBDT p_usable argmax（需要训练 + 62 维特征）；",
+    "两策略的可比前提：同一批 clip、同一 16 候选池、同一真实质量口径。"
+  ]
+}

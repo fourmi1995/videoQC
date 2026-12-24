@@ -133,4 +133,9 @@ data/processed/sheets2/
 !results/figures/bon_overopt_human.png
 !data/processed/p2_human_spotcheck.jsonl
 !results/reports/p2_human_spotcheck_report.md
+!results/reports/p2_teacher_crosscheck.md
+!results/reports/p2_teacher_crosscheck.json
+!results/reports/p4_vlm_reward.md
+!results/reports/p4_vlm_reward.json
+!results/reports/p4_variant_vlm_full.json
 data/processed/spotcheck_sheets/
