@@ -154,9 +154,11 @@ class TestPipelineClipIntegration(unittest.TestCase):
             from videoqc.metrics import encoders
 
             self.assertEqual(d["meta"]["models"]["clip"], encoders.model_name("clip"))
-            self.assertIn("T5.1_ocr_cer", d["meta"]["unavailable"])
             self.assertNotIn("T2.1_frame_frame_similarity", d["meta"]["unavailable"])
             self.assertNotIn("T3.1_clip_i", d["meta"]["unavailable"])
+            # T5.1 已实现：prompt 无文字线索时标 not_applicable，不再落 unavailable
+            self.assertNotIn("T5.1_ocr_cer", d["meta"]["unavailable"])
+            self.assertEqual(d["dimensions"]["T5.1_ocr_cer"]["flag"], "not_applicable")
 
 
 if __name__ == "__main__":

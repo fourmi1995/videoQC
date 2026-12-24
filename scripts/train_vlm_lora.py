@@ -212,6 +212,31 @@ def bt_loss(scorer: PairwiseScorer, frames_w, frames_l, prompt: str):
     return -torch.nn.functional.logsigmoid(sw - sl)
 
 
+def _pairwise_acc(rows: list[dict], by_id: dict[str, dict]) -> dict | None:
+    """同 clip 内两两比较：score 大小关系与 teacher_quality 是否一致。"""
+    by_clip: dict[str, list[dict]] = {}
+    for r in rows:
+        cid = by_id.get(r["cand_id"], {}).get("clip_id") or r["cand_id"].split("__")[0]
+        by_clip.setdefault(cid, []).append(r)
+    n_cmp = n_ok = 0
+    for group in by_clip.values():
+        if len(group) < 2:
+            continue
+        for i in range(len(group)):
+            for j in range(i + 1, len(group)):
+                a, b = group[i], group[j]
+                qa = by_id.get(a["cand_id"], {}).get("labels", {}).get("teacher_quality")
+                qb = by_id.get(b["cand_id"], {}).get("labels", {}).get("teacher_quality")
+                if qa is None or qb is None or qa == qb:
+                    continue
+                n_cmp += 1
+                if (a["score"] - b["score"]) * (qa - qb) > 0:
+                    n_ok += 1
+    if n_cmp == 0:
+        return None
+    return {"n": n_cmp, "acc": round(n_ok / n_cmp, 4)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--points", default="data/processed/points.jsonl")
@@ -219,7 +244,7 @@ def main() -> int:
     ap.add_argument("--out", default="results/models/vlm_lora_p3")
     ap.add_argument("--model", default=None, help="默认读 VIDEOQC_VLM_MODEL")
     ap.add_argument("--epochs", type=int, default=1)
-    ap.add_argument("--max-pairs", type=int, default=2000)
+    ap.add_argument("--max-pairs", type=int, default=2000, help="0 表示用全部 train 偏好对")
     ap.add_argument("--max-frames", type=int, default=8)
     ap.add_argument("--accum", type=int, default=8, help="梯度累积步数")
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -229,6 +254,11 @@ def main() -> int:
                     help="评估全部候选（默认只评估原片，按 split 报 AUC）")
     ap.add_argument("--eval-only", action="store_true")
     ap.add_argument("--adapter", default="")
+    ap.add_argument("--resume-adapter", default="", help="从已保存的 adapter 继续训练")
+    ap.add_argument("--ckpt-every", type=int, default=200, help="每多少 step 存一次 adapter 快照（0=不存）")
+    ap.add_argument("--cache-cands", type=int, default=600,
+                    help="抽帧 LRU 缓存容量（候选数）；全量 3936 个候选的帧约 7GB，需限制")
+    ap.add_argument("--out-json", default="results/reports/reward_p3_lora.json")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -243,6 +273,7 @@ def main() -> int:
     from videoqc.io import load_frames
 
     frame_cache: dict[str, Any] = {}
+    cache_order: list[str] = []
 
     def frames_of(cand_id: str):
         if cand_id in frame_cache:
@@ -250,6 +281,10 @@ def main() -> int:
         p = by_id[cand_id]
         imgs = _select(load_frames(ROOT / p["video"], num_frames=16, max_side=360), args.max_frames)
         frame_cache[cand_id] = imgs
+        cache_order.append(cand_id)
+        # LRU：全量候选的帧常驻会吃光 31GB 内存，超限就淘汰最早的
+        while args.cache_cands > 0 and len(cache_order) > args.cache_cands:
+            frame_cache.pop(cache_order.pop(0), None)
         return imgs
 
     if args.eval_only:
@@ -261,15 +296,23 @@ def main() -> int:
             scorer.model.eval()
     else:
         scorer = PairwiseScorer(model_name, lora_r=args.lora_r, max_frames=args.max_frames, trainable=True)
+        if args.resume_adapter:
+            from peft import PeftModel
+
+            scorer.model = PeftModel.from_pretrained(scorer.model, str(ROOT / args.resume_adapter))
+            scorer.model.train()
+            print(f"[trackB] 从 adapter 续训 {args.resume_adapter}", flush=True)
         train_pairs = [p for p in prefs if p.get("split") == "train"]
         rng = random.Random(args.seed)
         rng.shuffle(train_pairs)
-        train_pairs = train_pairs[: args.max_pairs]
+        if args.max_pairs > 0:
+            train_pairs = train_pairs[: args.max_pairs]
         print(f"[trackB] train pairs={len(train_pairs)}", flush=True)
 
         opt = scorer.torch.optim.AdamW([p for p in scorer.model.parameters() if p.requires_grad], lr=args.lr)
         t0 = time.time()
         step = 0
+        n_done = 0
         for ep in range(args.epochs):
             running = 0.0
             for i, pr in enumerate(train_pairs, 1):
@@ -286,14 +329,27 @@ def main() -> int:
                     print(f"[trackB] pair {pr.get('pair_id')} 跳过: {type(exc).__name__}: {exc}", flush=True)
                     continue
                 running += float(loss.item()) * args.accum
+                n_done += 1
                 if i % args.accum == 0:
                     opt.step()
                     opt.zero_grad(set_to_none=True)
                     step += 1
                     if step % 10 == 0:
-                        print(f"[trackB] ep{ep} step{step} loss={running / (args.accum * 10):.4f} "
-                              f"{time.time() - t0:.0f}s", flush=True)
+                        elapsed = time.time() - t0
+                        speed = n_done / elapsed if elapsed else 0
+                        total = len(train_pairs) * args.epochs
+                        eta = (total - n_done) / speed / 3600 if speed else 0
+                        print(
+                            f"[trackB] ep{ep} step{step} loss={running / (args.accum * 10):.4f} "
+                            f"{elapsed:.0f}s {speed:.2f}pair/s done={n_done}/{total} eta={eta:.2f}h",
+                            flush=True,
+                        )
                         running = 0.0
+                    if args.ckpt_every and step % args.ckpt_every == 0:
+                        ck = ROOT / args.out / f"ckpt-step{step}"
+                        ck.mkdir(parents=True, exist_ok=True)
+                        scorer.model.save_pretrained(str(ck))
+                        print(f"[trackB] 快照 {ck}", flush=True)
             opt.step()
             opt.zero_grad(set_to_none=True)
 
@@ -329,7 +385,8 @@ def main() -> int:
         "model": model_name,
         "adapter": str(args.out),
         "config": {"epochs": args.epochs, "max_pairs": args.max_pairs, "lora_r": args.lora_r,
-                   "accum": args.accum, "lr": args.lr, "max_frames": args.max_frames},
+                   "accum": args.accum, "lr": args.lr, "max_frames": args.max_frames,
+                   "eval_all_variants": bool(args.eval_all_variants)},
         "n_scored": len(scored),
         "splits": {},
     }
@@ -338,14 +395,23 @@ def main() -> int:
         if len(sub) < 2 or len({r["label"] for r in sub}) < 2:
             report["splits"][split] = {"n": len(sub), "auc": None}
             continue
-        report["splits"][split] = {
+        entry: dict[str, Any] = {
             "n": len(sub),
             "auc": _auc([r["label"] for r in sub], [r["score"] for r in sub]),
             "label_pos_rate": round(sum(r["label"] for r in sub) / len(sub), 4),
         }
+        # pairwise：同 clip 内按 score 排序，与真实 teacher_quality 的排序一致率
+        pw = _pairwise_acc(sub, by_id)
+        if pw is not None:
+            entry["pairwise"] = pw
+        orig = [r for r in sub if r["variant"] == "original"]
+        if len(orig) >= 2 and len({r["label"] for r in orig}) >= 2:
+            entry["auc_original_only"] = _auc([r["label"] for r in orig], [r["score"] for r in orig])
+        report["splits"][split] = entry
 
     REPORTS.mkdir(parents=True, exist_ok=True)
-    out_json = REPORTS / "reward_p3_lora.json"
+    out_json = ROOT / args.out_json
+    out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps({**report, "scored": scored}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[trackB] 报告 {out_json}", flush=True)
     print(json.dumps(report["splits"], ensure_ascii=False), flush=True)

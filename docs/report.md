@@ -37,7 +37,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 - **时序**：T1.1 帧间 SSIM、T1.2 光流 warp error（RAFT/自相关流）、T1.3 temporal jitter、T1.4 flicker；
 - **身份/语义**：T2.1 相邻帧 CLIP 余弦、T2.2 参考图相似度（无参考图时 `not_applicable`）、T3.1 CLIP-I（抽帧 vs prompt）；T3.2 Qwen3-VL rubric（先证据后打分、多次采样中位数；`prompt_alignment` 可作语义弱特征，`subject_consistency`/`artifact_level` 不作门禁）；
 - **画质/运动**：T4.1 sharpness、T4.2 frozen_ratio、T4.3 exposure、T6.1 flow magnitude；
-- **T5 OCR**：延后（60 条仅 1–2 条含文字）；
+- **T5.1 文字渲染 OCR CER**：系统 tesseract CLI（`psm=6`、识别前 2× 放大、conf<55 视为未检出）；仅当 prompt 能抽出「要渲染的文字」时适用（线索词紧邻引导的引号文案 / `letters: xxx`），否则 `not_applicable`。全量 246 条里仅 **2 条**适用，CER 分别 1.0000（画面无任何文字）与 0.9597（碑文未渲染出），均判 `text_error` —— 与人工看图一致；
 - **VideoScore-v1.1**：4-bit 本地回归器，5 维 1–4 + mean；与 human_score_sum ρ=0.816，作为 fallback gate（bad 1.967 / good 2.474）。
 
 ### 4.2 P2 偏好数据（`videoqc/data/` + `scripts/build_p2_dataset.py` + `scripts/run_teacher_p2.py`）

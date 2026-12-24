@@ -6,9 +6,9 @@ CLIP（懒加载 torch/transformers；缺依赖或权重时自动降级 unavaila
   T2.1 frame_frame_similarity、T2.2 reference_similarity（需 ref_image）、T3.1 clip_i（需 prompt）；
 VLM rubric（可选，默认关闭；vlm=True / VIDEOQC_ENABLE_VLM=1 / config vlm_judge.enabled）：
   T3.2 vlm_rubric（默认 Qwen3-VL-8B-Instruct 4-bit + 12 帧 + 3 采样 + evidence-first，需 prompt）；
+T5.1 ocr_cer（系统 tesseract CLI；仅当 prompt 里能抽出要渲染的文字时适用）；
 VideoScore-v1.1（可选，默认关闭；videoscore=True / VIDEOQC_ENABLE_VIDEOSCORE=1 / config videoscore.enabled）：
-  meta.videoscore_mean（Mantis-Idefics2 4-bit nf4 + 48 帧）→ v0.8 decision fallback gate；
-未实现：T5.1 ocr_cer，标为 unavailable。
+  meta.videoscore_mean（Mantis-Idefics2 4-bit nf4 + 48 帧）→ v0.8 decision fallback gate。
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ ACTIONS = {
 }
 
 UNAVAILABLE_REASON = (
-    "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+    "未实现或本机缺少依赖：T3.2 需 VLM、T5.1 需 tesseract、T2/T3.1 需 torch+transformers+CLIP 权重"
 )
 CLIP_DIMS = (
     "T2.1_frame_frame_similarity",
@@ -307,6 +307,41 @@ def score_video(
                 )
             except Exception as exc:  # noqa: BLE001 - 缺依赖/显存不足时降级
                 vlm_err = f"VLM judge 失败: {type(exc).__name__}: {exc}"
+
+    # ---- T5.1 文字渲染 OCR CER（仅当 prompt 里能抽出期望文字时适用）----
+    if "T5.1_ocr_cer" in specs:
+        from .metrics.text import extract_expected_text, ocr_cer
+
+        expected = extract_expected_text(prompt) if (prompt and str(prompt).strip()) else None
+        if expected is None:
+            dims["T5.1_ocr_cer"] = _score_dim(
+                "T5.1_ocr_cer",
+                None,
+                specs["T5.1_ocr_cer"],
+                flag="not_applicable",
+                details={"reason": "prompt 中未给出要渲染的文字", "applicable_when": "prompt_contains_text"},
+            )
+        else:
+            try:
+                ocr_cfg = cfg.get("ocr") or {}
+                ocr = ocr_cer(
+                    frames,
+                    expected,
+                    lang=str(ocr_cfg.get("lang", "eng")),
+                    psm=int(ocr_cfg.get("psm", 6)),
+                    upscale=int(ocr_cfg.get("upscale", 2)),
+                )
+                dims["T5.1_ocr_cer"] = _score_dim(
+                    "T5.1_ocr_cer", ocr["cer"], specs["T5.1_ocr_cer"], details=ocr
+                )
+            except Exception as exc:  # noqa: BLE001 - 缺 tesseract 等时降级
+                dims["T5.1_ocr_cer"] = _score_dim(
+                    "T5.1_ocr_cer",
+                    None,
+                    specs["T5.1_ocr_cer"],
+                    flag="unavailable",
+                    details={"reason": f"OCR 失败: {type(exc).__name__}: {exc}"},
+                )
 
     # ---- VideoScore-v1.1（可选，默认关闭；需 CUDA GPU + mantis 权重）----
     # 只在调用方未显式传入 videoscore_mean 时现算；分数用于 v0.8 fallback gate。

@@ -32,7 +32,7 @@ python scripts/train_reward.py && python scripts/run_bon.py
 > 最新全量（3080Ti，60 条，`--vlm-semantic --videoscore`，1344.7s）：decision **accept 32 / retry 23 / reject 5**；bad(hs≤10) 召回 20/24、good accept 28/36、binary accuracy 0.800；VideoScore mean vs human_sum ρ=**0.816**，4 条 gate 改写与离线模拟完全一致。报告：[`results/reports/p1_report_full_all60.md`](results/reports/p1_report_full_all60.md) / [`p1_scores_full_all60.json`](results/reports/p1_scores_full_all60.json)。争议样本人工复核 12 条见 [`results/reports/dispute_review_v1.md`](results/reports/dispute_review_v1.md)。
 > 已知限制：`artifact_level` 不可用作画质指标（evidence-first 下 52/59 条 evidence 写「无伪影」仍打 5，已停止由其推导 `low_quality`、不参与 decision）；T5 OCR 延后（60 条里仅 1–2 条含文字）；语义维度 vs 人工 ρ 0.17–0.25 仅作弱特征。下一篇：P2 偏好数据（降质候选 + teacher 标注）。
 > 已从开源数据集 **VideoFeedback**（Apache-2.0）拉取 **60 条**视频 → 写 manifest → 指标打分 → 自动报告；
-> T1/T4/T6 像素域指标已实现；T2.1/T2.2/T3.1 用 CLIP ViT-B/32 在 CPU 实现（缺 torch/权重时自动降级 `unavailable`）；T3.2 已把 **Qwen3-VL-8B 4-bit 语义检测（12 帧 + 3 采样 + evidence-first，`prompt_alignment≤2 → semantic_mismatch`）合并进主评估脚本**（默认关闭，`--vlm-semantic` 开启）；T5（OCR）待做。
+> T1/T4/T6 像素域指标已实现；T2.1/T2.2/T3.1 用 CLIP ViT-B/32 在 CPU 实现（缺 torch/权重时自动降级 `unavailable`）；T3.2 已把 **Qwen3-VL-8B 4-bit 语义检测（12 帧 + 3 采样 + evidence-first，`prompt_alignment≤2 → semantic_mismatch`）合并进主评估脚本**（默认关闭，`--vlm-semantic` 开启）；T5.1 OCR CER 已用系统 tesseract 实现（仅 prompt 含要渲染的文字时适用，否则 `not_applicable`）。
 > P0 人工初判 10 条已完成并据此临时校准 `frozen`/`exposure` 阈值（[`results/reports/p0_human_init_summary.md`](results/reports/p0_human_init_summary.md)）；标注已迁移到**多标签 schema v2.0** 并结合真实 mp4 抽帧完成 10 条 v2 复评（primary/secondary/candidate + 证据 + 1–5 rubric；v2 verdict usable 5/fixable 0/bad 5，见 [`results/reports/p0_human_init_v2_sheet.md`](results/reports/p0_human_init_v2_sheet.md)，规范见 [`docs/annotation_guide.md`](docs/annotation_guide.md)，待人工确认与二标）；
 > dev10：T2.1 区分 `subject_drift` vs `usable` AUC=0.875，T3.1 CLIP-I 未检出动作级 `semantic_mismatch`（[`results/reports/p1_t2t3_dev10.md`](results/reports/p1_t2t3_dev10.md)）；T3.2 Qwen2.5-VL-3B 零样本区分度不足（AUC=0.50、未检出 `5000831`，[`p1_vlm_dev10.md`](results/reports/p1_vlm_dev10.md)）；改用 **Qwen3-VL-4B + 12 帧 + 3 采样 + 先证据后打分** 复测：`prompt_alignment` 与数据集人工对齐分层 AUC=1.0、`5000831` 检出、usable 无误杀，但主体一致性 AUC=0.625 仍弱（[`p1_vlm_dev10_qwen3vl4b.md`](results/reports/p1_vlm_dev10_qwen3vl4b.md)）。
 
@@ -239,7 +239,7 @@ videoqc/
 │   ├── schema.py         # DimensionScore / ClipReport / normalize / weighted_total
 │   ├── io.py             # ffprobe/ffmpeg 解码、抽帧（无 torch 依赖）
 │   ├── pipeline.py       # P1 打分管线：解码 → 指标 → 归一化/flag → ClipReport
-│   ├── metrics/          # T1–T6 指标层（temporal/quality/motion/identity/semantic/encoders 已实现；text 待 OCR）
+│   ├── metrics/          # T1–T6 指标层（temporal/quality/motion/identity/semantic/encoders/text 全部已实现）
 │   ├── judge/            # VLM rubric 与本地 Qwen3-VL-8B 语义打分（T3.2 已接入主评估，默认关闭）
 │   ├── reward/           # features.py / gbdt.py / calibrate.py（P3 Track A：GBDT + 校准；Track B 见 scripts/train_vlm_lora.py）
 │   ├── data/             # degrade.py 降质生成 + build_dataset.py 变体目录/划分/偏好对（P2）
@@ -274,7 +274,7 @@ videoqc/
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）；单篇精读见 `docs/papers/01_VBench.md` … `09_Qwen3-VL.md`） |
-| P1 | 指标层 + CLI + 报告 | 🟡 接近完成：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-4B 语义检测）+ **VideoScore-v1.1 fallback gate**；**246 条全量已跑通**（`p1_scores_all246.json`，4841s，VLM 246/246、VS 246/246）；旧 60 条子集 v0.8 decision accept 32/retry 23/reject 5，binary accuracy 0.800、bad 召回 20/24；12 条争议样本已复核（[`dispute_review_v1.md`](results/reports/dispute_review_v1.md)）；T5 OCR 未实现；`artifact_level` 确认不可用（已停止推导 `low_quality`）；剩余：阈值按 246 条重校准 |
+| P1 | 指标层 + CLI + 报告 | 🟢 完成：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-4B 语义检测）+ **VideoScore-v1.1 fallback gate** + **T5.1 OCR CER**（tesseract，仅 prompt 含文字时适用）；**246 条全量已跑通**（`p1_scores_all246.json`，VLM 246/246、VS 246/246）；旧 60 条子集 v0.8 decision accept 32/retry 23/reject 5，binary accuracy 0.800、bad 召回 20/24；12 条争议样本已复核（[`dispute_review_v1.md`](results/reports/dispute_review_v1.md)）；`artifact_level` 确认不可用（已停止推导 `low_quality`）；剩余：阈值按 246 条重校准 |
 | P2 | 偏好数据 + 标注规范 + teacher 标注 | ✅ 完成：原片扩到 **246 条**，**3936 pointwise / 17622 pairwise**（246×16）；**VLM teacher 全覆盖**（本 agent 逐张审阅 contact sheet，246 条 verdict+rubric 标注 → [`p2_vlm_annotation_report.md`](results/reports/p2_vlm_annotation_report.md)）；按 prompt 划分 train 1824/val 608/test 608 + 未见生成器 896；`docs/dataset_card.md §3` |
 | P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ✅ 完成：**246 条原片 + 3936 候选 / 17622 偏好对**，GBDT test AUC **0.812** / unseen **0.805**、pairwise **0.853 / 0.845**、Platt/isotonic + ECE + 阈值；4 组消融 + logreg 对照；**双标签口径对照**（vlm vs human，见 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md) / [`reward_p3_human.md`](results/reports/reward_p3_human.md)）；**Track B**：Qwen3-VL-4B 4-bit QLoRA（pairwise Bradley-Terry），脚本 [`train_vlm_lora.py`](scripts/train_vlm_lora.py) |
 | P4 | Best-of-N + reward hacking 实验 | ✅ 完成：246 clip × 16 候选，N∈{1,2,4,8,16} × 5 策略（random/clip_i/reward/reward_pixel/oracle）；compute-optimal N≈4；弱 reward 过优化拐点；**human 口径下候选池无区分度（反证 VLM 标签必要性）**；规则表 [`docs/bon_rules.md`](docs/bon_rules.md)；报告 [`bon_vlm.md`](results/reports/bon_vlm.md) + 图 |

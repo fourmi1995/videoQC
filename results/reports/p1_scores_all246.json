@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-24 22:32:22",
+  "generated_at": "2026-12-25 06:00:08",
   "manifest": "data/processed/clips_all.jsonl",
   "n_clips": 246,
-  "elapsed_s": 4843.6,
-  "pipeline_note": "P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；T2/T3.1/T5 视依赖可用；+ VideoScore-v1.1 fallback gate（meta.videoscore_mean，阈值 1.967/2.474）",
+  "elapsed_s": 4845.31,
+  "pipeline_note": "P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；T5.1 OCR CER 仅在 prompt 含期望文字时适用；T2/T3.1 视依赖可用；+ VideoScore-v1.1 fallback gate（meta.videoscore_mean，阈值 1.967/2.474）",
   "vlm_semantic": {
     "enabled": true,
     "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
@@ -260,13 +260,20 @@
       "min": 1.0,
       "max": 5.0,
       "n": 246
+    },
+    "T5.1_ocr_cer": {
+      "mean": 0.9798,
+      "min": 0.9597,
+      "max": 1.0,
+      "n": 2
     }
   },
   "flag_counts": {
-    "not_applicable": 248,
+    "not_applicable": 492,
     "semantic_mismatch": 100,
     "frozen": 9,
     "subject_drift": 108,
+    "text_error": 2,
     "flicker": 27,
     "low_quality": 2
   },
@@ -404,6 +411,35 @@
       }
     },
     "note": "n=60 且全量无人工单条标签（只有 1–4 维度分），flag 阳性率只说明触发频率，不等于准确率；T3.2 在 dev10 的 P/R/F1=1.0 属 n=10 过拟合，全量下与人工对齐分仅弱相关。"
+  },
+  "ocr_analysis": {
+    "n_applicable": 2,
+    "n_text_missing": 1,
+    "n_text_error": 2,
+    "mean_cer": 0.9798,
+    "rows": [
+      {
+        "clip_id": "vf_test_0006570",
+        "expected_text": "covers shrift: comic sans",
+        "cer": 1.0,
+        "wer": 1.0,
+        "text_missing": true,
+        "flag": "text_error",
+        "detected_frames": 0,
+        "pred_text": ""
+      },
+      {
+        "clip_id": "vf_test_2000380",
+        "expected_text": "In this temple, as in the hearts of the people for whom he saved the Union, the memory of Abraham Lincoln is enshrined forever",
+        "cer": 0.95968,
+        "wer": 1.0,
+        "text_missing": false,
+        "flag": "text_error",
+        "detected_frames": 3,
+        "pred_text": "- Ws CS -"
+      }
+    ],
+    "note": "T5.1 只在 prompt 能抽出期望文字时适用（引号文案 / letters: xxx）；本数据集仅少数样本，cer=1.0 且 text_missing=true 表示画面中未检出任何文字（模型未渲染出要求的文字）。"
   },
   "clips": [
     {
@@ -646,10 +682,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -955,10 +992,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -1270,10 +1308,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -1587,10 +1626,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -1896,10 +1936,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -2211,10 +2252,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -2529,10 +2571,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -2849,10 +2892,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -3161,10 +3205,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -3478,10 +3523,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -3797,10 +3843,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -4114,10 +4161,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -4431,10 +4479,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -4742,10 +4791,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -5051,10 +5101,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -5371,10 +5422,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -5689,10 +5741,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -6009,10 +6062,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -6320,10 +6374,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -6635,10 +6690,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -6952,10 +7008,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -7263,10 +7320,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -7580,10 +7638,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -7889,10 +7948,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -8216,10 +8276,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -8525,10 +8586,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -8834,10 +8896,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -9152,10 +9215,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -9465,12 +9529,30 @@
           },
           "T5.1_ocr_cer": {
             "name": "T5.1_ocr_cer",
-            "raw": null,
-            "normalized": null,
-            "flag": "unavailable",
+            "raw": 1.0,
+            "normalized": 0.0,
+            "flag": "text_error",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "cer": 1.0,
+              "wer": 1.0,
+              "per_frame": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "detected_frames": [],
+              "best_frame": null,
+              "text_missing": true,
+              "backend": "tesseract",
+              "expected_text": "covers shrift: comic sans",
+              "pred_text": "",
+              "mean_conf": 27.2
             }
           }
         },
@@ -9778,10 +9860,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -10098,10 +10181,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -10402,10 +10486,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -10710,10 +10795,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -11020,10 +11106,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -11325,10 +11412,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -11634,10 +11722,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -11941,10 +12030,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -12252,10 +12342,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -12563,10 +12654,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -12869,10 +12961,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -13178,10 +13271,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -13484,10 +13578,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -13787,10 +13882,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -14096,10 +14192,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -14399,10 +14496,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -14708,10 +14806,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -15016,10 +15115,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -15328,10 +15428,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -15639,10 +15740,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -15952,10 +16054,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -16256,10 +16359,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -16568,10 +16672,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -16881,10 +16986,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -17185,10 +17291,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -17492,10 +17599,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -17795,10 +17903,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -18098,10 +18207,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -18408,10 +18518,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -18721,10 +18832,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -19026,10 +19138,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -19329,10 +19442,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -19628,12 +19742,34 @@
           },
           "T5.1_ocr_cer": {
             "name": "T5.1_ocr_cer",
-            "raw": null,
-            "normalized": null,
-            "flag": "unavailable",
+            "raw": 0.95968,
+            "normalized": 0.0,
+            "flag": "text_error",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "cer": 0.95968,
+              "wer": 1.0,
+              "per_frame": [
+                null,
+                0.9919354838709677,
+                null,
+                null,
+                null,
+                null,
+                0.9596774193548387,
+                0.9596774193548387
+              ],
+              "detected_frames": [
+                1,
+                6,
+                7
+              ],
+              "best_frame": 6,
+              "text_missing": false,
+              "backend": "tesseract",
+              "expected_text": "In this temple, as in the hearts of the people for whom he saved the Union, the memory of Abraham Lincoln is enshrined forever",
+              "pred_text": "- Ws CS -",
+              "mean_conf": 63.5
             }
           }
         },
@@ -19939,10 +20075,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -20246,10 +20383,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -20553,10 +20691,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -20854,10 +20993,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -21157,10 +21297,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -21458,10 +21599,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -21766,10 +21908,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -22069,10 +22212,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -22370,10 +22514,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -22671,10 +22816,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -22972,10 +23118,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -23275,10 +23422,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -23584,10 +23732,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -23891,10 +24040,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -24192,10 +24342,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -24497,10 +24648,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -24802,10 +24954,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -25103,10 +25256,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -25404,10 +25558,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -25705,10 +25860,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -26006,10 +26162,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -26311,10 +26468,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -26614,10 +26772,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -26915,10 +27074,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -27223,10 +27383,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -27533,10 +27694,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -27836,10 +27998,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -28146,10 +28309,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -28449,10 +28613,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -28763,10 +28928,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -29067,10 +29233,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -29376,10 +29543,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -29689,10 +29857,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -29992,10 +30161,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -30293,10 +30463,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -30602,10 +30773,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -30906,10 +31078,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -31219,10 +31392,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -31529,10 +31703,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -31837,10 +32012,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -32150,10 +32326,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -32460,10 +32637,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -32765,10 +32943,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -33066,10 +33245,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -33369,10 +33549,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -33676,10 +33857,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -33979,10 +34161,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -34286,10 +34469,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -34599,10 +34783,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -34903,10 +35088,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -35206,10 +35392,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -35515,10 +35702,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -35819,10 +36007,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -36120,10 +36309,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -36427,10 +36617,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -36736,10 +36927,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -37049,10 +37241,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -37361,10 +37554,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -37666,10 +37860,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -37977,10 +38172,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -38280,10 +38476,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -38593,10 +38790,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -38903,10 +39101,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -39213,10 +39412,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -39521,10 +39721,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -39832,10 +40033,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -40136,10 +40338,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -40443,10 +40646,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -40756,10 +40960,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -41066,10 +41271,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -41372,10 +41578,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -41681,10 +41888,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -41985,10 +42193,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -42288,10 +42497,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -42589,10 +42799,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -42904,10 +43115,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -43207,10 +43419,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -43514,10 +43727,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -43826,10 +44040,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -44133,10 +44348,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -44437,10 +44653,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -44742,10 +44959,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -45051,10 +45269,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -45363,10 +45582,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -45679,10 +45899,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -45989,10 +46210,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -46297,10 +46519,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -46605,10 +46828,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -46906,10 +47130,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -47216,10 +47441,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -47528,10 +47754,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -47837,10 +48064,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -48142,10 +48370,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -48452,10 +48681,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -48761,10 +48991,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -49065,10 +49296,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -49366,10 +49598,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -49679,10 +49912,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -49993,10 +50227,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -50300,10 +50535,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -50607,10 +50843,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -50910,10 +51147,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -51213,10 +51451,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -51516,10 +51755,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -51836,10 +52076,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -52147,10 +52388,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -52457,10 +52699,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -52766,10 +53009,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -53075,10 +53319,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -53393,10 +53638,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -53697,10 +53943,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -54001,10 +54248,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -54313,10 +54561,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -54625,10 +54874,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -54934,10 +55184,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -55244,10 +55495,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -55551,10 +55803,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -55865,10 +56118,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -56172,10 +56426,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -56473,10 +56728,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -56786,10 +57042,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -57098,10 +57355,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -57410,10 +57668,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -57722,10 +57981,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -58032,10 +58292,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -58345,10 +58606,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -58652,10 +58914,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -58965,10 +59228,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -59272,10 +59536,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -59585,10 +59850,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -59882,10 +60148,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -60181,10 +60448,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -60474,10 +60742,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -60773,10 +61042,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -61068,10 +61338,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -61361,10 +61632,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -61656,10 +61928,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -61953,10 +62226,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -62248,10 +62522,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -62541,10 +62816,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -62838,10 +63114,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -63133,10 +63410,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -63432,10 +63710,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -63728,10 +64007,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -64032,10 +64312,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -64328,10 +64609,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -64627,10 +64909,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -64955,10 +65238,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -65254,10 +65538,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -65557,10 +65842,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -65853,10 +66139,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -66154,10 +66441,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -66474,10 +66762,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -66767,10 +67056,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -67067,10 +67357,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -67367,10 +67658,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -67686,10 +67978,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -68004,10 +68297,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -68324,10 +68618,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -68636,10 +68931,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -68958,10 +69254,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -69270,10 +69567,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -69590,10 +69888,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -69902,10 +70201,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -70217,10 +70517,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -70534,10 +70835,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -70846,10 +71148,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -71163,10 +71466,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -71482,10 +71786,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -71794,10 +72099,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -72103,10 +72409,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -72412,10 +72719,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -72721,10 +73029,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -73034,10 +73343,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -73343,10 +73653,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -73652,10 +73963,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -73961,10 +74273,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -74262,10 +74575,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -74582,10 +74896,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -74899,10 +75214,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -75212,10 +75528,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -75517,10 +75834,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -75824,10 +76142,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },
@@ -76131,10 +76450,11 @@
             "name": "T5.1_ocr_cer",
             "raw": null,
             "normalized": null,
-            "flag": "unavailable",
+            "flag": "not_applicable",
             "direction": "lower_is_better",
             "details": {
-              "reason": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
+              "reason": "prompt 中未给出要渲染的文字",
+              "applicable_when": "prompt_contains_text"
             }
           }
         },

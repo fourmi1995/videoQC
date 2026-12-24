@@ -104,6 +104,10 @@ videoscore:
   enabled: false
   model_dir: /root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1
   max_frames: 48
+ocr:
+  lang: eng
+  psm: 6
+  upscale: 2
 heuristic_weights:
   T1.2_flow_warp_error: 10.0
   T2.1_frame_frame_similarity: 0.5

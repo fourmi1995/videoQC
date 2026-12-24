@@ -1,6 +1,6 @@
 # VideoQC 指标定义表（Metric Definitions）
 
-> **版本**：v0.13 · **状态**：P1 部分实现（全量 **60 条**已用 `--vlm-semantic` 跑通，见 `results/reports/p1_report.md`：T3.2 Qwen3-VL-8B 59/60 有 prompt，semantic_mismatch 28/59=47.5%、与人工对齐 ρ=0.266；T2.1 subject_drift flag 24/60=40%；**dev10 的 F1=1.0/AUC=1.0 属小样本过拟合，临时阈值不作硬门禁**；T5 待 OCR）· **日期**：2026-12-20
+> **版本**：v0.14 · **状态**：P1 完成（全量 **246 条**已用 `--vlm-semantic` 跑通，见 `results/reports/p1_report_all246.md`：T3.2 覆盖 246/246、VideoScore 246/246、VideoScore vs 人工总分 ρ=0.785；T5.1 OCR CER 已实现并在 2 条含文字样本上验证；**dev10 的 F1=1.0/AUC=1.0 属小样本过拟合，临时阈值不作硬门禁**）· **日期**：2026-12-25
 > **适用范围**：VideoQC 的 P1–P4 全部指标、标注、reward 与报告口径以本文为准；修改需升版本号并在 §10 留痕。
 > **配套文件**：`configs/metrics.yaml`（默认区间/阈值/权重）、`docs/annotation_guide.md`（标注规范）、`docs/metric_glossary.md`（IS/FID/FVD/CLIPSIM 术语与边界）、`VideoQC_项目执行方案.md`（阶段计划）。
 
@@ -37,7 +37,7 @@
 | T4.1 | 画质/伪影 | `sharpness` | `metrics/quality.py` | 越高越好 | [20, 300] | 过低→`low_quality`（TBD） | ✅ P1 已实现（CPU） |
 | T4.2 | 画质/伪影 | `frozen_ratio` | `metrics/quality.py` | 越低越好 | [0.0, 0.50] | >0.50→`frozen`（P0 校准） | ✅ P1 已实现（CPU） |
 | T4.3 | 画质/伪影 | `exposure` | `metrics/quality.py` | 复合 | 不归一化（flag 判定） | 过曝/欠曝→`low_quality`（P0 校准阈值） | ✅ P1 已实现（CPU） |
-| T5.1 | 文字渲染 | `ocr_cer` | `metrics/text.py` | 越低越好 | [0.0, 0.20] | >0.05→`text_error` | TODO（需 OCR，待 GPU） |
+| T5.1 | 文字渲染 | `ocr_cer` | `metrics/text.py` | 越低越好 | [0.0, 0.20] | >0.05→`text_error` | ✅ P1 已实现（tesseract 5.5 CLI + 置信度过滤） |
 | T6.1 | 运动统计（辅助） | `flow_magnitude` | `metrics/motion.py` | 仅特征 | 不归一化 | 不作为门禁 | ✅ P1 已实现（CPU） |
 | T7.x | 音画同步 | —— | —— | —— | —— | MVP 不适用（静音 Wan） | 不做 |
 
@@ -141,12 +141,17 @@
 
 **T5.1 `ocr_cer`**
 - 适用：仅当 prompt / 期望文案包含文字时启用；否则 `not_applicable`。
+- **期望文字抽取**（`extract_expected_text`）：
+  1. 线索词**紧邻引导**的引号文案，如 `the words “In this temple...”` / `text "OPEN 24H"` / `写着“开业大吉”`；
+  2. 标签式写法，如 `letters: covers shrift` / `text: xxx`。
+  单纯的引号引用（如 Sora 演示稿自述 `"Working with Sora is the first time..."`）**不算**，避免把叙述误判成渲染目标。
 - 步骤：
-  1. 在**原始分辨率**抽帧上跑 OCR（检测 + 识别）；
+  1. 在原始分辨率抽帧（默认 8 帧，最长边 720）上跑 OCR（tesseract CLI，`psm=6`，识别前放大 2×）；
   2. 取检出文字帧与期望文案做归一化编辑距离 `CER = edit_distance(pred, ref) / max(1, len(ref))`（中文按字符；英文另报 `WER`）；
   3. 视频多帧：取所有检出帧中的**最小 CER**（`details` 记录各帧 CER 与检出帧索引）；若多帧均未检出文字，`CER = 1.0`、`flag="text_error"`（记 `text_missing` 子原因）。
+- **置信度过滤**：tesseract 在无文字画面会吐出低置信度噪声串（实测 `- Ws CS -` 之类），因此用 `tsv` 输出取每词 conf，平均 conf < 55 视为该帧未检出文字。没有这一层，`text_missing` 几乎永不触发。
 - 方向：越低越好；`normalized = norm(cer, 0.0, 0.20, lower_is_better)`；`flag="text_error"` 当 `cer > 0.05`。
-- 备注：MVP 的 OCR 模型沿用现有管线（PaddleOCR 或等价）。
+- 备注：MVP 的 OCR 沿用系统 tesseract（`brew install tesseract`）；中文场景需另装 `chi_sim` 语言包并改 `configs/metrics.yaml` 的 `ocr.lang`。
 
 ### 3.6 T6 运动统计（辅助特征，不单独门禁）
 
@@ -258,6 +263,7 @@
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| v0.14 | 2026-12-25 | **T5.1 OCR CER 实现**（`metrics/text.py`）：系统 tesseract 5.5 CLI（`psm=6`、识别前 2× 放大）+ tsv 置信度过滤（mean conf<55 视为该帧未检出，否则无文字画面会吐出 `- Ws CS -` 这类噪声串）；期望文字抽取改为「线索词紧邻引导的引号文案 + `letters: xxx` 标签式」，避免把 Sora 演示稿里的普通引用误判成渲染目标；`pipeline.py` 接入并在无文字线索时标 `not_applicable`；`configs/metrics.yaml` 新增 `ocr.lang/psm/upscale`；新增 `scripts/patch_p1_ocr.py` 补全量、`tests/test_text_ocr.py`（17）+ `tests/test_ocr_pipeline.py`（4）。全量 246 条仅 2 条适用：`vf_test_0006570` CER=1.0（logo 无任何文字）、`vf_test_2000380` CER=0.9597（碑文未渲染，人工看图确认画面无字），均判 `text_error` |
 | v0.1 | 2026-12-19 | 初版：定义 T1–T7 维度、归一化、迁移映射、验证协议；阈值标 TBD，待 P1 校准 |
 | v0.2 | 2026-12-19 | P1 实现状态更新：T1/T4/T6 的 CPU 像素域指标已实现并跑通 12 条 VideoFeedback；光流分辨率/帧对数配置化（flow_max_side=240，flow_max_pairs=8）；补充 sharpness 负相关观察；T2/T3/T5 待 GPU/模型 |
 | v0.3 | 2026-12-19 | 扩到 60 条重跑：时序指标与人工 `temporal_consistency` 方向全部符合且显著（flow_err −0.56、jitter −0.53、flicker −0.45、ssim +0.44，p<0.001）；`temporal_jitter` 与 `dynamic_degree` 正相关（+0.44）；sharpness 仍负相关（−0.47）；`frozen_ratio>0.10` 触发 21/60，阈值偏敏感待校准 |

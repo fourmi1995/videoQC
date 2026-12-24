@@ -30,6 +30,7 @@ KEY_METRICS = [
     ("T4.2_frozen_ratio", "frozen"),
     ("T4.3_exposure", "luma"),
     ("T3.2_vlm_rubric", "vlm_pa"),
+    ("T5.1_ocr_cer", "ocr_cer"),
 ]
 
 
@@ -360,6 +361,36 @@ def main() -> int:
             "note": "n=60 且全量无人工单条标签（只有 1–4 维度分），flag 阳性率只说明触发频率，不等于准确率；T3.2 在 dev10 的 P/R/F1=1.0 属 n=10 过拟合，全量下与人工对齐分仅弱相关。",
         }
 
+    # T5.1 OCR CER 分析（仅 prompt 能抽出期望文字的样本适用）
+    ocr_analysis: dict = {}
+    ocr_rows = []
+    for r in results:
+        t51 = r["report"]["dimensions"].get("T5.1_ocr_cer") or {}
+        d = t51.get("details") or {}
+        if d.get("expected_text"):
+            ocr_rows.append(
+                {
+                    "clip_id": r["clip"]["clip_id"],
+                    "expected_text": d["expected_text"],
+                    "cer": t51.get("raw"),
+                    "wer": d.get("wer"),
+                    "text_missing": d.get("text_missing"),
+                    "flag": t51.get("flag"),
+                    "detected_frames": len(d.get("detected_frames") or []),
+                    "pred_text": (d.get("pred_text") or "")[:120],
+                }
+            )
+    if ocr_rows:
+        ocr_analysis = {
+            "n_applicable": len(ocr_rows),
+            "n_text_missing": sum(1 for x in ocr_rows if x["text_missing"]),
+            "n_text_error": sum(1 for x in ocr_rows if x["flag"] == "text_error"),
+            "mean_cer": round(sum(x["cer"] for x in ocr_rows if x["cer"] is not None) / len(ocr_rows), 4),
+            "rows": ocr_rows,
+            "note": "T5.1 只在 prompt 能抽出期望文字时适用（引号文案 / letters: xxx）；本数据集仅少数样本，"
+            "cer=1.0 且 text_missing=true 表示画面中未检出任何文字（模型未渲染出要求的文字）。",
+        }
+
     out_json = ROOT / args.out_json
     out_md = ROOT / args.out_md
     out_json.parent.mkdir(parents=True, exist_ok=True)
@@ -368,12 +399,14 @@ def main() -> int:
     if vlm_enabled:
         pipeline_note = (
             "P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-8B 语义/rubric 检测"
-            "（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；T2/T3.1/T5 视依赖可用"
+            "（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；"
+            "T5.1 OCR CER 仅在 prompt 含期望文字时适用；T2/T3.1 视依赖可用"
         )
     else:
         pipeline_note = (
             "P1 主评估：T1/T4/T6 像素域指标；T2/T3.1 需 CLIP 权重；"
-            "T3.2 语义检测未启用（加 --vlm-semantic 或配置 vlm_judge.enabled=true）；T5 待 OCR"
+            "T3.2 语义检测未启用（加 --vlm-semantic 或配置 vlm_judge.enabled=true）；"
+            "T5.1 OCR CER 仅在 prompt 含期望文字时适用"
         )
     if vs_enabled:
         pipeline_note += "；+ VideoScore-v1.1 fallback gate（meta.videoscore_mean，阈值 1.967/2.474）"
@@ -398,6 +431,7 @@ def main() -> int:
         "flag_counts": flag_counts,
         "correlations_exploratory": correlations,
         "vlm_analysis": vlm_analysis,
+        "ocr_analysis": ocr_analysis,
         "clips": results,
     }
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -521,6 +555,29 @@ def main() -> int:
             "阈值 0.976 来自 dev10（n=10），全量 60 条阳性率偏高，需扩标后重新校准（不建议未校准前当硬门禁）。"
         )
         lines.append(f"- **结论**：{a['note']}")
+        lines.append("")
+    if ocr_analysis:
+        o = ocr_analysis
+        lines.append("## 4.5 T5.1 文字渲染 OCR CER")
+        lines.append("")
+        lines.append(
+            f"- 适用样本 **{o['n_applicable']}** 条（prompt 能抽出期望文字）；"
+            f"其中 `text_missing`（画面未检出任何文字）**{o['n_text_missing']}** 条、"
+            f"`text_error`（CER>0.05）**{o['n_text_error']}** 条；平均 CER **{o['mean_cer']}**。"
+        )
+        lines.append("")
+        lines.append("| clip_id | 期望文字（截断） | CER | WER | 检出帧 | text_missing | flag |")
+        lines.append("|---|---|---:|---:|---:|---|---|")
+        for x in o["rows"]:
+            exp = x["expected_text"].replace("|", "\\|")[:48]
+            cer = "-" if x["cer"] is None else f"{x['cer']:.4f}"
+            wer = "-" if x["wer"] is None else f"{x['wer']:.4f}"
+            lines.append(
+                f"| `{x['clip_id']}` | {exp} | {cer} | {wer} | {x['detected_frames']} | "
+                f"{'是' if x['text_missing'] else '否'} | {x['flag'] or '-'} |"
+            )
+        lines.append("")
+        lines.append(f"- 说明：{o['note']}")
         lines.append("")
     if vs_analysis:
         lines.append("## VideoScore fallback gate")
