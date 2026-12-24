@@ -2,7 +2,7 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P0–P5 全链路跑通（2026-12-24 3080Ti 全量复跑）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate），**246 条原片已全部跑过 T3.2 rubric + VideoScore-v1.1**（VLM 成功 244 / VS 成功 242，VideoScore vs 人工总分 ρ=**0.774**）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet）+ **Qwen3-VL-4B 第三方交叉验证**（244 条，usable 一致率 0.754 / κ=0.216）；P3 特征融合 GBDT reward（test AUC **0.804** / 未见生成器 **0.803**，pairwise **0.852 / 0.845**）+ Platt/isotonic 校准 + 双标签口径对照 + **Track B QLoRA**；P4 Best-of-N（246×16 候选池，compute-optimal N≈4，N=16 reward 真实质量 **3.248**）+ reward hacking 实验 + 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告。剩余：人工抽检 96 条、Gradio/FastAPI 实跑截图、P6 延伸。
+> **当前状态：P0–P5 全链路跑通（2026-12-24 3080Ti 全量复跑）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate），**246 条原片已全部跑过 T3.2 rubric + VideoScore-v1.1**（VLM 成功 244 / VS 成功 242，VideoScore vs 人工总分 ρ=**0.774**）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet）+ **Qwen3-VL-4B 第三方交叉验证**（244 条，usable 一致率 0.754 / κ=0.216）；P3 特征融合 GBDT reward（test AUC **0.804** / 未见生成器 **0.803**，pairwise **0.852 / 0.845**）+ Platt/isotonic 校准 + 双标签口径对照 + **Track B QLoRA**（Qwen3-VL-4B 4-bit，test AUC 0.596）；P4 Best-of-N（246×16 候选池，compute-optimal N≈4，N=16 reward 真实质量 **3.248**）+ reward hacking 实验 + **VLM-as-reward 负结果**（ρ=0.044，证明单靠 VLM 打分失效）+ 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告。剩余：人工抽检 96 条、Gradio/FastAPI 实跑截图、P6 延伸。
 
 ## 30 秒上手
 

@@ -5,9 +5,9 @@
 
 ## 1. 一句话结论
 
-VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.754 / κ=0.216）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.804** / 未见生成器 **0.803**，pairwise 一致率 **0.852 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.585，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
+VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.754 / κ=0.216）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.804** / 未见生成器 **0.803**，pairwise 一致率 **0.852 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.585，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA，test AUC 0.596）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表，并用 320 条变体候选证明「VLM 单打分当 reward 会失效」（ρ=0.044）；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
 
-**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方 Qwen-VL teacher 交叉验证（`run_teacher_p2.py --backend vlm`）与 P3 Track B（Qwen-VL QLoRA）需 GPU，因远程 3080Ti 主机当前不可达而 pending；VBench 只在 dev10（n=10）跑通。
+**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方交叉验证已完成（Qwen3-VL-4B，244 条，κ=0.216），Track B QLoRA 已完成（1 epoch / 1200 对，训练量不足）；VBench 只在 dev10（n=10）跑通；Gradio/FastAPI 未实跑截图。
 
 ## 2. 背景与问题定义
 
@@ -150,6 +150,24 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 - 解读：显著弱于 Track A（0.804），但**高于随机**，说明「4-bit QLoRA 小 VLM 直接学偏好」这条路在 12GB 卡上跑得通，只是 1200 对/1 epoch 的训练量远不足（常规需数万对 + 2–3 epoch）；Track B 的价值在于**不依赖任何手工指标**、端到端读帧 + prompt，可作为 Track A 在指标失效场景下的补充；
 - 产物：adapter `results/models/vlm_lora_p3/`（本机不存，远程训练生成）、指标 `results/reports/reward_p3_lora.json`。
 
+### 5.7 P4 补充实验：VLM-as-reward（`results/reports/p4_vlm_reward.md`）
+
+为回答「不训练模型、直接拿 VLM 打分当 reward 行不行」，在 test/test_unseen 各取 10 个 clip、对全部 16 个候选逐个跑 Qwen3-VL rubric（320 条，GPU 3474s）：
+
+| 分数 | Spearman ρ（vs `teacher_quality`） | p |
+|---|---:|---:|
+| Qwen3-VL rubric 综合分 | **0.044** | 0.434 |
+| P3 GBDT reward | **0.608** | <1e-30 |
+
+| N | random | VLM 直接选 | GBDT reward | oracle |
+|---:|---:|---:|---:|---:|
+| 4 | 1.881 | 1.856 | **2.747** | 3.038 |
+| 16 | 1.450 | 1.450 | **3.350** | 4.000 |
+
+**关键负结果**：Qwen3-VL 对**像素级降质几乎无感**——所有变体的 VLM 综合分都挤在 3.44–3.76（`low_res_015` 甚至 3.76、`frozen_070` 3.61），只有 `wrong_prompt`（语义错配）掉到 2.40；而真实质量从 1.0（noise_20/30/40）跨到 4.0（original）。VLM 直接选择在 N=8/16 时**不如随机**。
+
+> 这解释了为什么必须做两件事：① teacher 用 agent 逐帧审阅（会看画面细节与伪影，而非只判语义）；② reward 用多源特征融合（像素域 T1/T4/T6 对降质敏感，VLM/CLIP 补语义）。单靠 VLM 打分做 BoN 会在「画面糊/噪点/卡帧」这类主流失败模式上完全失效。
+
 ## 6. 复现
 
 ```bash
@@ -175,6 +193,10 @@ python scripts/cross_validate_teacher.py            # Qwen3-VL vs agent 标注�
 
 python scripts/train_reward.py       # P3 模型 + reward_p3_{vlm,human}.{md,json}
 python scripts/run_bon.py            # P4 BoN + 图 + docs/bon_rules.md（产物 bon_{vlm,human}.*）
+# P4 补充：变体逐个跑 VLM 分（GPU，约 11s/条）→ VLM-as-reward 对照
+HF_HUB_OFFLINE=1 VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct \
+  ~/videoscore_env/bin/python scripts/score_variants_vlm.py --splits test,test_unseen --max-clips 10
+python scripts/analyze_vlm_reward.py  # → results/reports/p4_vlm_reward.{md,json}
 # P3 Track B（GPU，4-bit QLoRA）
 HF_HUB_OFFLINE=1 VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct \
   ~/videoscore_env/bin/python scripts/train_vlm_lora.py --max-pairs 1200 --epochs 1 --accum 4
@@ -186,6 +208,7 @@ python -m pytest tests/ -q           # 68 tests
 
 1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同）。已用 3080Ti 上 Qwen3-VL-4B 做第三方交叉验证（244 条，usable 一致率 0.754 / κ=0.216，`prompt_alignment` ρ=0.46），方向一致但尺度不同，因此**不能替代人工金标**，只适合做排序监督；
 2. **抽帧粒度**：每视频 4 帧，会漏掉帧间抖动/闪烁（`flicker` 仅标 1 条）；`text_rendering` 在 200px 拼图上多数不可读；
-3. **仍 pending 的项**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；10% 分层抽检清单 96 条待人工填写；变体侧 3690 个样本仍未跑 VLM/VS 特征（逐个约 4 小时 GPU，P4 的 VLM-reward 策略因此未纳入）；
-4. **变体侧缺 VLM/VS 特征**：+vlm/+vs 的部分增益来自「是否为原片」的分布差异，已单独列「原片 AUC」并去掉 width/height 元信息（降质重编码会变分辨率）；
-5. **下一步**：为变体补 VLM/VS 特征以支持 VLM-reward 策略；扩到 500+ 条原片；把 reward 接入真实生成重试闭环（P6）。
+3. **仍 pending 的项**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；10% 分层抽检清单 96 条待人工填写；
+4. **变体侧只有 20 个 clip 补了 VLM 分**（§5.7，320 条候选），全量 3690 个变体未跑（约 11 小时 GPU）；该子集上已足以证明「VLM 单打分不能替代特征融合」；
+5. **变体侧缺 VideoScore 特征**：+vlm/+vs 的部分增益来自「是否为原片」的分布差异，已单独列「原片 AUC」并去掉 width/height 元信息（降质重编码会变分辨率）；
+6. **下一步**：扩到 500+ 条原片；给变体补 VideoScore；把 reward 接入真实生成重试闭环（P6）。
