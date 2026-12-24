@@ -95,7 +95,21 @@ def main() -> int:
         action="store_true",
         help="不重新打分，仅读取已有 out-json 重算相关性/分析并重写 md/json（用于补全报告，不耗时）",
     )
+    ap.add_argument(
+        "--cache-dir",
+        default=None,
+        help="单条结果缓存目录（配合 --resume）；默认 <out-json 所在目录>/p1_cache",
+    )
+    ap.add_argument(
+        "--resume",
+        action="store_true",
+        help="跳过 cache-dir 中已有结果的 clip（长跑/GPU 批量必备）",
+    )
     args = ap.parse_args()
+
+    cache_dir = Path(args.cache_dir) if args.cache_dir else (ROOT / args.out_json).parent / "p1_cache"
+    if not cache_dir.is_absolute():
+        cache_dir = ROOT / cache_dir
 
     if args.reanalyze_only:
         prev = json.loads((ROOT / args.out_json).read_text(encoding="utf-8"))
@@ -108,9 +122,17 @@ def main() -> int:
         clips = load_manifest(manifest_path)
         if not clips:
             raise SystemExit(f"manifest 为空: {manifest_path}")
+        if args.resume:
+            cache_dir.mkdir(parents=True, exist_ok=True)
         results: list[dict] = []
         t0 = time.time()
         for i, clip in enumerate(clips, 1):
+            cache_path = cache_dir / f"{clip['clip_id']}.json"
+            if args.resume and cache_path.exists():
+                cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                results.append(cached)
+                print(f"[{i}/{len(clips)}] {clip['clip_id']}  cached  vs={cached['report']['meta'].get('videoscore_mean')}")
+                continue
             video = ROOT / clip["video"]
             t1 = time.time()
             report = score_video(
@@ -121,10 +143,13 @@ def main() -> int:
                 videoscore=True if args.videoscore else None,
             )
             d = report.to_dict()
-            results.append({"clip": clip, "report": d})
+            row = {"clip": clip, "report": d}
+            results.append(row)
+            if args.resume:
+                cache_path.write_text(json.dumps(row, ensure_ascii=False), encoding="utf-8")
             vs = d["meta"].get("videoscore_mean")
             print(f"[{i}/{len(clips)}] {clip['clip_id']}  {time.time() - t1:.1f}s  "
-                  f"frames={d['meta']['frames_used']}  vs={vs}")
+                  f"frames={d['meta']['frames_used']}  vs={vs}", flush=True)
         vlm_force_enabled = args.vlm_semantic
         vs_force_enabled = args.videoscore
 
