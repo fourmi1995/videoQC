@@ -70,16 +70,20 @@ def _cand_id(clip_id: str, variant: str) -> str:
 
 
 def _load_original_report(clip_id: str) -> dict | None:
-    """从 results/reports/p1_scores_full_all60.json 取原片完整报告（含 VLM + VideoScore）。"""
-    path = ROOT / "results" / "reports" / "p1_scores_full_all60.json"
-    if not path.exists():
-        return None
-    data = json.loads(path.read_text(encoding="utf-8"))
-    for item in data.get("clips", []):
-        if item.get("clip", {}).get("clip_id") == clip_id:
-            report = item["report"]
-            report["meta"]["source"] = "p1_scores_full_all60.json (GPU)"
-            return report
+    """从 P1 GPU 全量结果取原片完整报告（含 VLM + VideoScore）。
+
+    优先 `p1_scores_all246.json`（246 条扩样后的全量），回退旧的 `p1_scores_full_all60.json`。
+    """
+    for name in ("p1_scores_all246.json", "p1_scores_full_all60.json"):
+        path = ROOT / "results" / "reports" / name
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for item in data.get("clips", []):
+            if item.get("clip", {}).get("clip_id") == clip_id:
+                report = item["report"]
+                report.setdefault("meta", {})["source"] = f"{name} (GPU)"
+                return report
     return None
 
 
@@ -121,6 +125,11 @@ def _score_one(task: dict) -> dict:
     cache_path = CACHE_DIR / f"{cand_id}.json"
     if cache_path.exists():
         row = json.loads(cache_path.read_text(encoding="utf-8"))
+        # 原片：若新 P1 结果已就绪（如扩样后 246 条 T3.2/VideoScore），刷新 report
+        if variant == "original" and task.get("refresh_originals"):
+            fresh = _load_original_report(clip_id)
+            if fresh is not None:
+                row["report"] = fresh
         row = _apply_labels(row, clip, task.get("annotation"))
         cache_path.write_text(json.dumps(row, ensure_ascii=False), encoding="utf-8")
         return row
@@ -184,6 +193,8 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--annotations", default="data/processed/vlm_annotations.jsonl",
                     help="VLM 标注文件；存在则作为 teacher 主标签，缺失 clip 回退人工总分阶梯")
+    ap.add_argument("--refresh-originals", action="store_true",
+                    help="对原片强制用最新 P1 GPU 结果刷新 report（扩样后补 T3.2/VideoScore）")
     args = ap.parse_args()
 
     from videoqc.io import probe_video
@@ -221,6 +232,7 @@ def main() -> int:
                     "fps": info.get("fps") or 8.0,
                     "num_frames": args.num_frames,
                     "max_side": args.max_side,
+                    "refresh_originals": args.refresh_originals,
                 }
             )
     print(f"[p2] tasks={len(tasks)} variants={len(variants)} workers={args.workers}")

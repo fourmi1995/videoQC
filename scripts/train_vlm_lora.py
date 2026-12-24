@@ -204,6 +204,8 @@ def main() -> int:
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--lora-r", type=int, default=8)
     ap.add_argument("--limit-eval", type=int, default=0)
+    ap.add_argument("--eval-all-variants", action="store_true",
+                    help="评估全部候选（默认只评估原片，按 split 报 AUC）")
     ap.add_argument("--eval-only", action="store_true")
     ap.add_argument("--adapter", default="")
     ap.add_argument("--seed", type=int, default=42)
@@ -283,6 +285,8 @@ def main() -> int:
     # ---- 评估：test / test_unseen 上的原片排序能力 ----
     scorer.model.eval()
     rows = [p for p in points if p.get("split") in ("test", "test_unseen")]
+    if not args.eval_all_variants:
+        rows = [p for p in rows if p.get("variant") == "original"]
     if args.limit_eval:
         rows = rows[: args.limit_eval]
     scored: list[dict] = []
