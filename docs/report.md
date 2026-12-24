@@ -73,6 +73,16 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 246 条原片全部跑通 Qwen3-VL-4B rubric（覆盖 244/246 解析成功）与 VideoScore-v1.1（242/246）；VideoScore mean vs human_sum ρ=**0.774**。旧 60 条子集的 decision 分布为 accept 32 / retry 23 / reject 5、bad(hs≤10) 召回 20/24、binary accuracy 0.800（见 `p1_report_full_all60.md`）；全量报告见 `results/reports/p1_scores_all246.json` 与 `p1_report_all246.md`。
 
+**246 条上的启发式 decision（阈值沿用 60 条标定，未重调）**：
+
+| 项 | 结果 |
+|---|---|
+| decision 分布 | accept **122** / retry **97** / reject **27** |
+| vs `human_usable`（hs>10） | TP 103 / FP 19 / FN 39 / TN 85，accuracy **0.764** |
+| vs agent `verdict==usable` | TP 109 / FP 13 / FN 81 / TN 43，accuracy **0.618** |
+
+> 阈值是在 60 条上按人工总分标定的，扩到 246 条后 accuracy 从 0.800 降到 0.764（口径仍是人工总分，可比）；对 agent 口径只有 0.618，主要差异是 81 条「agent 判可用但 P1 判 retry/reject」——与 §5.5 的口径差异同源（agent 更宽松、更看主体一致性，P1 更看像素/语义硬指标）。因此**实际部署建议用 P3 的校准概率 + 阈值，而不是 P1 启发式 decision**。
+
 ### 5.2 P3（`results/reports/reward_p3_vlm.md` / `.json`；对照 `reward_p3_human.*`）
 
 数据：3936 pointwise（246×16）+ 17622 pairwise；划分 train 1824 / val 608 / test 608 / test_unseen 896；原片 VLM 特征覆盖 244/246、VideoScore 覆盖 242/246（此前只有 59/60）。
