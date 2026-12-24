@@ -69,34 +69,34 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 ## 5. 实验与结果
 
-### 5.1 P1 全量 60 条（3080Ti，`--vlm-semantic --videoscore`，1344.7s）
+### 5.1 P1 全量 246 条（3080Ti，`--vlm-semantic --videoscore`，4841s）
 
-decision **accept 32 / retry 23 / reject 5**；bad(hs≤10) 召回 20/24、good accept 28/36、binary accuracy 0.800；VideoScore mean vs human_sum ρ=**0.816**。详表见 `results/reports/p1_report_full_all60.md` 与 `README.md`。
+246 条原片全部跑通 Qwen3-VL-4B rubric（覆盖 244/246 解析成功）与 VideoScore-v1.1（242/246）；VideoScore mean vs human_sum ρ=**0.774**。旧 60 条子集的 decision 分布为 accept 32 / retry 23 / reject 5、bad(hs≤10) 召回 20/24、binary accuracy 0.800（见 `p1_report_full_all60.md`）；全量报告见 `results/reports/p1_scores_all246.json` 与 `p1_report_all246.md`。
 
 ### 5.2 P3（`results/reports/reward_p3_vlm.md` / `.json`；对照 `reward_p3_human.*`）
 
-数据：3936 pointwise（246×16）+ 17622 pairwise；划分 train 1824 / val 608 / test 608 / test_unseen 896。
+数据：3936 pointwise（246×16）+ 17622 pairwise；划分 train 1824 / val 608 / test 608 / test_unseen 896；原片 VLM 特征覆盖 244/246、VideoScore 覆盖 242/246（此前只有 59/60）。
 
 | 特征组 | #feat | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise |
 |---|---:|---:|---:|---:|---:|
-| pixel | 37 | 0.751 | 0.770 | 0.719 | 0.754 |
-| pixel+clip | 50 | 0.787 | 0.817 | 0.779 | 0.807 |
-| pixel+clip+vlm | 56 | 0.785 | 0.820 | 0.781 | 0.813 |
-| pixel+clip+vlm+vs | 62 | 0.791 | 0.828 | 0.786 | 0.818 |
-| logreg（全特征） | 62 | 0.719 | 0.796 | 0.754 | 0.802 |
+| pixel | 37 | 0.752 | 0.773 | 0.720 | 0.759 |
+| pixel+clip | 50 | 0.787 | 0.823 | 0.780 | 0.813 |
+| pixel+clip+vlm | 56 | 0.799 | 0.837 | 0.789 | 0.832 |
+| pixel+clip+vlm+vs | 62 | **0.804** | **0.852** | **0.803** | **0.845** |
+| logreg（全特征） | 62 | 0.738 | — | 0.766 | — |
 
-- 主模型 test ECE 原始 0.111 → Platt 0.065；test_unseen 0.089 → 0.093；
-- 阈值（val 拟合）：`accept_threshold=0.5`、`retry_threshold=0.2296`；
-- 特征重要性（permutation on val）：见 `reward_p3_vlm.md` §6；Track B pending（GPU 不可达）。
+- 主模型 test ECE 原始 0.114 → Platt 0.060；test_unseen 0.067 → 0.077；
+- 阈值（val 拟合）：`accept_threshold=0.5`、`retry_threshold=0.2321`；
+- 特征重要性（permutation on val）：见 `reward_p3_vlm.md` §6；Track B（QLoRA）见 §5.5。
 
 **双标签口径对照**（同一份 points.jsonl，只换标签）：
 
 | 口径 | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise | test ECE(raw→Platt) |
 |---|---:|---:|---:|---:|---|
-| vlm（主） | 0.791 | 0.828 | 0.786 | 0.818 | 0.111 → 0.065 |
-| human（对照） | 0.782 | 0.577 | 0.800 | 0.576 | 0.174 → 0.140 |
+| vlm（主） | 0.804 | 0.852 | 0.803 | 0.845 | 0.114 → 0.060 |
+| human（对照） | 0.777 | 0.585 | 0.785 | 0.563 | 见 `reward_p3_human.md` |
 
-> pointwise AUC 两口径接近（≈0.78–0.79），但 **pairwise 一致率差 0.25（0.828 vs 0.577）**：人工总分口径下同 clip 的 16 个候选几乎同档，排序信号被抹平；VLM 口径能区分「画面可用 vs 主体崩坏」，是更合适的 teacher。
+> pointwise AUC 两口径接近（≈0.78–0.80），但 **pairwise 一致率差 0.27（0.852 vs 0.585）**：人工总分口径下同 clip 的 16 个候选几乎同档，排序信号被抹平；VLM 口径能区分「画面可用 vs 主体崩坏」，是更合适的 teacher。human 口径下 +vlm/+vs 特征完全无增益（0.7765 → 0.7765），进一步说明标签口径而非特征是瓶颈。
 
 ### 5.3 P4（`results/reports/bon_vlm.md` / `.json`）
 
@@ -105,19 +105,34 @@ decision **accept 32 / retry 23 / reject 5**；bad(hs≤10) 召回 20/24、good 
 | N | random | clip_i | reward | reward_pixel | oracle |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 1.774 | 1.774 | **1.774** | 1.774 | 1.774 |
-| 2 | 1.783 | 1.843 | **2.159** | 2.109 | 2.264 |
-| 4 | 1.776 | 1.769 | **2.487** | 2.361 | 2.756 |
-| 8 | 1.772 | 1.724 | **2.717** | 2.503 | 3.183 |
-| 16 | 1.789 | 1.768 | **2.772** | 2.541 | 3.683 |
+| 2 | 1.783 | 1.843 | **2.174** | 2.110 | 2.264 |
+| 4 | 1.776 | 1.769 | **2.567** | 2.358 | 2.756 |
+| 8 | 1.772 | 1.724 | **2.953** | 2.501 | 3.183 |
+| 16 | 1.789 | 1.768 | **3.248** | 2.561 | 3.683 |
 
-- 边际质量增益：{'1→2': 0.384, '2→4': 0.164, '4→8': 0.058, '8→16': 0.007}（每多 1 个候选）→ N=1→2 最大，4 之后递减，**compute-optimal N≈4**；
-- reward hacking：pixel-only 弱 reward top-1 真实质量 2.541（usable 0.671）→ top-15 降到 1.830（usable 0.272）；全特征 reward top-1 2.772（usable 0.711）即峰值，不随 k 增大而过优化；
+- 边际质量增益：{'1→2': 0.400, '2→4': 0.197, '4→8': 0.096, '8→16': 0.037}（每多 1 个候选）→ N=1→2 最大，4 之后递减，**compute-optimal N≈4**；N=16 时 reward 达 3.248 / usable 0.760，逼近 oracle 3.683 / 0.772；
+- reward hacking：pixel-only 弱 reward top-1 真实质量 2.561（usable 0.675）→ top-15 降到 1.831（usable 0.272）；全特征 reward top-1 3.248（usable 0.760）即峰值，不随 k 增大而过优化；
 - **human 口径下候选池无区分度**：所有策略（含 oracle）N=16 真实质量完全相同（2.655）→ 反证只有 VLM 标注能提供有效排序监督。
 
 ### 5.4 P5
 
 - 服务冒烟：`tests/test_bon_serve.py` 用标准库服务真实 HTTP 调 `/health` 200、`/nope` 404；`score_payload({})` 抛 400 语义；
 - 榜单 `results/leaderboard.md`；本机无 fastapi/gradio，未实际启动 FastAPI/Gradio UI。
+
+### 5.5 第三方 VLM teacher 交叉验证（`results/reports/p2_teacher_crosscheck.md`）
+
+用 3080Ti 上 Qwen3-VL-4B 对 246 条原片跑出的 rubric 分（244 条解析成功），与 agent 标注在同一批 clip（244 条交集）上比对：
+
+| 维度 | n | Spearman ρ | agent 均值 | Qwen 均值 | 平均绝对差 |
+|---|---:|---:|---:|---:|---:|
+| prompt_alignment | 244 | **0.461** | — | — | — |
+| subject_consistency | 244 | 0.143 | — | — | — |
+| temporal_quality | 244 | 0.215 | — | — | — |
+| artifact_level | 244 | −0.208 | — | — | — |
+
+- usable 二分类一致率 **0.754**、Cohen's **κ=0.216**（agent `verdict==usable` vs Qwen `round(rubric_composite)>=3`）；
+- 解读：`prompt_alignment` 上二者中等正相关（0.46），说明「像不像 prompt」这一类判断可复现；`subject_consistency` / `temporal_quality` 弱正相关，`artifact_level` 甚至负相关（Qwen 侧该项严重饱和于 5，agent 会按实际伪影给 2–4），与 P1 dev10 观察一致；
+- 结论：agent 标注与第三方 VLM 在**主维度方向一致但尺度不同**，κ 偏低源于口径差异（严格/宽松）而非随机错误；P3/P4 主标签仍用 agent 标注，Qwen 结果作为交叉验证与 `+vlm` 特征来源。
 
 ## 6. 复现
 
@@ -128,23 +143,33 @@ pip install -e ".[metrics]"          # 本地 CPU 指标（skimage/scipy/ffmpeg�
 python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8   # 旧 60 条子集
 python scripts/fetch_videofeedback_subset.py --n 200 --seed 7 --workers 8   # 扩样 186 条 → clips_all.jsonl 共 246 条
 python scripts/run_p1_report.py      # P1 批量报告（像素域；--vlm-semantic/--videoscore 需 GPU）
+# 246 条全量（GPU，支持断点续跑；本仓库已产出 p1_scores_all246.json，耗时 4841s）
+HF_HUB_OFFLINE=1 VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct \
+  ~/videoscore_env/bin/python scripts/run_p1_report.py \
+  --manifest data/processed/clips_all.jsonl --out-json results/reports/p1_scores_all246.json \
+  --cache-dir results/reports/p1_cache --resume --vlm-semantic --videoscore
 
 # P2（需 CLIP；本机用 /opt/anaconda3/envs/py311/bin/python + HF_HUB_OFFLINE=1）
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONPATH=. \
-  /opt/anaconda3/envs/py311/bin/python scripts/build_p2_dataset.py --workers 4
+  /opt/anaconda3/envs/py311/bin/python scripts/build_p2_dataset.py --workers 4 --refresh-originals
 python scripts/make_contact_sheets.py   # 生成 contact sheet（agent 据此打 VLM 标注）
+python scripts/make_p2_variants.py      # 只生成 15 种降质变体（纯 CPU，供 Track B 用）
 python scripts/run_teacher_p2.py --backend ladder   # 阶梯标签自洽 + 10% 抽检清单
+python scripts/cross_validate_teacher.py            # Qwen3-VL vs agent 标注一致性
 
 python scripts/train_reward.py       # P3 模型 + reward_p3_{vlm,human}.{md,json}
 python scripts/run_bon.py            # P4 BoN + 图 + docs/bon_rules.md（产物 bon_{vlm,human}.*）
+# P3 Track B（GPU，4-bit QLoRA）
+HF_HUB_OFFLINE=1 VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct \
+  ~/videoscore_env/bin/python scripts/train_vlm_lora.py --max-pairs 1200 --epochs 1 --accum 4
 python -m videoqc.serve.app --http 8080   # P5 HTTP 兼容服务
 python -m pytest tests/ -q           # 68 tests
 ```
 
 ## 7. 局限与下一步
 
-1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同），因此**不能替代人工金标**，只适合做排序监督；
+1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同）。已用 3080Ti 上 Qwen3-VL-4B 做第三方交叉验证（244 条，usable 一致率 0.754 / κ=0.216，`prompt_alignment` ρ=0.46），方向一致但尺度不同，因此**不能替代人工金标**，只适合做排序监督；
 2. **抽帧粒度**：每视频 4 帧，会漏掉帧间抖动/闪烁（`flicker` 仅标 1 条）；`text_rendering` 在 200px 拼图上多数不可读；
-3. **GPU 依赖项 pending**（远程 3080Ti 主机端口不通）：第三方 Qwen-VL teacher 交叉验证（`run_teacher_p2.py --backend vlm`）、P3 Track B QLoRA；**非 GPU 项 pending**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；
+3. **仍 pending 的项**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；10% 分层抽检清单 96 条待人工填写；变体侧 3690 个样本仍未跑 VLM/VS 特征（逐个约 4 小时 GPU，P4 的 VLM-reward 策略因此未纳入）；
 4. **变体侧缺 VLM/VS 特征**：+vlm/+vs 的部分增益来自「是否为原片」的分布差异，已单独列「原片 AUC」并去掉 width/height 元信息（降质重编码会变分辨率）；
-5. **下一步**：GPU 恢复后跑第三方 VLM teacher 与本标注做一致率交叉验证；扩到 500+ 条原片；把 reward 接入真实生成重试闭环（P6）。
+5. **下一步**：为变体补 VLM/VS 特征以支持 VLM-reward 策略；扩到 500+ 条原片；把 reward 接入真实生成重试闭环（P6）。

@@ -2,7 +2,7 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P0–P5 全链路跑通（2026-12-23 扩样 + VLM teacher）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet，246 条 verdict + 1–5 rubric 标注）；P3 特征融合 GBDT reward（test AUC **0.791** / 未见生成器 **0.786**，pairwise **0.828 / 0.818**）+ Platt/isotonic 校准 + 双标签口径对照；P4 Best-of-N（246×16 候选池，compute-optimal N≈4）+ reward hacking 实验 + 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告。剩余：GPU 恢复后跑 Track B QLoRA 与第三方 VLM teacher 交叉验证。
+> **当前状态：P0–P5 全链路跑通（2026-12-24 3080Ti 全量复跑）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate），**246 条原片已全部跑过 T3.2 rubric + VideoScore-v1.1**（VLM 成功 244 / VS 成功 242，VideoScore vs 人工总分 ρ=**0.774**）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet）+ **Qwen3-VL-4B 第三方交叉验证**（244 条，usable 一致率 0.754 / κ=0.216）；P3 特征融合 GBDT reward（test AUC **0.804** / 未见生成器 **0.803**，pairwise **0.852 / 0.845**）+ Platt/isotonic 校准 + 双标签口径对照 + **Track B QLoRA**；P4 Best-of-N（246×16 候选池，compute-optimal N≈4，N=16 reward 真实质量 **3.248**）+ reward hacking 实验 + 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告。剩余：人工抽检 96 条、Gradio/FastAPI 实跑截图、P6 延伸。
 
 ## 30 秒上手
 
@@ -241,7 +241,7 @@ videoqc/
 │   ├── pipeline.py       # P1 打分管线：解码 → 指标 → 归一化/flag → ClipReport
 │   ├── metrics/          # T1–T6 指标层（temporal/quality/motion/identity/semantic/encoders 已实现；text 待 OCR）
 │   ├── judge/            # VLM rubric 与本地 Qwen3-VL-8B 语义打分（T3.2 已接入主评估，默认关闭）
-│   ├── reward/           # features.py / gbdt.py / calibrate.py（P3：GBDT + 校准；Track B LoRA pending）
+│   ├── reward/           # features.py / gbdt.py / calibrate.py（P3 Track A：GBDT + 校准；Track B 见 scripts/train_vlm_lora.py）
 │   ├── data/             # degrade.py 降质生成 + build_dataset.py 变体目录/划分/偏好对（P2）
 │   ├── bon/              # select.py 多策略选择（P4）
 │   └── serve/            # app.py FastAPI/标准库兼容服务 + gradio_app.py（P5）
@@ -256,10 +256,14 @@ videoqc/
 │   ├── run_vbench_official.py         # VBench 11 维官方实现（dev10，远程 3080Ti）
 │   ├── run_vbench_proxy.py            # VBench 5 维语义代理（Qwen2.5-VL-3B 逐帧，dev10）
 │   ├── merge_vbench_report.py         # 合并 VBench 16 维 -> vbench_dev10.{md,json}
-│   ├── build_p2_dataset.py            # P2：60×16 降质候选 + P1 打分 -> points/prefs/splits
+│   ├── build_p2_dataset.py            # P2：246×16 降质候选 + P1 打分 -> points/prefs/splits
+│   ├── make_p2_variants.py            # P2：只生成降质变体（纯 CPU，供 Track B 用）
 │   ├── run_teacher_p2.py              # P2：teacher 弱标签校验 + 10% 抽检清单（VLM 后端需 GPU）
-│   ├── train_reward.py                # P3：特征融合 GBDT + 消融 + 校准 -> reward_p3.{md,json}
-│   └── run_bon.py                     # P4：Best-of-N N–质量曲线 + 过优化 -> bon.{md,json} + 图 + docs/bon_rules.md
+│   ├── make_contact_sheets.py         # P2：抽帧拼图（agent 据此做 VLM 标注）
+│   ├── cross_validate_teacher.py      # P2：Qwen3-VL rubric vs agent 标注一致性
+│   ├── train_reward.py                # P3：特征融合 GBDT + 消融 + 校准 -> reward_p3_{vlm,human}.{md,json}
+│   ├── train_vlm_lora.py              # P3 Track B：Qwen3-VL-4B 4-bit QLoRA（pairwise BT loss）
+│   └── run_bon.py                     # P4：Best-of-N N–质量曲线 + 过优化 -> bon_{vlm,human}.* + 图 + docs/bon_rules.md
 ├── tests/                # 不依赖 GPU 的单元测试（68 项；T2/T3、T3.2、VideoScore 单测用 mock）
 ├── data/                 # raw（gitignore）/ processed/clips.jsonl（manifest 入库）
 └── results/              # reports/（P1 全链路 + reward_p3 + bon + p2_build_summary）+ figures/（BoN 曲线）+ models/（joblib gitignore，json 入 GI）+ leaderboard.md
@@ -270,9 +274,9 @@ videoqc/
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）；单篇精读见 `docs/papers/01_VBench.md` … `09_Qwen3-VL.md`） |
-| P1 | 指标层 + CLI + 报告 | 🟡 接近完成：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-4B 语义检测）+ **VideoScore-v1.1 fallback gate** 已跑完全量 **60 条**（[`p1_report_full_all60.md`](results/reports/p1_report_full_all60.md)）；v0.8 decision accept 32/retry 23/reject 5，binary accuracy 0.800、bad 召回 20/24；12 条争议样本已复核（[`dispute_review_v1.md`](results/reports/dispute_review_v1.md)）；T5 OCR 延后（60 条仅 1–2 条含文字）；`artifact_level` 确认不可用（已停止推导 `low_quality`）；剩余：扩标 ≥100 条 + 阈值校准 |
+| P1 | 指标层 + CLI + 报告 | 🟡 接近完成：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-4B 语义检测）+ **VideoScore-v1.1 fallback gate**；**246 条全量已跑通**（`p1_scores_all246.json`，4841s，VLM 244/246、VS 242/246）；旧 60 条子集 v0.8 decision accept 32/retry 23/reject 5，binary accuracy 0.800、bad 召回 20/24；12 条争议样本已复核（[`dispute_review_v1.md`](results/reports/dispute_review_v1.md)）；T5 OCR 未实现；`artifact_level` 确认不可用（已停止推导 `low_quality`）；剩余：阈值按 246 条重校准 |
 | P2 | 偏好数据 + 标注规范 + teacher 标注 | ✅ 完成：原片扩到 **246 条**，**3936 pointwise / 17622 pairwise**（246×16）；**VLM teacher 全覆盖**（本 agent 逐张审阅 contact sheet，246 条 verdict+rubric 标注 → [`p2_vlm_annotation_report.md`](results/reports/p2_vlm_annotation_report.md)）；按 prompt 划分 train 1824/val 608/test 608 + 未见生成器 896；`docs/dataset_card.md §3` |
-| P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | 🟡 Track A 完成：**246 条原片 + 3936 候选 / 17622 偏好对**，GBDT test AUC **0.791** / unseen **0.786**、pairwise **0.828 / 0.818**、Platt/isotonic + ECE + 阈值；4 组消融 + logreg 对照；**双标签口径对照**（vlm vs human，见 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md) / [`reward_p3_human.md`](results/reports/reward_p3_human.md)）。Track B（Qwen-VL QLoRA）pending（GPU 不可达） |
+| P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ✅ 完成：**246 条原片 + 3936 候选 / 17622 偏好对**，GBDT test AUC **0.804** / unseen **0.803**、pairwise **0.852 / 0.845**、Platt/isotonic + ECE + 阈值；4 组消融 + logreg 对照；**双标签口径对照**（vlm vs human，见 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md) / [`reward_p3_human.md`](results/reports/reward_p3_human.md)）；**Track B**：Qwen3-VL-4B 4-bit QLoRA（pairwise Bradley-Terry），脚本 [`train_vlm_lora.py`](scripts/train_vlm_lora.py) |
 | P4 | Best-of-N + reward hacking 实验 | ✅ 完成：246 clip × 16 候选，N∈{1,2,4,8,16} × 5 策略（random/clip_i/reward/reward_pixel/oracle）；compute-optimal N≈4；弱 reward 过优化拐点；**human 口径下候选池无区分度（反证 VLM 标签必要性）**；规则表 [`docs/bon_rules.md`](docs/bon_rules.md)；报告 [`bon_vlm.md`](results/reports/bon_vlm.md) + 图 |
 | P5 | FastAPI/Gradio + 榜单 + 报告 | 🟡 完成：`serve/app.py`（FastAPI + 标准库兼容，/health、/v1/score、/v1/score/batch）、`gradio_app.py`、[`leaderboard.md`](results/leaderboard.md)、[`docs/report.md`](docs/report.md)；本机无 fastapi/gradio，仅用单测冒烟标准库 HTTP 服务 |
 

@@ -184,7 +184,8 @@ def _score_one(task: dict) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--clips", default="data/processed/clips.jsonl")
+    ap.add_argument("--clips", default="data/processed/clips_all.jsonl",
+                    help="原片 manifest；默认 clips_all.jsonl（246 条），旧 60 条子集用 clips.jsonl")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit-clips", type=int, default=0, help="只跑前 N 条原片（调试用）")
     ap.add_argument("--variants", default="", help="逗号分隔变体子集（默认全部 15 种）")

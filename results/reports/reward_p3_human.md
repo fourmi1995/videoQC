@@ -1,6 +1,6 @@
 # VideoQC P3 Reward 模型与校准报告（Track A）
 
-> 生成时间：2026-12-23 09:36:37　|　数据：`data/processed/points.jsonl`（n=3936）与 `prefs.jsonl`（n=17622）
+> 生成时间：2026-12-24 15:01:56　|　数据：`data/processed/points.jsonl`（n=3936）与 `prefs.jsonl`（n=17622）
 > 标签口径：**human_usable = (human_score_sum > 10)，贴近 VideoFeedback 原始人工 5 维总分口径**
 > 说明：变体沿用原片标签再按降质 penalty 降级（usable = quality ≥ 3）；仅作对照口径
 > 划分（按 prompt，同 clip 变体不跨 split）：{'train': 1824, 'val': 608, 'test': 608, 'test_unseen': 896}；未见生成器 test_unseen：896 条
@@ -9,13 +9,13 @@
 
 - Track A 主模型：`gbdt(HistGradientBoosting, 300 iters, depth=3, class_weight=balanced)`，特征 = P1 全部维度 normalized/raw/details + prompt 特征 + VLM rubric + VideoScore（后两组仅原片有，变体缺失按训练集中位数填充）。
 - **标签口径决定结论**：人工总分口径下，变体与原片的差异主要来自 `dynamic_degree`（动态程度）等整体观感项，像素域指标难以预测 → pairwise 一致率仅约 0.58（接近随机），说明**该口径不适合做降质候选排序的监督信号**；这正好反证 VLM 标签（pairwise 0.83）是更合适的 teacher
-- 结果：全特征 test AUC **0.782**、pairwise 一致率 **0.577**、test_unseen AUC **0.800** / pairwise **0.576**；原片 Spearman 在 test n=38 上 0.545、test_unseen n=56 上 0.525（**原片子集很小，波动大**）；test ECE 原始 0.174 → Platt 0.140（val 上拟合的校准器在 test 上略升，说明小样本下 Platt 会过拟合，见 §4）。
-- 消融：`pixel` 组是跨 split 最稳的底座（test AUC 0.772 / unseen 0.781）；加 `clip` 后 test AUC 0.782 / unseen 0.800；加 `vlm` 只提 test（n=38，噪声大），`+vs` 才让 test_unseen 原片 Spearman 跳到 0.525（但 test 原片 AUC 0.847 仅 n=38，方向参考）；logreg 全特征 test AUC 0.729 明显弱于 GBDT，说明特征间存在非线性交互。
+- 结果：全特征 test AUC **0.776**、pairwise 一致率 **0.585**、test_unseen AUC **0.785** / pairwise **0.562**；原片 Spearman 在 test n=38 上 0.521、test_unseen n=56 上 0.514（**原片子集很小，波动大**）；test ECE 原始 0.179 → Platt 0.158（val 上拟合的校准器在 test 上略升，说明小样本下 Platt 会过拟合，见 §4）。
+- 消融：`pixel` 组是跨 split 最稳的底座（test AUC 0.772 / unseen 0.781）；加 `clip` 后 test AUC 0.776 / unseen 0.785；加 `vlm` 只提 test（n=38，噪声大），`+vs` 才让 test_unseen 原片 Spearman 跳到 0.514（但 test 原片 AUC 0.827 仅 n=38，方向参考）；logreg 全特征 test AUC 0.737 明显弱于 GBDT，说明特征间存在非线性交互。
 - teacher 来源：标签由数据集自带 human_score_sum 映射，未使用 VLM 标注；用于与 VLM 口径对照。
 
 ## 2. 模型与特征
 
-- 主模型产物：`results/models/reward_gbdt_p3_human.joblib`（joblib 模型包 + 同名 .json 元信息）；校准器 `results/models/calibrator_p3.json`。
+- 主模型产物：`results/models/reward_gbdt_p3_human.joblib`（joblib 模型包 + 同名 .json 元信息）；校准器 `results/models/calibrator_p3_<label_source>.json`。
 - 特征总数 62：vlm 组 6 个、vs 组 6 个。
 - 预处理：列方向中位数填充缺失（训练集统计量随模型包保存）。
 
@@ -24,9 +24,9 @@
 | 特征组 | #feat | test AUC (all) | test AUC (原片) | test pairwise acc | test_unseen AUC (all) | test_unseen pairwise acc | test_unseen Spearman(原片, human_sum) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | pixel | 37 | 0.772 | 0.818 | 0.528 | 0.781 | 0.473 | 0.491 |
-| pixel+clip | 50 | 0.782 | 0.847 | 0.577 | 0.800 | 0.576 | 0.525 |
-| pixel+clip+vlm | 56 | 0.782 | 0.847 | 0.577 | 0.800 | 0.576 | 0.525 |
-| pixel+clip+vlm+vs | 62 | 0.782 | 0.847 | 0.577 | 0.800 | 0.576 | 0.525 |
+| pixel+clip | 50 | 0.776 | 0.827 | 0.585 | 0.785 | 0.562 | 0.514 |
+| pixel+clip+vlm | 56 | 0.776 | 0.827 | 0.585 | 0.785 | 0.562 | 0.514 |
+| pixel+clip+vlm+vs | 62 | 0.776 | 0.827 | 0.585 | 0.785 | 0.562 | 0.514 |
 
 > 注：`auc (原片)` 只在原片（variant=original）上算，避免「有 VLM/VS 特征 = 是原片」的捷径；test 原片数量少（见 §4 n），数值波动大，仅作方向参考。
 
@@ -34,63 +34,63 @@
 
 | split | n (原片 n) | pos_rate | AUC | pairwise acc (n) | Spearman 原片 vs human_sum | ECE(raw) | ECE(Platt) | Brier(Platt) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| train | 1824 (114) | 0.596 | 1.000 | 0.586 (7881) | 0.829 (n=114) | 0.045 | - | - |
-| val | 608 (38) | 0.5 | 0.668 | 0.556 (2737) | 0.291 (n=38) | 0.213 | 0.080 | 0.232 |
-| test | 608 (38) | 0.579 | 0.782 | 0.577 (2717) | 0.545 (n=38) | 0.174 | 0.140 | 0.206 |
-| test_unseen | 896 (56) | 0.589 | 0.800 | 0.576 (4146) | 0.525 (n=56) | 0.111 | 0.121 | 0.191 |
+| train | 1824 (114) | 0.596 | 1.000 | 0.579 (7869) | 0.831 (n=114) | 0.045 | - | - |
+| val | 608 (38) | 0.5 | 0.660 | 0.572 (2735) | 0.278 (n=38) | 0.215 | 0.086 | 0.234 |
+| test | 608 (38) | 0.579 | 0.776 | 0.585 (2722) | 0.521 (n=38) | 0.179 | 0.158 | 0.210 |
+| test_unseen | 896 (56) | 0.589 | 0.785 | 0.562 (4137) | 0.514 (n=56) | 0.129 | 0.137 | 0.197 |
 
 ### 校准曲线（test 集，Platt）
 
 | bin | 预测均值 | 标签均值 | n |
 |---|---:|---:|---:|
-| [0.2987, 0.3135] | 0.3073 | 0.2459 | 61 |
-| [0.3138, 0.3437] | 0.3269 | 0.4262 | 61 |
-| [0.3437, 0.4111] | 0.3754 | 0.3443 | 61 |
-| [0.4148, 0.4951] | 0.4578 | 0.4754 | 61 |
-| [0.4968, 0.577] | 0.5419 | 0.4098 | 61 |
-| [0.5792, 0.6323] | 0.6118 | 0.541 | 61 |
-| [0.6325, 0.66] | 0.6477 | 0.4918 | 61 |
-| [0.66, 0.6752] | 0.6685 | 0.8689 | 61 |
-| [0.6753, 0.6809] | 0.6785 | 1.0 | 60 |
-| [0.6809, 0.6837] | 0.6825 | 1.0 | 60 |
+| [0.3136, 0.3292] | 0.3219 | 0.1803 | 61 |
+| [0.3294, 0.3611] | 0.3409 | 0.4754 | 61 |
+| [0.3611, 0.4197] | 0.3857 | 0.3443 | 61 |
+| [0.4279, 0.511] | 0.4688 | 0.5246 | 61 |
+| [0.5129, 0.5777] | 0.5471 | 0.4426 | 61 |
+| [0.5783, 0.6249] | 0.6031 | 0.5246 | 61 |
+| [0.6252, 0.6517] | 0.638 | 0.459 | 61 |
+| [0.6517, 0.6647] | 0.6591 | 0.8525 | 61 |
+| [0.665, 0.6708] | 0.6687 | 1.0 | 60 |
+| [0.671, 0.6733] | 0.6724 | 1.0 | 60 |
 
 ### 阈值与三档决策（val 校准 → test 评估）
 
-- 选定阈值：`accept_threshold = 0.5`，`retry_threshold = 0.6282`（accept=0.5（高置信，误放优先控制）；retry=val 上 balanced_accuracy 最优阈值（低 base rate 下偏保守回收））
+- 选定阈值：`accept_threshold = 0.5`，`retry_threshold = 0.611`（accept=0.5（高置信，误放优先控制）；retry=val 上 balanced_accuracy 最优阈值（低 base rate 下偏保守回收））
 - 说明：p_usable 经 Platt 校准到实际 base rate（train pos_rate≈0.08–0.13），绝对概率偏低属正常；阈值需按业务预算调整
 
 三档（见 `docs/metric_definitions.md §4.2`）：p_usable ≥ accept_threshold → accept；≤ retry_threshold → reject；中间 → retry。
 
-- val 上 best_threshold（balanced accuracy）: **0.6592**（value=0.7344）
-- test @ val best_threshold：precision=0.9565 recall=0.5 误放率=0.0312 误拒率=0.5 balanced_acc=0.7344
-- test @ 0.5：balanced_acc=0.6715 误放率=0.3984 误拒率=0.2585
+- val 上 best_threshold（balanced accuracy）: **0.6511**（value=0.7296）
+- test @ val best_threshold：precision=0.9508 recall=0.4943 误放率=0.0352 误拒率=0.5057 balanced_acc=0.7296
+- test @ 0.5：balanced_acc=0.6559 误放率=0.4297 误拒率=0.2585
 
 ## 5. 模型对比（gbdt vs logreg，全特征）
 
 | 模型 | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise |
 |---|---:|---:|---:|---:|
-| logreg_full | 0.729 | 0.607 | 0.692 | 0.572 |
-| gbdt_full | 0.782 | 0.577 | 0.800 | 0.576 |
+| logreg_full | 0.737 | 0.590 | 0.692 | 0.597 |
+| gbdt_full | 0.776 | 0.585 | 0.785 | 0.562 |
 
 ## 6. 特征重要性 Top（gbdt_full，permutation importance on val）
 
 | # | feature | 组 | importance (ΔAUC) | std |
 |---:|---|---|---:|---:|
-| 1 | `T4.3_raw` | pixel | 0.03241 | 0.00378 |
-| 2 | `T4.1_raw` | pixel | 0.03181 | 0.00722 |
-| 3 | `T1.2_mag_std` | pixel | 0.02408 | 0.00448 |
-| 4 | `T1.4_raw` | pixel | 0.02162 | 0.00289 |
-| 5 | `T1.2_mag_mean` | pixel | 0.01609 | 0.00214 |
-| 6 | `prompt_has_human_hint` | pixel | 0.0144 | 0.00567 |
-| 7 | `T4.3_bright_ratio` | pixel | 0.00446 | 0.00383 |
-| 8 | `prompt_len` | pixel | 0.00317 | 0.00516 |
-| 9 | `T1.1_raw` | pixel | 0.00306 | 0.00214 |
-| 10 | `T2.1_adj_std` | clip | 0.00298 | 0.00061 |
-| 11 | `T2.1_adj_min` | clip | 0.00223 | 0.0025 |
-| 12 | `T1.2_raw` | pixel | 0.00213 | 9e-05 |
-| 13 | `T1.2_norm` | pixel | 0.00192 | 0.00039 |
-| 14 | `T3.1_max` | clip | 0.00187 | 0.00273 |
-| 15 | `T4.2_raw` | pixel | 0.00139 | 0.00085 |
+| 1 | `T4.1_raw` | pixel | 0.03423 | 0.00662 |
+| 2 | `T4.3_raw` | pixel | 0.03247 | 0.00407 |
+| 3 | `T1.4_raw` | pixel | 0.02624 | 0.00322 |
+| 4 | `T1.2_mag_std` | pixel | 0.02108 | 0.00386 |
+| 5 | `T1.2_mag_mean` | pixel | 0.01734 | 0.00162 |
+| 6 | `prompt_has_human_hint` | pixel | 0.01616 | 0.00622 |
+| 7 | `T4.3_bright_ratio` | pixel | 0.0059 | 0.00379 |
+| 8 | `T2.1_adj_min` | clip | 0.00295 | 0.00218 |
+| 9 | `T1.1_raw` | pixel | 0.00274 | 0.00185 |
+| 10 | `T2.1_adj_std` | clip | 0.00248 | 0.00024 |
+| 11 | `T3.1_max` | clip | 0.00231 | 0.00275 |
+| 12 | `T2.1_all_min` | clip | 0.00199 | 0.00103 |
+| 13 | `T1.2_raw` | pixel | 0.00198 | 0.00019 |
+| 14 | `T1.2_norm` | pixel | 0.00137 | 0.00016 |
+| 15 | `vid_duration_s` | pixel | 0.00122 | 0.00079 |
 
 ## 7. Track B（Qwen-VL LoRA）
 

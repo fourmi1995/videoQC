@@ -93,6 +93,27 @@ def load_jsonl(path: Path) -> list[dict]:
     return rows
 
 
+def _load_track_b() -> dict[str, Any]:
+    """读取 Track B（Qwen3-VL 4-bit QLoRA）评估结果；未跑则标 pending。"""
+    path = REPORTS / "reward_p3_lora.json"
+    if not path.exists():
+        return {
+            "status": "pending",
+            "reason": "Track B 结果文件 results/reports/reward_p3_lora.json 不存在；"
+                      "在 GPU 机器上运行 scripts/train_vlm_lora.py 生成",
+        }
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "status": "done",
+        "model": data.get("model"),
+        "adapter": data.get("adapter"),
+        "config": data.get("config"),
+        "n_scored": data.get("n_scored"),
+        "splits": data.get("splits"),
+        "report": "results/reports/reward_p3_lora.json",
+    }
+
+
 def auc(y: list[int], p: list[float]) -> float | None:
     if len(set(y)) < 2:
         return None
@@ -231,10 +252,7 @@ def main() -> int:
         },
         "models": {},
         "ablation": {},
-        "track_b": {
-            "status": "pending",
-            "reason": "Qwen-VL 2B/4-bit QLoRA 需 GPU（RTX 3080Ti 远程主机当前不可达；本机 macOS 无 CUDA 且未安装 torch/transformers/peft/bitsandbytes 于主环境）",
-        },
+        "track_b": _load_track_b(),
     }
 
     # ---- 消融 + 模型对比 ----
@@ -438,8 +456,9 @@ def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
         )
         teacher_note = (
             "246 条原片的 teacher 标签来自本 agent 的抽帧标注（`data/processed/vlm_annotations.jsonl`），"
-            "变体按降质阶梯派生；未使用 Qwen-VL 模型 teacher（远程 GPU 117.50.160.117 不可达）。"
-            "T3.2/VideoScore 特征仍是此前 3080Ti 产出的 P1 结果（仅原片有）。"
+            "变体按降质阶梯派生；第三方 Qwen3-VL 的交叉验证见 `p2_teacher_crosscheck.md`。"
+            "T3.2/VideoScore 特征来自 3080Ti 远程主机对全部 246 条原片的 P1 全量结果"
+            "（`p1_scores_all246.json`，覆盖 244/246 与 242/246），变体仍无该两类特征。"
         )
     else:
         label_desc = "human_usable = (human_score_sum > 10)，贴近 VideoFeedback 原始人工 5 维总分口径"
@@ -572,8 +591,29 @@ def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
     if report.get("feature_importance_error"):
         lines.append(f"\n> 计算失败：{report['feature_importance_error']}")
 
-    lines += ["", "## 7. Track B（Qwen-VL LoRA）", ""]
-    lines += [f"- 状态：**pending**（{report['track_b']['reason']}）"]
+    lines += ["", "## 7. Track B（Qwen3-VL 4-bit QLoRA）", ""]
+    tb = report.get("track_b") or {}
+    if tb.get("status") == "done":
+        cfg = tb.get("config") or {}
+        lines += [
+            f"- 模型：`{tb.get('model')}`，4-bit nf4 + LoRA r={cfg.get('lora_r')}，"
+            f"pairwise Bradley-Terry 目标，训练对 {cfg.get('max_pairs')} 条 × {cfg.get('epochs')} epoch，"
+            f"梯度累积 {cfg.get('accum')}、lr={cfg.get('lr')}、每候选 {cfg.get('max_frames')} 帧",
+            f"- 评估样本：test / test_unseen 原片共 {tb.get('n_scored')} 条",
+            "",
+            "| split | n | AUC（1–5 期望分作为正类分数） |",
+            "|---|---:|---:|",
+        ]
+        for sp, val in (tb.get("splits") or {}).items():
+            lines.append(f"| {sp} | {val.get('n')} | {val.get('auc')} |")
+        lines += [
+            "",
+            f"- 产物：adapter `{tb.get('adapter')}`，指标 `{tb.get('report')}`",
+            "- 对比 Track A（GBDT 全特征）：Track B 不依赖手工指标，直接读帧 + prompt；"
+            "1 epoch / 1200 对的训练量远小于常规做法，主要用于验证「小 VLM 可在 12GB 卡上做 reward 微调」这条路线可行。",
+        ]
+    else:
+        lines += [f"- 状态：**pending**（{tb.get('reason')}）"]
     lines += [
         "",
         "## 7.1 两套标签口径对比（vlm vs human）",
