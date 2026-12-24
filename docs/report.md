@@ -7,7 +7,7 @@
 
 VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.791** / 未见生成器 **0.786**，pairwise 一致率 **0.828 / 0.818**），并给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.577，反证 VLM 标签的必要性）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
 
-**边界**：P3 标签是「人工总分阶梯 + 降质严重度」的弱监督，不是人工 pairwise 金标；P2 的 VLM teacher（Qwen-VL pointwise/pairwise）与 P3 Track B（Qwen-VL QLoRA）需 GPU，因远程 3080Ti 主机当前不可达标 pending；VBench 只在 dev10（n=10）跑通。
+**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方 Qwen-VL teacher 交叉验证（`run_teacher_p2.py --backend vlm`）与 P3 Track B（Qwen-VL QLoRA）需 GPU，因远程 3080Ti 主机当前不可达而 pending；VBench 只在 dev10（n=10）跑通。
 
 ## 2. 背景与问题定义
 
@@ -43,8 +43,9 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 ### 4.2 P2 偏好数据（`videoqc/data/` + `scripts/build_p2_dataset.py` + `scripts/run_teacher_p2.py`）
 
 - 15 种降质：low_res×3、noise×4、truncate×2、frame_shuffle×3、frozen×3、wrong_prompt×1；`fewer_steps` 需重生成故显式抛错；
-- pointwise 960 条（≥200 DoD）；pairwise 2852 条（原片-变体 900 + 变体间 1952，≥500 DoD）；a/b 位置随机；
-- teacher：本地 CPU 后端 = 台阶弱标签（`teacher_source=human_sum_ladder`）；VLM 后端（Qwen-VL pointwise + pairwise A/B 双序中位数）已实现、缓存目录 `data/processed/p2_teacher/`，**需 GPU 未跑**；10% 分层抽检清单 96 条见 `results/reports/p2_human_spotcheck_sheet.md`（待人工填写，`--agreement` 可回算一致率与 kappa）；
+- pointwise **3936 条**（246×16，≥200 DoD）；pairwise **17622 条**（≥500 DoD）；a/b 位置随机；
+- teacher：**主用 agent VLM 标注**（`scripts/make_contact_sheets.py` 抽 4 帧拼图 → 逐张审阅 → `data/processed/vlm_annotations.jsonl`，246 条全覆盖，`teacher_source=vlm_agent`）；变体由原片 quality 按降质 penalty 递减（`vlm_agent_ladder`），无标注时回退人工总分阶梯（`human_sum_ladder`）；
+- 另留两条**未跑通**的旁路：第三方 Qwen-VL teacher（`run_teacher_p2.py --backend vlm`，缓存目录 `data/processed/p2_teacher/`）需 GPU，主机不可达故 pending；10% 分层抽检清单 96 条见 `results/reports/p2_human_spotcheck_sheet.md`（表格待人工填写，`--agreement` 可回算一致率与 kappa）；
 - 无 prompt 泄漏：wrong_prompt 的错配 prompt 只在**同 split** 内跨 clip 取，已脚本校验跨 split 泄漏 = 0。
 
 ### 4.3 P3 Reward 模型（`videoqc/reward/`）+ 校准
@@ -124,24 +125,26 @@ decision **accept 32 / retry 23 / reject 5**；bad(hs≤10) 召回 20/24、good 
 pip install -e ".[metrics]"          # 本地 CPU 指标（skimage/scipy/ffmpeg）
 # 可选 CLIP（T2/T3）：pip install torch transformers
 
-python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8
+python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8   # 旧 60 条子集
+python scripts/fetch_videofeedback_subset.py --n 200 --seed 7 --workers 8   # 扩样 186 条 → clips_all.jsonl 共 246 条
 python scripts/run_p1_report.py      # P1 批量报告（像素域；--vlm-semantic/--videoscore 需 GPU）
 
 # P2（需 CLIP；本机用 /opt/anaconda3/envs/py311/bin/python + HF_HUB_OFFLINE=1）
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONPATH=. \
-  /opt/anaconda3/envs/py311/bin/python scripts/build_p2_dataset.py --workers 5
-python scripts/run_teacher_p2.py --backend ladder   # 弱标签自洽 + 10% 抽检清单
+  /opt/anaconda3/envs/py311/bin/python scripts/build_p2_dataset.py --workers 4
+python scripts/make_contact_sheets.py   # 生成 contact sheet（agent 据此打 VLM 标注）
+python scripts/run_teacher_p2.py --backend ladder   # 阶梯标签自洽 + 10% 抽检清单
 
-python scripts/train_reward.py       # P3 模型 + reward_p3.{md,json}
-python scripts/run_bon.py            # P4 BoN + 图 + docs/bon_rules.md
+python scripts/train_reward.py       # P3 模型 + reward_p3_{vlm,human}.{md,json}
+python scripts/run_bon.py            # P4 BoN + 图 + docs/bon_rules.md（产物 bon_{vlm,human}.*）
 python -m videoqc.serve.app --http 8080   # P5 HTTP 兼容服务
-python -m pytest tests/ -q           # 66 tests
+python -m pytest tests/ -q           # 68 tests
 ```
 
 ## 7. 局限与下一步
 
 1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同），因此**不能替代人工金标**，只适合做排序监督；
 2. **抽帧粒度**：每视频 4 帧，会漏掉帧间抖动/闪烁（`flicker` 仅标 1 条）；`text_rendering` 在 200px 拼图上多数不可读；
-3. **GPU 依赖项 pending**：第三方 VLM teacher（`run_teacher_p2.py --backend vlm`）、Track B QLoRA、Gradio/FastAPI 实跑截图；
+3. **GPU 依赖项 pending**（远程 3080Ti 主机端口不通）：第三方 Qwen-VL teacher 交叉验证（`run_teacher_p2.py --backend vlm`）、P3 Track B QLoRA；**非 GPU 项 pending**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；
 4. **变体侧缺 VLM/VS 特征**：+vlm/+vs 的部分增益来自「是否为原片」的分布差异，已单独列「原片 AUC」并去掉 width/height 元信息（降质重编码会变分辨率）；
 5. **下一步**：GPU 恢复后跑第三方 VLM teacher 与本标注做一致率交叉验证；扩到 500+ 条原片；把 reward 接入真实生成重试闭环（P6）。
