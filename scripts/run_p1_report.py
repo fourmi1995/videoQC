@@ -293,6 +293,12 @@ def main() -> int:
         ]
         pa_vals = [float(_t32_raw(r)) for r in scored]
         pa_dist = Counter(pa_vals)
+        # 源数据无 prompt 的样本（如 hotshot 部分 clip）：只评画面三维，raw 取三维均值
+        no_prompt = [
+            r["clip"]["clip_id"]
+            for r in scored
+            if (((r["report"]["dimensions"].get("T3.2_vlm_rubric") or {}).get("details") or {}).get("has_prompt") is False)
+        ]
         sem_pos = [r for r in scored if _t32_flag(r) == "semantic_mismatch"]
         sem_anchor = {
             "human_align_le_1": [float(_t32_raw(r)) for r in scored if (r["clip"]["human_scores"].get("text_to_video_alignment") or 0) and r["clip"]["human_scores"]["text_to_video_alignment"] <= 1],
@@ -326,6 +332,8 @@ def main() -> int:
             "n_scored": len(scored),
             "n_missing": len(missing),
             "missing": missing,
+            "n_no_prompt": len(no_prompt),
+            "no_prompt_clips": no_prompt,
             "pa_dist": {str(k): v for k, v in sorted(pa_dist.items())},
             "semantic_mismatch_count": len(sem_pos),
             "semantic_mismatch_rate": round(len(sem_pos) / len(scored), 3),
@@ -463,10 +471,17 @@ def main() -> int:
         lines.append("## 4. 全量 T3.2 语义检测与 T2.1 主体漂移 flag 分析")
         lines.append("")
         lines.append(
-            f"- **T3.2 覆盖**：{a['n_scored']}/{len(results)} 条有 prompt 并完成打分"
+            f"- **T3.2 覆盖**：{a['n_scored']}/{len(results)} 条完成打分"
             f"（缺 {a['n_missing']} 条：{[m['clip_id'] for m in a['missing']]} "
             f"{(a['missing'][0].get('reason') if a['missing'] else '')}）；`prompt_alignment` 分布 {a['pa_dist']}。"
         )
+        if a.get("n_no_prompt"):
+            lines.append(
+                f"- **T3.2 无 prompt 样本**：{a['n_no_prompt']} 条（{a['no_prompt_clips']}）源数据无 prompt，"
+                "改为只评 `subject_consistency` / `temporal_quality` / `artifact_level` 三维并取均值，"
+                "不评 `prompt_alignment`、不标 `semantic_mismatch`；"
+                "口径缺陷：静止视频（帧间完全无变化）在无 prompt 时会被判 `temporal_quality=5`，属已知偏差。"
+            )
         lines.append(
             f"- **T3.2 semantic_mismatch flag**：**{a['semantic_mismatch_count']}/{a['n_scored']}**"
             f"（{a['semantic_mismatch_rate'] * 100:.1f}%）；VLM 全部标签计数 {a['label_counts']}。"

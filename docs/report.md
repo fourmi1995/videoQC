@@ -7,7 +7,7 @@
 
 VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.754 / κ=0.216）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.804** / 未见生成器 **0.803**，pairwise 一致率 **0.852 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.585，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA，test AUC 0.596）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表，并用 320 条变体候选证明「VLM 单打分当 reward 会失效」（ρ=0.044）；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
 
-**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方交叉验证已完成（Qwen3-VL-4B，244 条，κ=0.216），Track B QLoRA 已完成（1 epoch / 1200 对，训练量不足）；VBench 只在 dev10（n=10）跑通；Gradio/FastAPI 未实跑截图。
+**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方交叉验证已完成（Qwen3-VL-4B，246 条，κ=0.218），Track B QLoRA 已完成（1 epoch / 1200 对，训练量不足）；VBench 只在 dev10（n=10）跑通；Gradio/FastAPI 未实跑截图。
 
 ## 2. 背景与问题定义
 
@@ -71,7 +71,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 ### 5.1 P1 全量 246 条（3080Ti，`--vlm-semantic --videoscore`，4841s）
 
-246 条原片全部跑通 Qwen3-VL-4B rubric（覆盖 244/246 解析成功）与 VideoScore-v1.1（242/246）；VideoScore mean vs human_sum ρ=**0.774**。旧 60 条子集的 decision 分布为 accept 32 / retry 23 / reject 5、bad(hs≤10) 召回 20/24、binary accuracy 0.800（见 `p1_report_full_all60.md`）；全量报告见 `results/reports/p1_scores_all246.json` 与 `p1_report_all246.md`。
+246 条原片全部跑通 Qwen3-VL-4B rubric（**覆盖 246/246**，其中 2 条源数据无 prompt，只评画面三维）与 VideoScore-v1.1（**246/246**）；VideoScore mean vs human_sum ρ=**0.785**。旧 60 条子集的 decision 分布为 accept 32 / retry 23 / reject 5、bad(hs≤10) 召回 20/24、binary accuracy 0.800（见 `p1_report_full_all60.md`）；全量报告见 `results/reports/p1_scores_all246.json` 与 `p1_report_all246.md`。
 
 **246 条上的启发式 decision（阈值沿用 60 条标定，未重调）**：
 
@@ -85,7 +85,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 ### 5.2 P3（`results/reports/reward_p3_vlm.md` / `.json`；对照 `reward_p3_human.*`）
 
-数据：3936 pointwise（246×16）+ 17622 pairwise；划分 train 1824 / val 608 / test 608 / test_unseen 896；原片 VLM 特征覆盖 244/246、VideoScore 覆盖 242/246（此前只有 59/60）。
+数据：3936 pointwise（246×16）+ 17622 pairwise；划分 train 1824 / val 608 / test 608 / test_unseen 896；原片 VLM 特征覆盖 **246/246**、VideoScore 覆盖 **246/246**（此前 244/242，缺口已补齐）；下表指标为补齐前（244/242）训练结果，待重跑刷新。
 
 | 特征组 | #feat | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise |
 |---|---:|---:|---:|---:|---:|
@@ -130,16 +130,16 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 - 榜单 `results/leaderboard.md`；本机无 fastapi/gradio，未实际启动 FastAPI/Gradio UI。
 
 ### 5.5 第三方 VLM teacher 交叉验证（`results/reports/p2_teacher_crosscheck.md`）
-用 3080Ti 上 Qwen3-VL-4B 对 246 条原片跑出的 rubric 分（244 条解析成功），与 agent 标注在同一批 clip（244 条交集）上比对：
+用 3080Ti 上 Qwen3-VL-4B 对 246 条原片跑出的 rubric 分（246 条全部成功），与 agent 标注在同一批 clip（246 条交集）上比对：
 
 | 维度 | n | Spearman ρ | agent 均值 | Qwen 均值 | 平均绝对差 |
 |---|---:|---:|---:|---:|---:|
-| prompt_alignment | 244 | **0.461** | — | — | — |
-| subject_consistency | 244 | 0.143 | — | — | — |
-| temporal_quality | 244 | 0.215 | — | — | — |
-| artifact_level | 244 | −0.208 | — | — | — |
+| prompt_alignment | 243 | **0.461** | 3.79 | 3.04 | 1.32 |
+| subject_consistency | 246 | 0.146 | 4.04 | 4.48 | 1.06 |
+| temporal_quality | 246 | 0.218 | 3.83 | 4.69 | 1.07 |
+| artifact_level | 246 | −0.210 | 2.85 | 4.73 | 2.07 |
 
-- usable 二分类一致率 **0.754**、Cohen's **κ=0.216**（agent `verdict==usable` vs Qwen `round(rubric_composite)>=3`）；
+- usable 二分类一致率 **0.756**、Cohen's **κ=0.218**（agent `verdict==usable` vs Qwen `round(rubric_composite)>=3`）；
 - 解读：`prompt_alignment` 上二者中等正相关（0.46），说明「像不像 prompt」这一类判断可复现；`subject_consistency` / `temporal_quality` 弱正相关，`artifact_level` 甚至负相关（Qwen 侧该项严重饱和于 5，agent 会按实际伪影给 2–4），与 P1 dev10 观察一致；
 - 结论：agent 标注与第三方 VLM 在**主维度方向一致但尺度不同**，κ 偏低源于口径差异（严格/宽松）而非随机错误；P3/P4 主标签仍用 agent 标注，Qwen 结果作为交叉验证与 `+vlm` 特征来源。
 
@@ -206,7 +206,7 @@ python -m pytest tests/ -q           # 68 tests
 
 ## 7. 局限与下一步
 
-1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同）。已用 3080Ti 上 Qwen3-VL-4B 做第三方交叉验证（244 条，usable 一致率 0.754 / κ=0.216，`prompt_alignment` ρ=0.46），方向一致但尺度不同，因此**不能替代人工金标**，只适合做排序监督；
+1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同）。已用 3080Ti 上 Qwen3-VL-4B 做第三方交叉验证（246 条，usable 一致率 0.756 / κ=0.218，`prompt_alignment` ρ=0.46），方向一致但尺度不同，因此**不能替代人工金标**，只适合做排序监督；
 2. **抽帧粒度**：每视频 4 帧，会漏掉帧间抖动/闪烁（`flicker` 仅标 1 条）；`text_rendering` 在 200px 拼图上多数不可读；
 3. **仍 pending 的项**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；10% 分层抽检清单 96 条待人工填写；
 4. **变体侧只有 20 个 clip 补了 VLM 分**（§5.7，320 条候选），全量 3690 个变体未跑（约 11 小时 GPU）；该子集上已足以证明「VLM 单打分不能替代特征融合」；

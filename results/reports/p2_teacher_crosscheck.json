@@ -2,8 +2,8 @@
   "p1_source": "results/reports/p1_scores_all246.json",
   "annotations": "data/processed/vlm_annotations.jsonl",
   "n_agent": 246,
-  "n_qwen": 244,
-  "n_common": 244,
+  "n_qwen": 246,
+  "n_common": 246,
   "dimension_agreement": {
     "prompt_alignment": {
       "n": 243,
@@ -14,37 +14,37 @@
       "mean_abs_diff": 1.321
     },
     "subject_consistency": {
-      "n": 244,
-      "rho": 0.1433,
-      "p": 0.02521,
-      "agent_mean": 4.033,
-      "qwen_mean": 4.475,
-      "mean_abs_diff": 1.066
+      "n": 246,
+      "rho": 0.146,
+      "p": 0.02199,
+      "agent_mean": 4.041,
+      "qwen_mean": 4.48,
+      "mean_abs_diff": 1.057
     },
     "temporal_quality": {
-      "n": 244,
-      "rho": 0.2151,
-      "p": 0.00072,
-      "agent_mean": 3.824,
-      "qwen_mean": 4.684,
-      "mean_abs_diff": 1.082
+      "n": 246,
+      "rho": 0.2179,
+      "p": 0.00058,
+      "agent_mean": 3.833,
+      "qwen_mean": 4.687,
+      "mean_abs_diff": 1.073
     },
     "artifact_level": {
-      "n": 244,
-      "rho": -0.208,
-      "p": 0.00108,
-      "agent_mean": 2.848,
-      "qwen_mean": 4.725,
-      "mean_abs_diff": 2.074
+      "n": 246,
+      "rho": -0.2103,
+      "p": 0.0009,
+      "agent_mean": 2.837,
+      "qwen_mean": 4.728,
+      "mean_abs_diff": 2.085
     }
   },
   "usable_binary": {
     "agent_rule": "verdict == usable",
     "qwen_rule": "round(rubric_composite) >= 3",
-    "agreement": 0.7541,
-    "cohen_kappa": 0.2163,
+    "agreement": 0.7561,
+    "cohen_kappa": 0.2177,
     "confusion": {
-      "tp": 167,
+      "tp": 169,
       "fp": 39,
       "fn": 21,
       "tn": 17
@@ -76,10 +76,10 @@
       "jaccard": 0.0
     },
     "text_error": {
-      "agent_pos": 20,
+      "agent_pos": 21,
       "qwen_pos": 12,
       "both": 4,
-      "jaccard": 0.143
+      "jaccard": 0.138
     }
   }
 }

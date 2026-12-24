@@ -11,7 +11,7 @@
 - **标签口径决定结论**：VLM 标签按「画面可用性 + prompt 对齐」严格判定，与 VideoFeedback 的 5 维总分口径不同（实测 ρ=0.254、κ=0.237，见 `p2_vlm_annotation_report.md`）；因此 pointwise AUC 反映的是「模型能否复原 VLM 判定」，**pairwise 一致率与原片 Spearman 更有参考价值**
 - 结果：全特征 test AUC **0.804**、pairwise 一致率 **0.852**、test_unseen AUC **0.802** / pairwise **0.845**；原片 Spearman 在 test n=38 上 0.167、test_unseen n=56 上 -0.004（**原片子集很小，波动大**）；test ECE 原始 0.114 → Platt 0.059（val 上拟合的校准器在 test 上略升，说明小样本下 Platt 会过拟合，见 §4）。
 - 消融：`pixel` 组是跨 split 最稳的底座（test AUC 0.752 / unseen 0.720）；加 `clip` 后 test AUC 0.787 / unseen 0.780；加 `vlm` 只提 test（n=38，噪声大），`+vs` 才让 test_unseen 原片 Spearman 跳到 -0.004（但 test 原片 AUC 0.492 仅 n=38，方向参考）；logreg 全特征 test AUC 0.738 明显弱于 GBDT，说明特征间存在非线性交互。
-- teacher 来源：246 条原片的 teacher 标签来自本 agent 的抽帧标注（`data/processed/vlm_annotations.jsonl`），变体按降质阶梯派生；第三方 Qwen3-VL 的交叉验证见 `p2_teacher_crosscheck.md`。T3.2/VideoScore 特征来自 3080Ti 远程主机对全部 246 条原片的 P1 全量结果（`p1_scores_all246.json`，覆盖 244/246 与 242/246），变体仍无该两类特征。
+- teacher 来源：246 条原片的 teacher 标签来自本 agent 的抽帧标注（`data/processed/vlm_annotations.jsonl`），变体按降质阶梯派生；第三方 Qwen3-VL 的交叉验证见 `p2_teacher_crosscheck.md`。T3.2/VideoScore 特征来自 3080Ti 远程主机对全部 246 条原片的 P1 全量结果（`p1_scores_all246.json`，覆盖 244/246 与 242/246）；缺口已补齐至 **246/246**，本报告指标仍为补齐前训练结果，待重跑刷新；变体仍无该两类特征。
 
 ## 2. 模型与特征
 

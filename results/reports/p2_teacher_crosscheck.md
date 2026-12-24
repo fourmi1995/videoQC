@@ -1,6 +1,6 @@
 # 第三方 VLM teacher 交叉验证（Qwen3-VL vs agent 标注）
 
-> 数据：agent 标注 `data/processed/vlm_annotations.jsonl`（246 条）与 Qwen3-VL P1 结果 `results/reports/p1_scores_all246.json`（244 条）取交集 **244 条**
+> 数据：agent 标注 `data/processed/vlm_annotations.jsonl`（246 条）与 Qwen3-VL P1 结果 `results/reports/p1_scores_all246.json`（246 条）取交集 **246 条**
 > 目的：验证「agent 充当 VLM 标注员」的 teacher 与独立第三方 VLM 的口径一致性，量化单标注者偏置。
 
 ## 1. 维度级一致性（Spearman ρ）
@@ -8,15 +8,15 @@
 | 维度 | n | ρ | p | agent 均值 | Qwen 均值 | 平均绝对差 |
 |---|---:|---:|---:|---:|---:|---:|
 | prompt_alignment | 243 | **0.4614** | 0.0 | 3.79 | 3.037 | 1.321 |
-| subject_consistency | 244 | **0.1433** | 0.02521 | 4.033 | 4.475 | 1.066 |
-| temporal_quality | 244 | **0.2151** | 0.00072 | 3.824 | 4.684 | 1.082 |
-| artifact_level | 244 | **-0.208** | 0.00108 | 2.848 | 4.725 | 2.074 |
+| subject_consistency | 246 | **0.146** | 0.02199 | 4.041 | 4.48 | 1.057 |
+| temporal_quality | 246 | **0.2179** | 0.00058 | 3.833 | 4.687 | 1.073 |
+| artifact_level | 246 | **-0.2103** | 0.0009 | 2.837 | 4.728 | 2.085 |
 
 ## 2. usable 二分类一致
 
 - agent 口径：`verdict == usable`；Qwen 口径：`round(rubric_composite) >= 3`
-- 一致率 **0.7541**，Cohen's **κ=0.2163**
-- 混淆矩阵：TP=167 / FP=39 / FN=21 / TN=17
+- 一致率 **0.7561**，Cohen's **κ=0.2177**
+- 混淆矩阵：TP=169 / FP=39 / FN=21 / TN=17
 
 ## 3. 失败标签重合（Jaccard）
 
@@ -26,7 +26,7 @@
 | subject_drift | 38 | 27 | 7 | 0.121 |
 | semantic_mismatch | 31 | 100 | 22 | 0.202 |
 | low_quality | 67 | 0 | 0 | 0.0 |
-| text_error | 20 | 12 | 4 | 0.143 |
+| text_error | 21 | 12 | 4 | 0.138 |
 
 ## 4. 解读
 

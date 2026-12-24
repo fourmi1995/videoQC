@@ -1,9 +1,9 @@
 # VideoQC P1 主评估报告
 
-> 生成时间：2026-12-24 03:55:28　|　manifest：`data/processed/clips_all.jsonl`　|　n=246　|　耗时 4840.72s
+> 生成时间：2026-12-24 22:32:22　|　manifest：`data/processed/clips_all.jsonl`　|　n=246　|　耗时 4843.6s
 > 说明：P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；T2/T3.1/T5 视依赖可用；+ VideoScore-v1.1 fallback gate（meta.videoscore_mean，阈值 1.967/2.474）。数据来自 TIGER-Lab/VideoFeedback（Apache-2.0），人工分为 1–4 维度评分。
 > T3.2 语义：模型 `/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct`；按标签计数 {'semantic_mismatch': 100, 'flicker': 9, 'subject_drift': 27, 'text_error': 12}；flag {'semantic_mismatch': 100}（阈值 `prompt_alignment ≤ 2`，见 configs/metrics.yaml v0.5）。
-> VideoScore：模型 `/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1`；n=242 mean=2.1954 min=1.4438 max=3.3828；vs human_sum ρ=0.774；decision {'accept': 122, 'reject': 27, 'retry': 97}；gate 触发 22 条。
+> VideoScore：模型 `/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1`；n=246 mean=2.2206 min=1.4438 max=3.8；vs human_sum ρ=0.785；decision {'accept': 122, 'reject': 27, 'retry': 97}；gate 触发 22 条。
 
 ## 1. 逐条结果
 
@@ -218,12 +218,12 @@
 | vf_test_7001927 | hotshot | 2/2/2 | 12 | 0.8175 | 0.018 | 9.861 | 2.005 | 150 | 0 | 109.8 | 2 | semantic_mismatch, flicker | not_applicable, semantic_mismatch, subject_drift |
 | vf_test_7001977 | hotshot | 2/2/3 | 13 | 0.5532 | 0.01715 | 12.37 | 0.702 | 194 | 0 | 85.26 | 5 | - | not_applicable |
 | vf_test_7002235 | hotshot | 2/2/3 | 11 | 0.5146 | 0.01898 | 12.42 | 0.318 | 1020 | 0 | 76.47 | 1 | semantic_mismatch | not_applicable, semantic_mismatch, subject_drift |
-| vf_test_7002366 | hotshot | 3/2/1 | 11 | 0.8635 | 0.00672 | 4.004 | 0.12 | 1024 | 0 | 191.6 | - | - | not_applicable |
+| vf_test_7002366 | hotshot | 3/2/1 | 11 | 0.8635 | 0.00672 | 4.004 | 0.12 | 1024 | 0 | 191.6 | 5 | - | not_applicable |
 | vf_test_7002485 | hotshot | 1/1/3 | 9 | 0.6996 | 0.03378 | 18.98 | 2.644 | 70.58 | 0 | 106 | 1 | semantic_mismatch | not_applicable, semantic_mismatch, subject_drift |
 | vf_test_7002872 | hotshot | 3/3/3 | 15 | 0.9268 | 0.00643 | 4.723 | 4.314 | 27.52 | 0 | 14.94 | 1 | semantic_mismatch, subject_drift | not_applicable, semantic_mismatch |
 | vf_test_7003310 | hotshot | 2/3/3 | 12 | 0.3957 | 0.03705 | 23.8 | 2.034 | 1278 | 0 | 55.87 | 5 | - | not_applicable, subject_drift |
 | vf_test_7003706 | hotshot | 2/3/3 | 13 | 0.9264 | 0.01319 | 5.19 | 3.557 | 204.3 | 0 | 59.72 | 5 | flicker | not_applicable |
-| vf_test_7003885 | hotshot | 2/2/3 | 13 | 0.8333 | 0.0075 | 5.163 | 0.374 | 153.9 | 0 | 97.34 | - | - | not_applicable |
+| vf_test_7003885 | hotshot | 2/2/3 | 13 | 0.8333 | 0.0075 | 5.163 | 0.374 | 153.9 | 0 | 97.34 | 5 | - | not_applicable |
 | vf_test_7003976 | hotshot | 1/3/1 | 9 | 0.5914 | 0.01366 | 10.3 | 0.504 | 506.1 | 0 | 103.4 | 5 | - | not_applicable |
 | vf_test_7004328 | hotshot | 3/1/3 | 12 | 0.7511 | 0.01215 | 8.577 | 0.714 | 89.88 | 0 | 87.95 | 1 | semantic_mismatch, subject_drift | not_applicable, semantic_mismatch |
 | vf_test_7004531 | hotshot | 2/2/3 | 13 | 0.6661 | 0.01651 | 9.648 | 0.363 | 2170 | 0 | 33.83 | 3 | - | not_applicable |
@@ -267,9 +267,9 @@
 | T4.1_sharpness | 246 | 1049.3169 | 14.126 | 7341.386 |
 | T4.2_frozen_ratio | 246 | 0.1087 | 0.0 | 1.0 |
 | T4.3_exposure | 246 | 102.8622 | 7.78 | 200.6 |
-| T3.2_vlm_rubric | 244 | 3.0451 | 1.0 | 5.0 |
+| T3.2_vlm_rubric | 246 | 3.061 | 1.0 | 5.0 |
 
-**flag 计数**：`flicker`=27，`frozen`=9，`low_quality`=2，`not_applicable`=250，`semantic_mismatch`=100，`subject_drift`=108
+**flag 计数**：`flicker`=27，`frozen`=9，`low_quality`=2，`not_applicable`=248，`semantic_mismatch`=100，`subject_drift`=108
 
 ## 3. 探索性相关性（样本量小，仅作 sanity check）
 
@@ -283,28 +283,29 @@
 | human_visual_quality_vs_T4.2_frozen_ratio | 0.08 | 0.211 |
 | human_dynamic_degree_vs_T1.3_temporal_jitter | 0.412 | 0.0 |
 | human_dynamic_degree_vs_T4.2_frozen_ratio | -0.05 | 0.432 |
-| human_t2v_alignment_vs_T3.2_vlm_prompt_alignment | 0.248 | 0.0 |
+| human_t2v_alignment_vs_T3.2_vlm_prompt_alignment | 0.243 | 0.0 |
 | human_t2v_alignment_vs_T2.1_frame_frame_similarity | 0.157 | 0.014 |
 | human_temporal_consistency_vs_T2.1_frame_frame_similarity | 0.544 | 0.0 |
 | human_visual_quality_vs_T2.1_frame_frame_similarity | 0.463 | 0.0 |
 | human_score_sum_vs_T2.1_frame_frame_similarity | 0.441 | 0.0 |
-| human_score_sum_vs_T3.2_vlm_prompt_alignment | 0.242 | 0.0 |
+| human_score_sum_vs_T3.2_vlm_prompt_alignment | 0.243 | 0.0 |
 
 > 注意：n=246 的相关系数只用于检查方向是否合理（如 flow_err 应与人工 temporal_consistency 负相关），不能直接作为最终结论。
 
 ## 4. 全量 T3.2 语义检测与 T2.1 主体漂移 flag 分析
 
-- **T3.2 覆盖**：244/246 条有 prompt 并完成打分（缺 2 条：['vf_test_7002366', 'vf_test_7003885'] 未提供 prompt）；`prompt_alignment` 分布 {'1.0': 82, '2.0': 18, '3.0': 45, '4.0': 5, '5.0': 94}。
-- **T3.2 semantic_mismatch flag**：**100/244**（41.0%）；VLM 全部标签计数 {'semantic_mismatch': 100, 'flicker': 9, 'subject_drift': 27, 'text_error': 12}。
-- **按人工 text_to_video_alignment 分桶的均值 pa**：≤1 分 n=52 mean=2.31；≤2 分 n=121 mean=2.7；>2 分 n=123 mean=3.38；Spearman ρ=0.248。
-- **按人工总分分桶的 flag 阳性率**：总分≤10 n=104 52% / > 10 n=140 33%；总分≤14 n=218 43% / > 14 n=26 27%。
-- **分歧**：VLM 判 semantic_mismatch 但人工 align≥3 的有 **39** 条；VLM 未判 semantic_mismatch 但人工 align≤2 的有 **60** 条。说明全量分布下 T3.2 语义检测与人工对齐分只有弱相关，**不能直接当硬门禁**；dev10 的 P/R/F1=1.0 是小样本过拟合。
+- **T3.2 覆盖**：246/246 条完成打分（缺 0 条：[] ）；`prompt_alignment` 分布 {'1.0': 82, '2.0': 18, '3.0': 45, '4.0': 5, '5.0': 96}。
+- **T3.2 无 prompt 样本**：2 条（['vf_test_7002366', 'vf_test_7003885']）源数据无 prompt，改为只评 `subject_consistency` / `temporal_quality` / `artifact_level` 三维并取均值，不评 `prompt_alignment`、不标 `semantic_mismatch`；口径缺陷：静止视频（帧间完全无变化）在无 prompt 时会被判 `temporal_quality=5`，属已知偏差。
+- **T3.2 semantic_mismatch flag**：**100/246**（40.7%）；VLM 全部标签计数 {'semantic_mismatch': 100, 'flicker': 9, 'subject_drift': 27, 'text_error': 12}。
+- **按人工 text_to_video_alignment 分桶的均值 pa**：≤1 分 n=53 mean=2.36；≤2 分 n=122 mean=2.72；>2 分 n=124 mean=3.4；Spearman ρ=0.243。
+- **按人工总分分桶的 flag 阳性率**：总分≤10 n=104 52% / > 10 n=142 32%；总分≤14 n=220 42% / > 14 n=26 27%。
+- **分歧**：VLM 判 semantic_mismatch 但人工 align≥3 的有 **39** 条；VLM 未判 semantic_mismatch 但人工 align≤2 的有 **61** 条。说明全量分布下 T3.2 语义检测与人工对齐分只有弱相关，**不能直接当硬门禁**；dev10 的 P/R/F1=1.0 是小样本过拟合。
 - **T2.1 subject_drift flag**：**108/246**（43.9%）；按人工总分≤10 / >10 阳性率 67% / 27%；与人工 temporal_consistency ρ=0.544、与人工 alignment ρ=0.157；阈值 0.976 来自 dev10（n=10），全量 60 条阳性率偏高，需扩标后重新校准（不建议未校准前当硬门禁）。
 - **结论**：n=60 且全量无人工单条标签（只有 1–4 维度分），flag 阳性率只说明触发频率，不等于准确率；T3.2 在 dev10 的 P/R/F1=1.0 属 n=10 过拟合，全量下与人工对齐分仅弱相关。
 
 ## VideoScore fallback gate
 
-- 覆盖 242/246 条；mean=2.1954（1.4438–3.3828）；与人工总分 ρ=0.774。
+- 覆盖 246/246 条；mean=2.2206（1.4438–3.8）；与人工总分 ρ=0.785。
 - gate 后 decision：{'accept': 122, 'reject': 27, 'retry': 97}。
 - 触发改写：
   - `vf_test_0003746` VS=2.6187 → retry（VideoScore fallback: VS=2.62 ≥ 2.474 → reject→retry）

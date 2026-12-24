@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-24 03:55:28",
+  "generated_at": "2026-12-24 22:32:22",
   "manifest": "data/processed/clips_all.jsonl",
   "n_clips": 246,
-  "elapsed_s": 4840.72,
+  "elapsed_s": 4843.6,
   "pipeline_note": "P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；T2/T3.1/T5 视依赖可用；+ VideoScore-v1.1 fallback gate（meta.videoscore_mean，阈值 1.967/2.474）",
   "vlm_semantic": {
     "enabled": true,
@@ -20,12 +20,12 @@
   "videoscore": {
     "enabled": true,
     "model": "/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1",
-    "n_scored": 242,
-    "mean": 2.1954,
+    "n_scored": 246,
+    "mean": 2.2206,
     "min": 1.4438,
-    "max": 3.3828,
+    "max": 3.8,
     "spearman_vs_human_sum": {
-      "rho": 0.774,
+      "rho": 0.785,
       "p": 0.0
     },
     "decision_from_gate": {
@@ -256,14 +256,14 @@
       "n": 246
     },
     "T3.2_vlm_rubric": {
-      "mean": 3.0451,
+      "mean": 3.061,
       "min": 1.0,
       "max": 5.0,
-      "n": 244
+      "n": 246
     }
   },
   "flag_counts": {
-    "not_applicable": 250,
+    "not_applicable": 248,
     "semantic_mismatch": 100,
     "frozen": 9,
     "subject_drift": 108,
@@ -304,7 +304,7 @@
       "p": 0.432
     },
     "human_t2v_alignment_vs_T3.2_vlm_prompt_alignment": {
-      "rho": 0.248,
+      "rho": 0.243,
       "p": 0.0
     },
     "human_t2v_alignment_vs_T2.1_frame_frame_similarity": {
@@ -324,63 +324,59 @@
       "p": 0.0
     },
     "human_score_sum_vs_T3.2_vlm_prompt_alignment": {
-      "rho": 0.242,
+      "rho": 0.243,
       "p": 0.0
     }
   },
   "vlm_analysis": {
-    "n_scored": 244,
-    "n_missing": 2,
-    "missing": [
-      {
-        "clip_id": "vf_test_7002366",
-        "reason": "未提供 prompt"
-      },
-      {
-        "clip_id": "vf_test_7003885",
-        "reason": "未提供 prompt"
-      }
+    "n_scored": 246,
+    "n_missing": 0,
+    "missing": [],
+    "n_no_prompt": 2,
+    "no_prompt_clips": [
+      "vf_test_7002366",
+      "vf_test_7003885"
     ],
     "pa_dist": {
       "1.0": 82,
       "2.0": 18,
       "3.0": 45,
       "4.0": 5,
-      "5.0": 94
+      "5.0": 96
     },
     "semantic_mismatch_count": 100,
-    "semantic_mismatch_rate": 0.41,
+    "semantic_mismatch_rate": 0.407,
     "anchor_mean_pa": {
       "human_align_le_1": {
-        "n": 52,
-        "mean_pa": 2.31
+        "n": 53,
+        "mean_pa": 2.36
       },
       "human_align_le_2": {
-        "n": 121,
-        "mean_pa": 2.7
+        "n": 122,
+        "mean_pa": 2.72
       },
       "human_align_gt_2": {
-        "n": 123,
-        "mean_pa": 3.38
+        "n": 124,
+        "mean_pa": 3.4
       }
     },
     "flag_rate_by_human_sum": {
       "sum_le_10_vs_gt_10": {
         "low_n": 104,
         "low_rate": 0.519,
-        "high_n": 140,
-        "high_rate": 0.329
+        "high_n": 142,
+        "high_rate": 0.324
       },
       "sum_le_14_vs_gt_14": {
-        "low_n": 218,
-        "low_rate": 0.427,
+        "low_n": 220,
+        "low_rate": 0.423,
         "high_n": 26,
         "high_rate": 0.269
       }
     },
     "disagreements": {
       "semantic_flag_and_human_align_ge_3": 39,
-      "non_semantic_and_human_align_le_2": 60
+      "non_semantic_and_human_align_le_2": 61
     },
     "label_counts": {
       "semantic_mismatch": 100,
@@ -64868,12 +64864,91 @@
           },
           "T3.2_vlm_rubric": {
             "name": "T3.2_vlm_rubric",
-            "raw": null,
-            "normalized": null,
-            "flag": "not_applicable",
+            "raw": 5.0,
+            "normalized": 1.0,
+            "flag": null,
             "direction": "higher_is_better",
             "details": {
-              "reason": "未提供 prompt"
+              "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+              "scores": {
+                "subject_consistency": 5,
+                "temporal_quality": 5,
+                "text_rendering": 5,
+                "artifact_level": 5
+              },
+              "mean_score": 5.0,
+              "has_prompt": false,
+              "failure_labels": [],
+              "semantic_mismatch": false,
+              "model_failure_labels": [],
+              "rationale": "画面完全一致，无任何视觉瑕疵，文字清晰可读，无伪影或抖动 | 画面完全一致，无任何视觉瑕疵或帧间变化，文字清晰无误，无伪影 | 8帧完全一致，无任何变化或伪影，画面干净清晰，文字无误。",
+              "evidence": {
+                "prompt": "不适用",
+                "subject": "所有帧中耶稣形象完全一致，无任何变化",
+                "temporal": "无帧间变化，画面稳定无抖动或闪烁",
+                "artifact": "无伪影、无文字乱码、无面部崩坏或模糊"
+              },
+              "samples": [
+                {
+                  "scores": {
+                    "subject_consistency": 5.0,
+                    "temporal_quality": 5.0,
+                    "text_rendering": 5.0,
+                    "artifact_level": 5.0
+                  },
+                  "failure_labels": [],
+                  "rationale": "画面完全一致，无任何视觉瑕疵，文字清晰可读，无伪影或抖动",
+                  "evidence": {
+                    "prompt": "不适用",
+                    "subject": "所有帧中耶稣形象完全一致，无任何变化",
+                    "temporal": "无帧间变化，画面稳定无抖动或闪烁",
+                    "artifact": "无伪影、无文字乱码、无面部崩坏或模糊"
+                  },
+                  "parse_ok": true,
+                  "raw_output": "{\"evidence\": {\"prompt\": \"不适用\", \"subject\": \"所有帧中耶稣形象完全一致，无任何变化\", \"temporal\": \"无帧间变化，画面稳定无抖动或闪烁\", \"artifact\": \"无伪影、无文字乱码、无面部崩坏或模糊\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": 5, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面完全一致，无任何视觉瑕疵，文字清晰可读，无伪影或抖动\"}"
+                },
+                {
+                  "scores": {
+                    "subject_consistency": 5.0,
+                    "temporal_quality": 5.0,
+                    "text_rendering": 5.0,
+                    "artifact_level": 5.0
+                  },
+                  "failure_labels": [],
+                  "rationale": "画面完全一致，无任何视觉瑕疵或帧间变化，文字清晰无误，无伪影",
+                  "evidence": {
+                    "prompt": "不适用",
+                    "subject": "所有帧中耶稣形象完全一致，无任何变化",
+                    "temporal": "无任何帧间跳变、抖动或闪烁，画面稳定",
+                    "artifact": "无伪影、无文字乱码、无面部崩坏或多肢现象"
+                  },
+                  "parse_ok": true,
+                  "raw_output": "{\"evidence\": {\"prompt\": \"不适用\", \"subject\": \"所有帧中耶稣形象完全一致，无任何变化\", \"temporal\": \"无任何帧间跳变、抖动或闪烁，画面稳定\", \"artifact\": \"无伪影、无文字乱码、无面部崩坏或多肢现象\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": 5, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面完全一致，无任何视觉瑕疵或帧间变化，文字清晰无误，无伪影\"}"
+                },
+                {
+                  "scores": {
+                    "subject_consistency": 5.0,
+                    "temporal_quality": 5.0,
+                    "text_rendering": 5.0,
+                    "artifact_level": 5.0
+                  },
+                  "failure_labels": [],
+                  "rationale": "8帧完全一致，无任何变化或伪影，画面干净清晰，文字无误。",
+                  "evidence": {
+                    "prompt": "不适用",
+                    "subject": "所有帧中耶稣形象完全一致，无任何变形或身份改变",
+                    "temporal": "8帧完全相同，无任何帧间运动或变化",
+                    "artifact": "无伪影、无文字乱码、无面部崩坏或模糊"
+                  },
+                  "parse_ok": true,
+                  "raw_output": "{\"evidence\": {\"prompt\": \"不适用\", \"subject\": \"所有帧中耶稣形象完全一致，无任何变形或身份改变\", \"temporal\": \"8帧完全相同，无任何帧间运动或变化\", \"artifact\": \"无伪影、无文字乱码、无面部崩坏或模糊\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": 5, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"8帧完全一致，无任何变化或伪影，画面干净清晰，文字无误。\"}"
+                }
+              ],
+              "parse_ok": true,
+              "frames_used": 8,
+              "n_samples": 3,
+              "evidence_first": true,
+              "elapsed_s": 55.68
             }
           },
           "T5.1_ocr_cer": {
@@ -66312,12 +66387,87 @@
           },
           "T3.2_vlm_rubric": {
             "name": "T3.2_vlm_rubric",
-            "raw": null,
-            "normalized": null,
-            "flag": "not_applicable",
+            "raw": 5.0,
+            "normalized": 1.0,
+            "flag": null,
             "direction": "higher_is_better",
             "details": {
-              "reason": "未提供 prompt"
+              "model": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct",
+              "scores": {
+                "subject_consistency": 5,
+                "temporal_quality": 5,
+                "artifact_level": 5
+              },
+              "mean_score": 5.0,
+              "has_prompt": false,
+              "failure_labels": [],
+              "semantic_mismatch": false,
+              "model_failure_labels": [],
+              "rationale": "画面稳定，主体一致，无伪影或抖动，画质干净锐利 | 画面稳定无伪影，主体一致，无帧跳跃或抖动，画质干净锐利 | 画面稳定无伪影，主体一致，无帧跳跃或抖动，画质干净锐利",
+              "evidence": {
+                "prompt": "不适用",
+                "subject": "主体一致：小女孩与狮子，无身份改变或数量变化",
+                "temporal": "无帧跳跃或抖动，画面稳定",
+                "artifact": "无伪影、无面部崩坏、无运动模糊、无过曝欠曝"
+              },
+              "samples": [
+                {
+                  "scores": {
+                    "subject_consistency": 5.0,
+                    "temporal_quality": 5.0,
+                    "artifact_level": 5.0
+                  },
+                  "failure_labels": [],
+                  "rationale": "画面稳定，主体一致，无伪影或抖动，画质干净锐利",
+                  "evidence": {
+                    "prompt": "不适用",
+                    "subject": "主体一致：小女孩与狮子，无身份改变或数量变化",
+                    "temporal": "无帧跳跃或抖动，画面稳定",
+                    "artifact": "无伪影、无面部崩坏、无运动模糊、无过曝欠曝"
+                  },
+                  "parse_ok": true,
+                  "raw_output": "{\"evidence\": {\"prompt\": \"不适用\", \"subject\": \"主体一致：小女孩与狮子，无身份改变或数量变化\", \"temporal\": \"无帧跳跃或抖动，画面稳定\", \"artifact\": \"无伪影、无面部崩坏、无运动模糊、无过曝欠曝\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面稳定，主体一致，无伪影或抖动，画质干净锐利\"}"
+                },
+                {
+                  "scores": {
+                    "subject_consistency": 5.0,
+                    "temporal_quality": 5.0,
+                    "artifact_level": 5.0
+                  },
+                  "failure_labels": [],
+                  "rationale": "画面稳定无伪影，主体一致，无帧跳跃或抖动，画质干净锐利",
+                  "evidence": {
+                    "prompt": "不适用",
+                    "subject": "主体为小女孩与狮子，外观、姿态、位置基本一致，无明显变形或身份改变",
+                    "temporal": "帧间无闪烁、抖动或突然跳变，画面稳定",
+                    "artifact": "无伪影、畸形或文字乱码，画面干净锐利"
+                  },
+                  "parse_ok": true,
+                  "raw_output": "{\"evidence\": {\"prompt\": \"不适用\", \"subject\": \"主体为小女孩与狮子，外观、姿态、位置基本一致，无明显变形或身份改变\", \"temporal\": \"帧间无闪烁、抖动或突然跳变，画面稳定\", \"artifact\": \"无伪影、畸形或文字乱码，画面干净锐利\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 5}, \"failure_labels\": [], \"rationale\": \"画面稳定无伪影，主体一致，无帧跳跃或抖动，画质干净锐利\"}"
+                },
+                {
+                  "scores": {
+                    "subject_consistency": 5.0,
+                    "temporal_quality": 5.0,
+                    "artifact_level": 1.0
+                  },
+                  "failure_labels": [],
+                  "rationale": "画面稳定无伪影，主体一致，无帧跳跃或抖动，画质干净锐利",
+                  "evidence": {
+                    "prompt": "不适用",
+                    "subject": "主体为小女孩与狮子，外观、数量、身份全程一致，无变化",
+                    "temporal": "无帧跳跃、抖动或闪烁，画面稳定",
+                    "artifact": "无伪影、畸形或文字乱码，画面清晰锐利"
+                  },
+                  "parse_ok": true,
+                  "raw_output": "{\"evidence\": {\"prompt\": \"不适用\", \"subject\": \"主体为小女孩与狮子，外观、数量、身份全程一致，无变化\", \"temporal\": \"无帧跳跃、抖动或闪烁，画面稳定\", \"artifact\": \"无伪影、畸形或文字乱码，画面清晰锐利\"}, \"scores\": {\"prompt_alignment\": 1, \"subject_consistency\": 5, \"temporal_quality\": 5, \"text_rendering\": null, \"artifact_level\": 1}, \"failure_labels\": [], \"rationale\": \"画面稳定无伪影，主体一致，无帧跳跃或抖动，画质干净锐利\"}"
+                }
+              ],
+              "parse_ok": true,
+              "frames_used": 8,
+              "n_samples": 3,
+              "evidence_first": true,
+              "elapsed_s": 32.79
             }
           },
           "T5.1_ocr_cer": {
@@ -75105,9 +75255,24 @@
             "clip": "openai/clip-vit-base-patch32",
             "vlm": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct"
           },
-          "videoscore_mean": null,
+          "videoscore_mean": 3.8,
           "videoscore": {
-            "error": "VideoScore 失败: OutOfMemoryError: CUDA out of memory. Tried to allocate 910.00 MiB. GPU 0 has a total capacity of 11.63 GiB of which 689.50 MiB is free. Including non-PyTorch memory, this process has 10.94 GiB memory in use. Of the allocated memory 9.28 GiB is allocated by PyTorch, and 1.35 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+            "model": "/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1",
+            "scores": {
+              "VQ": 3.9688,
+              "TC": 4.0938,
+              "DD": 3.4844,
+              "TVA": 3.4219,
+              "FC": 4.0312,
+              "visual_quality": 3.9688,
+              "temporal_consistency": 4.0938,
+              "dynamic_degree": 3.4844,
+              "text_to_video_alignment": 3.4219,
+              "factual_consistency": 4.0312
+            },
+            "mean": 3.8,
+            "num_frames": 24,
+            "elapsed_s": 141.95
           },
           "unavailable": {
             "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
@@ -75397,9 +75562,24 @@
             "clip": "openai/clip-vit-base-patch32",
             "vlm": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct"
           },
-          "videoscore_mean": null,
+          "videoscore_mean": 3.7406,
           "videoscore": {
-            "error": "VideoScore 失败: OutOfMemoryError: CUDA out of memory. Tried to allocate 910.00 MiB. GPU 0 has a total capacity of 11.63 GiB of which 689.50 MiB is free. Including non-PyTorch memory, this process has 10.94 GiB memory in use. Of the allocated memory 9.21 GiB is allocated by PyTorch, and 1.42 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+            "model": "/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1",
+            "scores": {
+              "VQ": 3.9688,
+              "TC": 4.0312,
+              "DD": 3.5469,
+              "TVA": 3.1562,
+              "FC": 4.0,
+              "visual_quality": 3.9688,
+              "temporal_consistency": 4.0312,
+              "dynamic_degree": 3.5469,
+              "text_to_video_alignment": 3.1562,
+              "factual_consistency": 4.0
+            },
+            "mean": 3.7406,
+            "num_frames": 20,
+            "elapsed_s": 6.7
           },
           "unavailable": {
             "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
@@ -75689,9 +75869,24 @@
             "clip": "openai/clip-vit-base-patch32",
             "vlm": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct"
           },
-          "videoscore_mean": null,
+          "videoscore_mean": 3.6719,
           "videoscore": {
-            "error": "VideoScore 失败: OutOfMemoryError: CUDA out of memory. Tried to allocate 910.00 MiB. GPU 0 has a total capacity of 11.63 GiB of which 689.50 MiB is free. Including non-PyTorch memory, this process has 10.94 GiB memory in use. Of the allocated memory 9.21 GiB is allocated by PyTorch, and 1.42 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+            "model": "/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1",
+            "scores": {
+              "VQ": 3.9062,
+              "TC": 3.9844,
+              "DD": 3.5469,
+              "TVA": 2.9219,
+              "FC": 4.0,
+              "visual_quality": 3.9062,
+              "temporal_consistency": 3.9844,
+              "dynamic_degree": 3.5469,
+              "text_to_video_alignment": 2.9219,
+              "factual_consistency": 4.0
+            },
+            "mean": 3.6719,
+            "num_frames": 20,
+            "elapsed_s": 6.81
           },
           "unavailable": {
             "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"
@@ -75979,9 +76174,24 @@
             "clip": "openai/clip-vit-base-patch32",
             "vlm": "/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct"
           },
-          "videoscore_mean": null,
+          "videoscore_mean": 3.7594,
           "videoscore": {
-            "error": "VideoScore 失败: OutOfMemoryError: CUDA out of memory. Tried to allocate 910.00 MiB. GPU 0 has a total capacity of 11.63 GiB of which 689.50 MiB is free. Including non-PyTorch memory, this process has 10.94 GiB memory in use. Of the allocated memory 9.21 GiB is allocated by PyTorch, and 1.42 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+            "model": "/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1",
+            "scores": {
+              "VQ": 3.9844,
+              "TC": 4.0312,
+              "DD": 3.6406,
+              "TVA": 3.1406,
+              "FC": 4.0,
+              "visual_quality": 3.9844,
+              "temporal_consistency": 4.0312,
+              "dynamic_degree": 3.6406,
+              "text_to_video_alignment": 3.1406,
+              "factual_consistency": 4.0
+            },
+            "mean": 3.7594,
+            "num_frames": 20,
+            "elapsed_s": 6.75
           },
           "unavailable": {
             "T5.1_ocr_cer": "未实现或本机缺少依赖：T3.2/T5 需 VLM/OCR；T2/T3.1 需 torch+transformers+CLIP 权重"

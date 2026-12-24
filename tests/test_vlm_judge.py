@@ -66,6 +66,14 @@ class TestPromptAndParse(unittest.TestCase):
         self.assertIn("12 帧", text)
         self.assertIn("subject", text)
 
+    def test_build_prompt_without_prompt_drops_alignment(self) -> None:
+        """源数据无 prompt（hotshot 部分样本）时只评画面三维，不评 prompt 对齐。"""
+        text = build_prompt("", 8, RUBRIC, evidence_first=True)
+        self.assertIn("没有提供目标 prompt", text)
+        self.assertNotIn("prompt_alignment: ", text.split("2) 对照 evidence")[-1])
+        self.assertIn("subject_consistency", text)
+        self.assertNotIn("semantic_mismatch）", text)
+
     def test_parse_evidence_field(self) -> None:
         raw = '{"evidence": {"prompt": "只有海", "subject": "主体变了"}, "scores": {"subject_consistency": 2}, "failure_labels": [], "rationale": "x"}'
         d = parse_judge_output(raw, RUBRIC)

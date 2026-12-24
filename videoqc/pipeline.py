@@ -116,8 +116,13 @@ def score_video(
     vlm: bool | None = None,
     videoscore: bool | None = None,
     videoscore_mean: float | None = None,
+    allow_no_prompt: bool = False,
 ) -> ClipReport:
-    """对单个视频打分，返回 ClipReport（P1：无总分，decision 保持 unknown）。"""
+    """对单个视频打分，返回 ClipReport（P1：无总分，decision 保持 unknown）。
+
+    allow_no_prompt=True 时，prompt 为空也照跑 VLM（只评画面三维，prompt_alignment 留空）；
+    用于 VideoFeedback 中 hotshot 等源数据本身缺 prompt 的样本。
+    """
     t0 = time.time()
     cfg = load_config(config_path)
     fs = cfg.get("frame_sampling") or {}
@@ -271,7 +276,7 @@ def score_video(
                 "VLM judge 未启用（vlm_judge.enabled=false；"
                 "设 VIDEOQC_ENABLE_VLM=1 或 score_video(vlm=True) 开启）"
             )
-        elif not (prompt and str(prompt).strip()):
+        elif not (prompt and str(prompt).strip()) and not allow_no_prompt:
             dims["T3.2_vlm_rubric"] = _score_dim(
                 "T3.2_vlm_rubric",
                 None,

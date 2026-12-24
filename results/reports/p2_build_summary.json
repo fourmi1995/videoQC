@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 15:01:32",
+  "generated_at": "2026-12-24 22:17:06",
   "n_clips": 246,
   "pool_size": 16,
   "n_points": 3936,
@@ -22,7 +22,7 @@
     "frozen_070",
     "wrong_prompt"
   ],
-  "elapsed_s": 5.9,
+  "elapsed_s": 5.4,
   "points_by_split": {
     "test": 608,
     "test_unseen": 896,
@@ -79,8 +79,8 @@
     "fixable": 20,
     "usable": 190
   },
-  "originals_with_vlm": 244,
-  "originals_with_videoscore": 242,
+  "originals_with_vlm": 246,
+  "originals_with_videoscore": 246,
   "vlm_annotations_used": 246,
   "splits": {
     "vf_test_5000070": "test_unseen",

@@ -49,8 +49,8 @@
 | 标注字段 | `verdict(usable/fixable/bad)`、`primary_labels/secondary_labels`、`rubric_scores`（prompt_alignment / subject_consistency / temporal_quality / text_rendering / artifact_level 1–5，artifact 反向）、`confidence`、`note`（含具体证据） |
 | 标注分布 | usable **190** / fixable **20** / bad **36**；失败标签：low_quality 30、subject_drift 20、semantic_mismatch 15、text_error 3、flicker 1 |
 | 与人工分一致性 | VLM 综合分 vs `human_score_sum`：Spearman **ρ=0.254**（n=246, p=5.5e-5）；usable 二分类一致率 **0.650**、Cohen's **κ=0.237** |
-| 第三方交叉验证 | 3080Ti 上 Qwen3-VL-4B 对全部原片跑 rubric（244/246 解析成功），与 agent 标注在 244 条交集上：usable 一致率 **0.754**、Cohen's **κ=0.216**；分维度 ρ：prompt_alignment **0.461**、temporal_quality 0.215、subject_consistency 0.143、artifact_level **−0.208**（Qwen 该项严重饱和于 5）。详见 `results/reports/p2_teacher_crosscheck.md` |
-| P1 全链路（GPU） | 246 条原片全部跑过 Qwen3-VL-4B rubric + VideoScore-v1.1（4841s）：VLM 成功 244、VideoScore 成功 242；VideoScore mean vs `human_score_sum` ρ=**0.774**。产物 `results/reports/p1_scores_all246.json`（入库）与逐条缓存 `p1_cache/`（不入库） |
+| 第三方交叉验证 | 3080Ti 上 Qwen3-VL-4B 对全部原片跑 rubric（**246/246 成功**），与 agent 标注在 246 条交集上：usable 一致率 **0.756**、Cohen's **κ=0.218**；分维度 ρ：prompt_alignment **0.461**（n=243）、temporal_quality 0.218、subject_consistency 0.146、artifact_level **−0.210**（Qwen 该项严重饱和于 5）。详见 `results/reports/p2_teacher_crosscheck.md` |
+| P1 全链路（GPU） | 246 条原片全部跑过 Qwen3-VL-4B rubric + VideoScore-v1.1（4841s）：VLM 成功 **246**、VideoScore 成功 **246**（缺口已补齐；其中 2 条源数据无 prompt，只评画面三维）；VideoScore mean vs `human_score_sum` ρ=**0.785**。产物 `results/reports/p1_scores_all246.json`（入库）与逐条缓存 `p1_cache/`（不入库） |
 | 差异解读（重要） | 67 条 `hs≤10` 但 VLM 判 usable：VideoFeedback 的 `dynamic_degree` 会显著拉低低  运动视频的总分，而这些画面本身干净可用；19 条 `hs>10` 但 VLM 判 fixable/bad：主要是主体漂移/语义错配（人工总分更看整体观感）。两者口径不同，**不视为标注错误**，报告里分别给出两套标签的模型结果 |
 | 标签合成规则 | `teacher_quality = round(rubric 综合分)`（正向 3 维均值 × 0.75 + (6−artifact) × 0.25）；原片 `teacher_usable = (verdict == usable)`；变体 `quality = max(1, 原片 quality − penalty)`、`usable = quality ≥ 3`；`teacher_source ∈ {vlm_agent, vlm_agent_ladder}`，无标注回退 `human_sum_ladder` |
 

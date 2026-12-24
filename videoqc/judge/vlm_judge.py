@@ -126,41 +126,81 @@ def build_prompt(
     *,
     evidence_first: bool = False,
 ) -> str:
-    """拼出 rubric 打分指令（纯文本部分，便于单测）。"""
+    """拼出 rubric 打分指令（纯文本部分，便于单测）。
+
+    prompt 为空时（如 VideoFeedback 中 hotshot 部分样本源数据即无 prompt），
+    改为「只评画面质量」口径：去掉 prompt 对齐项与语义错配要求，其余维度照常打。
+    """
     rubric = rubric or RUBRIC
-    labels = ", ".join(FAILURE_LABELS)
-    if evidence_first:
-        return (
+    has_prompt = bool(prompt and str(prompt).strip())
+    if not has_prompt:
+        rubric = {k: v for k, v in rubric.items() if k != "prompt_alignment"}
+    # 无 prompt 时无法判断语义错配，标签集合里也去掉 semantic_mismatch，避免诱导模型乱标
+    labels = ", ".join(l for l in FAILURE_LABELS if has_prompt or l != "semantic_mismatch")
+    # 输出格式示例按是否有 prompt 动态生成，避免无 prompt 时诱导模型给 prompt_alignment
+    fmt_scores = (
+        '"scores": {"prompt_alignment": 1, "subject_consistency": 1, "temporal_quality": 1, '
+        '"text_rendering": null, "artifact_level": 1}'
+        if has_prompt
+        else '"scores": {"subject_consistency": 1, "temporal_quality": 1, '
+        '"text_rendering": null, "artifact_level": 1}'
+    )
+    if has_prompt:
+        head = (
             f"你是严谨的视频生成质量评审员。下面按时间顺序给出同一段视频均匀抽取的 {n_frames} 帧画面。\n"
             f"目标 prompt：「{prompt}」\n\n"
-            "请严格按「先证据、后打分」执行，不要凭整体印象直接给分：\n"
+        )
+    else:
+        head = (
+            f"你是严谨的视频生成质量评审员。下面按时间顺序给出同一段视频均匀抽取的 {n_frames} 帧画面。\n"
+            "本样本**没有提供目标 prompt**，因此不评 prompt 对齐，只评画面自身质量。\n\n"
+        )
+    if evidence_first:
+        prompt_line = (
+            "   - prompt: 画面里出现了 prompt 中的哪些主体和动作？哪些明显缺失或做了别的动作？\n"
+            if has_prompt
+            else "   - prompt: （本样本无 prompt，此条写「不适用」）\n"
+        )
+        label_rule = (
+            "   只有证据支持时才标；prompt 中要求的动作/主体缺失→semantic_mismatch；主体外观不一致/变形→subject_drift。\n"
+            if has_prompt
+            else "   只有证据支持时才标；主体外观不一致/变形→subject_drift。\n"
+        )
+        return (
+            head
+            + "请严格按「先证据、后打分」执行，不要凭整体印象直接给分：\n"
             "1) evidence 字段先写下你在画面中**实际看到**的具体证据（人物/物体/动作/场景/文字/帧间变化），"
             "每条不超过40字，不得写“符合/不符合/正常”这类空话：\n"
-            "   - prompt: 画面里出现了 prompt 中的哪些主体和动作？哪些明显缺失或做了别的动作？\n"
-            "   - subject: 首帧、中间帧、末帧的主体（人脸/身体/服装/物体结构）是否一致？具体哪里变了？\n"
+            + prompt_line
+            + "   - subject: 首帧、中间帧、末帧的主体（人脸/身体/服装/物体结构）是否一致？具体哪里变了？\n"
             "   - temporal: 帧间是否闪烁、抖动、突然跳变或冻结？\n"
             "   - artifact: 是否有伪影、畸形、文字乱码？\n"
             "2) 对照 evidence 再给以下 rubric 逐项打 1–5 分（整数，可按证据给 2/3/4，不要默认全 1 或全 5）：\n"
             f"{_rubric_text(rubric)}\n\n"
             f"3) failure_labels 只能从以下集合中选择（可多选；没有明显问题为空数组）：{labels}。\n"
-            "   只有证据支持时才标；prompt 中要求的动作/主体缺失→semantic_mismatch；主体外观不一致/变形→subject_drift。\n"
-            "只输出一个 JSON 对象，不要 markdown 代码块或多余文字，格式：\n"
+            + label_rule
+            + "只输出一个 JSON 对象，不要 markdown 代码块或多余文字，格式：\n"
             '{"evidence": {"prompt": "...", "subject": "...", "temporal": "...", "artifact": "..."}, '
-            '"scores": {"prompt_alignment": 1, "subject_consistency": 1, "temporal_quality": 1, '
-            '"text_rendering": null, "artifact_level": 1}, "failure_labels": [], "rationale": "不超过80字中文理由"}'
+            + fmt_scores
+            + ', "failure_labels": [], "rationale": "不超过80字中文理由"}'
         )
+    prompt_check = (
+        "特别核对 prompt 中的主体、动作、场景是否真的出现（若动作/主体缺失，prompt_alignment ≤2 并标 semantic_mismatch）；\n"
+        if has_prompt
+        else "本样本无 prompt，不评 prompt_alignment、不标 semantic_mismatch；\n"
+    )
     return (
-        f"你是严谨的视频生成质量评审员。下面按时间顺序给出同一段视频均匀抽取的 {n_frames} 帧画面。\n"
-        f"目标 prompt：「{prompt}」\n\n"
-        "请结合画面与 prompt，对以下 rubric 逐项打 1–5 分（整数）：\n"
+        head
+        + "请对以下 rubric 逐项打 1–5 分（整数）：\n"
         f"{_rubric_text(rubric)}\n\n"
         f"失败标签只能从以下集合中选择（可多选；没有明显问题则为空数组）：{labels}。\n"
         "打分要求：各维度独立给 1–5 的整数，可按实际证据给 2/3/4，不要默认全 1 或全 5；\n"
-        "特别核对 prompt 中的主体、动作、场景是否真的出现（若动作/主体缺失，prompt_alignment ≤2 并标 semantic_mismatch）；\n"
-        "比较首帧、中间帧与末帧的主体外观是否一致（若变形/换脸/结构变化，subject_consistency ≤2 并标 subject_drift）；\n"
+        + prompt_check
+        + "比较首帧、中间帧与末帧的主体外观是否一致（若变形/换脸/结构变化，subject_consistency ≤2 并标 subject_drift）；\n"
         "只输出一个 JSON 对象，不要 markdown 代码块或多余文字，格式：\n"
-        '{"scores": {"prompt_alignment": 1, "subject_consistency": 1, "temporal_quality": 1, '
-        '"text_rendering": null, "artifact_level": 1}, "failure_labels": [], "rationale": "不超过80字中文理由"}'
+        "{"
+        + fmt_scores
+        + ', "failure_labels": [], "rationale": "不超过80字中文理由"}'
     )
 
 
@@ -306,9 +346,11 @@ def score_frames(
     - 返回 {"scores", "mean_score", "failure_labels", "semantic_mismatch", "rationale", "evidence", ...}。
     """
     t0 = time.time()
-    if not prompt or not str(prompt).strip():
-        raise ValueError("VLM rubric 打分需要非空 prompt")
     rubric = rubric or RUBRIC
+    has_prompt = bool(prompt and str(prompt).strip())
+    if not has_prompt:
+        # 无 prompt（源数据缺失）：只评画面三维，prompt_alignment 不参与
+        rubric = {k: v for k, v in rubric.items() if k != "prompt_alignment"}
     model_name = _model_name(model)
     imgs = _select_frames(frames, max_frames)
     if not imgs:
@@ -360,6 +402,7 @@ def score_frames(
         "model": model_name,
         "scores": scores,
         "mean_score": mean_score,
+        "has_prompt": has_prompt,
         "failure_labels": labels,
         "semantic_mismatch": "semantic_mismatch" in labels,
         "model_failure_labels": model_labels,
