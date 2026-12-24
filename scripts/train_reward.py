@@ -439,6 +439,8 @@ def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
     pix_u = ab["pixel"]["splits"]["test_unseen"]
     pc_t = ab["pixel+clip"]["splits"]["test"]
     pc_u = ab["pixel+clip"]["splits"]["test_unseen"]
+    vlm_t = ab["pixel+clip+vlm"]["splits"]["test"]
+    vlm_u = ab["pixel+clip+vlm"]["splits"]["test_unseen"]
     vs_t = ab["pixel+clip+vlm+vs"]["splits"]["test"]
     vs_u = ab["pixel+clip+vlm+vs"]["splits"]["test_unseen"]
     lr_t = report["models"]["logreg_full"]["splits"]["test"]
@@ -457,8 +459,9 @@ def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
         teacher_note = (
             "246 条原片的 teacher 标签来自本 agent 的抽帧标注（`data/processed/vlm_annotations.jsonl`），"
             "变体按降质阶梯派生；第三方 Qwen3-VL 的交叉验证见 `p2_teacher_crosscheck.md`。"
-            "T3.2/VideoScore 特征来自 3080Ti 远程主机对全部 246 条原片的 P1 全量结果"
-            "（`p1_scores_all246.json`，覆盖 244/246 与 242/246），变体仍无该两类特征。"
+            "T3.2/VideoScore 特征来自 3080Ti 远程主机：原片 246/246 全覆盖（`p1_scores_all246.json`），"
+            "变体侧 T3.2 由 `p4_variant_vlm_full.json` 注入（`scripts/inject_variant_vlm.py`）；"
+            "VideoScore 仍只在原片有。"
         )
     else:
         label_desc = "human_usable = (human_score_sum > 10)，贴近 VideoFeedback 原始人工 5 维总分口径"
@@ -480,7 +483,7 @@ def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
         "",
         "## 1. 关键结论（先看这里）",
         "",
-        "- Track A 主模型：`gbdt(HistGradientBoosting, 300 iters, depth=3, class_weight=balanced)`，特征 = P1 全部维度 normalized/raw/details + prompt 特征 + VLM rubric + VideoScore（后两组仅原片有，变体缺失按训练集中位数填充）。",
+        "- Track A 主模型：`gbdt(HistGradientBoosting, 300 iters, depth=3, class_weight=balanced)`，特征 = P1 全部维度 normalized/raw/details + prompt 特征 + VLM rubric + VideoScore（VLM rubric 原片/变体均覆盖；VideoScore 仅原片有，变体缺失按训练集中位数填充）。",
         f"- **标签口径决定结论**：{label_caveat}",
         "- 结果：全特征 test AUC **%.3f**、pairwise 一致率 **%.3f**、test_unseen AUC **%.3f** / pairwise **%.3f**；原片 Spearman 在 test n=%d 上 %.3f、test_unseen n=%d 上 %.3f（**原片子集很小，波动大**）；test ECE 原始 %.3f → Platt %.3f（val 上拟合的校准器在 test 上略升，说明小样本下 Platt 会过拟合，见 §4）。"
         % (
@@ -498,10 +501,12 @@ def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
         (
             f"- 消融：`pixel` 组是跨 split 最稳的底座（test AUC {_pct(pix_t['auc'])} / unseen {_pct(pix_u['auc'])}）；"
             f"加 `clip` 后 test AUC {_pct(pc_t['auc'])} / unseen {_pct(pc_u['auc'])}；"
-            f"加 `vlm` 只提 test（n={full_splits['test']['n_original']}，噪声大），"
-            f"`+vs` 才让 test_unseen 原片 Spearman 跳到 {_pct(vs_u['spearman_original_vs_human_sum']['rho'])}"
-            f"（但 test 原片 AUC {_pct(vs_t['auc_original_only'])} 仅 n={full_splits['test']['n_original']}，方向参考）；"
-            f"logreg 全特征 test AUC {_pct(lr_t['auc'])} 明显弱于 GBDT，说明特征间存在非线性交互。"
+            f"加 `vlm`（变体侧已由 Qwen3-VL 补齐）后 test AUC {_pct(vlm_t['auc'])} / unseen {_pct(vlm_u['auc'])}、"
+            f"pairwise test {_pct(vlm_t['pairwise']['acc'])} / unseen {_pct(vlm_u['pairwise']['acc'])}；"
+            f"`+vs` 后 test AUC {_pct(vs_t['auc'])} / unseen {_pct(vs_u['auc'])}、"
+            f"原片 Spearman test {_pct(vs_t['spearman_original_vs_human_sum']['rho'])} / unseen {_pct(vs_u['spearman_original_vs_human_sum']['rho'])}"
+            f"（原片 AUC {_pct(vs_t['auc_original_only'])} 仅 n={full_splits['test']['n_original']}，方向参考）；"
+            f"logreg 全特征 test AUC {_pct(lr_t['auc'])}，与 GBDT 差距说明特征间存在非线性交互。"
         ),
         f"- teacher 来源：{teacher_note}",
         "",
@@ -614,18 +619,38 @@ def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
         ]
     else:
         lines += [f"- 状态：**pending**（{tb.get('reason')}）"]
+    lines += ["", "## 7.1 两套标签口径对比（vlm vs human）", ""]
+
+    def _sibling(src_name: str) -> dict | None:
+        """读取另一标签口径的 P3 结果（若已生成）。"""
+        p = REPORTS / f"reward_p3_{src_name}.json"
+        if not p.exists():
+            return None
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            return (d.get("models") or {}).get("gbdt_full", {}).get("splits")
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _row(label: str, splits: dict | None) -> str:
+        if not splits:
+            return f"| {label} | - | - | - | - |"
+        te = splits.get("test") or {}
+        un = splits.get("test_unseen") or {}
+        pw = lambda s: (s.get("pairwise") or {}).get("acc")  # noqa: E731
+        cells = [te.get("auc"), pw(te), un.get("auc"), pw(un)]
+        txt = " | ".join("-" if c is None else f"{float(c):.3f}" for c in cells)
+        return f"| {label} | {txt} |"
+
     lines += [
-        "",
-        "## 7.1 两套标签口径对比（vlm vs human）",
-        "",
         "同一份 `points.jsonl` 换标签重训的结果（详见 `reward_p3_vlm.md` / `reward_p3_human.md`）：",
         "",
         "| 标签口径 | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise |",
         "|---|---:|---:|---:|---:|",
-        "| **vlm**（VLM agent 标注） | 0.791 | **0.828** | 0.786 | **0.818** |",
-        "| human（human_score_sum>10） | 0.783 | 0.577 | 0.800 | 0.576 |",
+        _row("**vlm**（VLM agent 标注）", report["models"]["gbdt_full"]["splits"]),
+        _row("human（human_score_sum>10）", _sibling("human")),
         "",
-        "> 解读：两套标签的 pointwise AUC 接近（都 ≈0.78–0.79），但 **pairwise 一致率差距巨大（0.83 vs 0.58）**。"
+        "> 解读：两套标签的 pointwise AUC 接近，但 **pairwise 一致率差距大**。"
         "原因是人工总分口径下「原片 vs 轻降质变体」的标签几乎相同（都 >10 或都 ≤10），排序信号被抹平；"
         "VLM 口径明确区分「画面可用 vs 主体崩坏」，因此更适合做 Best-of-N 的 reward 监督。",
     ]
@@ -633,9 +658,9 @@ def write_markdown(report: dict[str, Any], out_md: Path | None = None) -> None:
         "",
         "## 8. 局限与下一步",
         "",
-        "- 数据为单数据集 60 条原片 + 合成降质变体，弱标签来自人工总分阶梯；缺少人工 pairwise 金标（P2 抽检清单已生成 `results/reports/p2_human_spotcheck_sheet.md`，待填写后回算一致率）。",
-        "- VLM/VS 特征只在原片存在，变体缺失 → 消融里 +vlm/+vs 的提升部分来自「是否为原片」的分布差异，已在表格中单独给「原片 AUC」。",
-        "- 下一步（需 GPU）：跑 `scripts/run_teacher_p2.py --backend vlm` 给变体补 VLM 标签；跑 Track B LoRA；用 P4 的过优化实验检验 reward 的可靠性。",
+        "- 数据为单数据集 246 条原片 + 合成降质变体，teacher 为单标注者 VLM 标注（非人工 pairwise 金标）；96 条人工抽检显示阶梯标签系统性偏严且无单调性（`p2_human_spotcheck_report.md`）。",
+        "- VLM 特征：原片与变体均已覆盖（变体侧由 `p4_variant_vlm_full.json` 注入）；VideoScore 仍只在原片有，消融里 `+vs` 的提升部分来自分布差异，已单独给「原片 AUC」。",
+        "- 下一步：P4 用变体侧 VLM 特征重跑 Best-of-N；Track B LoRA 加大训练量；用 P4 的过优化实验检验 reward 可靠性。",
         "",
     ]
     (out_md or (REPORTS / "reward_p3.md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
