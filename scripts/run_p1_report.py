@@ -84,7 +84,7 @@ def main() -> int:
     ap.add_argument(
         "--vlm-semantic",
         action="store_true",
-        help="启用 T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2→semantic_mismatch；需 GPU/权重）",
+        help="启用 T3.2 VLM 语义/rubric 检测（模型/帧数/采样数由 configs/metrics.yaml 的 vlm_judge 决定，默认 8 帧 + 1 采样 + evidence-first；prompt_alignment≤2→semantic_mismatch；需 GPU/权重）",
     )
     ap.add_argument(
         "--videoscore",
@@ -397,9 +397,21 @@ def main() -> int:
     out_md.parent.mkdir(parents=True, exist_ok=True)
 
     if vlm_enabled:
+        # 帧数/采样数从实际结果回填（取众数），而不是写死「12 帧 + 3 采样」的旧默认值
+        def _mode(key: str) -> str:
+            cnt: Counter = Counter()
+            for r in results:
+                det = (r["report"]["dimensions"].get("T3.2_vlm_rubric") or {}).get("details") or {}
+                if det.get(key):
+                    cnt[int(det[key])] += 1
+            return str(cnt.most_common(1)[0][0]) if cnt else "?"
+
+        _nf = _mode("frames_used")
+        _ns = _mode("n_samples")
+        _model = (vlm_model or "").rstrip("/").split("/")[-1] or "VLM"
         pipeline_note = (
-            "P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-8B 语义/rubric 检测"
-            "（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；"
+            f"P1 主评估：T1/T4/T6 像素域指标 + T3.2 {_model} 语义/rubric 检测"
+            f"（{_nf} 帧 + {_ns} 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；"
             "T5.1 OCR CER 仅在 prompt 含期望文字时适用；T2/T3.1 视依赖可用"
         )
     else:

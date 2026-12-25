@@ -1,7 +1,7 @@
 # VideoQC P1 主评估报告
 
 > 生成时间：2026-12-25 06:00:08　|　manifest：`data/processed/clips_all.jsonl`　|　n=246　|　耗时 4845.31s
-> 说明：P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-8B 语义/rubric 检测（12 帧 + 3 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；T5.1 OCR CER 仅在 prompt 含期望文字时适用；T2/T3.1 视依赖可用；+ VideoScore-v1.1 fallback gate（meta.videoscore_mean，阈值 1.967/2.474）。数据来自 TIGER-Lab/VideoFeedback（Apache-2.0），人工分为 1–4 维度评分。
+> 说明：P1 主评估：T1/T4/T6 像素域指标 + T3.2 Qwen3-VL-4B-Instruct 语义/rubric 检测（8 帧 + 1 采样 + evidence-first；prompt_alignment≤2 → semantic_mismatch）；T5.1 OCR CER 仅在 prompt 含期望文字时适用；T2/T3.1 视依赖可用；+ VideoScore-v1.1 fallback gate（meta.videoscore_mean，阈值 1.967/2.474）。数据来自 TIGER-Lab/VideoFeedback（Apache-2.0），人工分为 1–4 维度评分。
 > T3.2 语义：模型 `/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct`；按标签计数 {'semantic_mismatch': 100, 'flicker': 9, 'subject_drift': 27, 'text_error': 12}；flag {'semantic_mismatch': 100}（阈值 `prompt_alignment ≤ 2`，见 configs/metrics.yaml v0.5）。
 > VideoScore：模型 `/root/.cache/huggingface/models/TIGER-Lab/VideoScore-v1.1`；n=246 mean=2.2206 min=1.4438 max=3.8；vs human_sum ρ=0.785；decision {'accept': 122, 'reject': 27, 'retry': 97}；gate 触发 22 条。
 

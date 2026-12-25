@@ -67,10 +67,10 @@
 | 划分 | 按 prompt（1 clip = 1 prompt，变体随 clip 不跨界），train/val/test + **未见生成器** test_unseen（fastsvd/hotshot/zs_576w/anidiff）。具体条数见 `p2_build_summary.json` 的 `points_by_split`；写于 `data/processed/splits.json` 与每行 `split` 字段 |
 | 标签（pointwise） | `labels = {parent_quality, teacher_quality(1–5), teacher_usable, teacher_penalty, teacher_source, vlm_verdict, vlm_rubric_composite, vlm_primary_labels}`；teacher 优先 VLM 标注（见 §3.0），无标注回退 `human_sum_ladder`（≥17→5、≥14→4、≥11→3、≥9→2、否则 1） |
 | 标签（pairwise） | 同 clip 内 teacher_quality 更高者为 winner；a/b 位置随机交换（去位置捷径）；`pair_kind ∈ {original_vs_variant, variant_variant}` |
-| 特征/报告 | 每行带完整 P1 报告 `report`（像素域 T1/T4/T6 + CLIP T2.1/T3.1；原片另含此前 GPU 产出的 T3.2 VLM 与 VideoScore；变体无 VLM/VS） |
+| 特征/报告 | 每行带完整 P1 报告 `report`（像素域 T1/T4/T6 + CLIP T2.1/T3.1；原片与变体**均已含** T3.2 VLM rubric，覆盖 3936/3936；VideoScore 仅原片 246 条，变体侧在特征层按训练集中位数填充） |
 | 视频文件 | `data/processed/p2_candidates/{clip_id}/{variant}.mp4`（**不入 git**）；缓存 `data/processed/p2_cache/`；抽帧拼图 `data/processed/sheets*/`（**不入 git**） |
 | teacher 抽检 | 早期 10% 分层抽样清单 96 条 → `results/reports/p2_human_spotcheck_sheet.md`（可继续人工复核）；VLM 标注本身即 246 条全覆盖 teacher，并已与 Qwen3-VL-4B 做过第三方交叉验证 |
-| 未做/局限 | 未用 Qwen-VL 模型给**变体**打 teacher 标签（3690 个样本 × 约 4s ≈ 4 小时 GPU，一次未跑）；原片 teacher 由本 agent 读抽帧标注，**非独立人工标注**，存在单标注者偏置（已用第三方 VLM 交叉验证部分弥补）；`text_rendering` 对低分辨率抽帧不敏感（多处记 null） |
+| 未做/局限 | 原片 teacher 由本 agent 读抽帧标注，**非独立人工标注**，存在单标注者偏置（已用第三方 VLM 交叉验证部分弥补）；`text_rendering` 对低分辨率抽帧不敏感（多处记 null）；变体侧的 VLM rubric 是**打分特征**而非独立 teacher 标注（变体标签仍由 `原片 − penalty` 构造，见 §3.0） |
 | 无 prompt 泄漏 | 划分以 clip_id（= prompt）为组；`wrong_prompt` 变体的错配 prompt 取自**同 split 内**另一 clip 的 prompt，已脚本校验跨 split 泄漏 = 0；`splits.json` 已固化，评测按 `split` 字段过滤 |
 
 ## 4. 使用与合规

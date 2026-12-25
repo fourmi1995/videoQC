@@ -5,7 +5,8 @@ CPU 像素域（无需 torch）：T1.1 frame_ssim、T1.2 flow_warp_error、T1.3 
 CLIP（懒加载 torch/transformers；缺依赖或权重时自动降级 unavailable）：
   T2.1 frame_frame_similarity、T2.2 reference_similarity（需 ref_image）、T3.1 clip_i（需 prompt）；
 VLM rubric（可选，默认关闭；vlm=True / VIDEOQC_ENABLE_VLM=1 / config vlm_judge.enabled）：
-  T3.2 vlm_rubric（默认 Qwen3-VL-8B-Instruct 4-bit + 12 帧 + 3 采样 + evidence-first，需 prompt）；
+  T3.2 vlm_rubric（默认关闭；帧数/采样数取 configs/metrics.yaml 的 vlm_judge，
+    当前默认 8 帧 + 1 采样 + evidence-first，模型默认 Qwen3-VL-8B-Instruct，需 prompt）；
 T5.1 ocr_cer（系统 tesseract CLI；仅当 prompt 里能抽出要渲染的文字时适用）；
 VideoScore-v1.1（可选，默认关闭；videoscore=True / VIDEOQC_ENABLE_VIDEOSCORE=1 / config videoscore.enabled）：
   meta.videoscore_mean（Mantis-Idefics2 4-bit nf4 + 48 帧）→ v0.8 decision fallback gate。

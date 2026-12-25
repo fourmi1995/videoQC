@@ -1,6 +1,8 @@
 """本地 Qwen-VL judge（P1 T3.2 / P2 teacher 标注共用）。
 
-主评估默认（dev10 多标签验证）：Qwen3-VL-8B-Instruct 4-bit（bitsandbytes nf4）+ 12 帧 + n_samples=3（中位数）+ 先证据后打分（evidence_first）；
+本函数签名默认值（n_samples=3 / max_frames=12）是库层保守默认；
+主评估脚本的实际口径由 `configs/metrics.yaml` 的 `vlm_judge` 覆盖（当前 8 帧 + 1 采样）。
+模型：Qwen3-VL-8B-Instruct 4-bit（bitsandbytes nf4），可用 `VIDEOQC_VLM_MODEL` 覆盖；
 语义检测口径：`prompt_alignment <= 2` → `semantic_mismatch`（dev10 union P/R/F1=1.0/1.0/1.0，n=10，待扩标复核）。
 12GB 约束：4-bit nf4；仍兼容 Qwen2.5-VL-3B（显式传 model 或改配置）。
 模型路径优先级：参数 `model` > 环境变量 `VIDEOQC_VLM_MODEL` > 默认 `Qwen/Qwen3-VL-8B-Instruct`。
@@ -338,7 +340,8 @@ def score_frames(
 ) -> dict[str, Any]:
     """对抽帧 + prompt 做 rubric 打分，返回各维度 1–5 分与失败标签。
 
-    - 默认 Qwen3-VL-8B-Instruct 4-bit + 12 帧 + n_samples=3 + evidence_first（主评估口径）；
+    - 函数签名默认 n_samples=3 / max_frames=12（库层保守默认）；主评估实际口径由
+      configs/metrics.yaml 的 vlm_judge 覆盖（当前 8 帧 + 1 采样 + evidence_first）；
     - 支持 Qwen2.5-VL / Qwen3-VL；有 CUDA 时默认 4-bit（nf4），模型加载后会缓存在进程内；
     - evidence_first=True：先输出 evidence（直接观察到的证据）再给 rubric 分数；
     - n_samples > 1 时用温度 0.7 多次采样：分数取中位数、失败标签取严格过半（> n/2）；
