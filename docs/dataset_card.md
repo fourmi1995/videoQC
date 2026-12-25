@@ -1,6 +1,6 @@
 # VideoQC 数据集卡片（Dataset Card）
 
-> 状态：P1 60 条子集已就绪；P0 人工初判 10 条已完成并迁移到**多标签 schema v2.0**（2026-12-20，见 `docs/annotation_guide.md`）；T2/T3 dev10 验证完成 · 更新：2026-12-20
+> 状态：P1 全量 246 条已跑通（2026-12-25 更新）；P0 人工初判 10 条已迁移到**多标签 schema v2.0**（2026-12-20，见 `docs/annotation_guide.md`）；T2/T3/T3.2/T5.1 均已完成 · 更新：2026-12-25
 
 ## 1. 当前数据集：`videofeedback-p1-subset-v0`
 
@@ -26,7 +26,7 @@
 - 视频来自 2024 年 10 个生成模型，画质/分辨率跨度大（256×256–768×432，2–3 秒，平均约 0.3MB/条），与当前模型分布可能不同；
 - 人工分是 5 维 1–4 分，不是 pairwise 偏好；P2 需另构造偏好对；
 - 元数据中的原始外链（tigerai.ca）在当前网络不可达，实际视频取自 HF 镜像中的 `test/videos_annotated.zip`；
-- T2.1/T2.2/T3.1 需 `torch + transformers + CLIP 权重`（可选启用；缺依赖时报告标 `unavailable`）；dev10 用 CLIP ViT-B/32 验证，见 `results/reports/p1_t2t3_dev10.md`；T3.2 已实现（Qwen2.5-VL-3B 4-bit，默认关闭），dev10 区分度不足（见 `results/reports/p1_vlm_dev10.md`）；T5（OCR）仍未实现；
+- T2.1/T2.2/T3.1 需 `torch + transformers + CLIP 权重`（可选启用；缺依赖时报告标 `unavailable`）；dev10 用 CLIP ViT-B/32 验证，见 `results/reports/p1_t2t3_dev10.md`；T3.2 主评估用 Qwen3-VL-4B 4-bit（`configs/metrics.yaml` 的 `vlm_judge`：8 帧 + 1 采样，全量 246/246 覆盖）；T5.1 OCR（tesseract）已实现，全量 246 条里仅 2 条 prompt 含期望文字故适用；
 - `frozen_ratio > 0.10` 在 60 条上触发 21 条（fastsvd/ms 等低运动视频多）；P0 人工初判 5/5 全误报后暂调至 `0.50`，`exposure` 暗场阈值也按 4003452 放宽（见 `docs/metric_definitions.md` v0.5 变更记录）。
 - **P0 v1 标注口径局限（v2 已复评）**：v1 的 `failure_labels` 是单标签主导问题，且无证据/维度分；复盘发现多条坏片同时存在 `semantic_mismatch`（原始 `text_to_video_alignment≤2`）或 `flicker` 等次要问题，单标签会把 VLM 的真实检出误算为 FP（典型：`1002899/8000234/4000159/6004924`）。v2.0 已按真实 mp4 抽帧复评 10 条：多标签（primary/secondary/candidate）+ 证据 + 与 VLM 同尺 1–5 `rubric_scores`；`2000623` 因图像合规限制仅查看灰度裁剪帧，暂改 usable 并留 candidate，待人工确认；第二标注/一致率待完成。
 
@@ -50,7 +50,7 @@
 | 标注分布 | usable **190** / fixable **20** / bad **36**；失败标签：low_quality 30、subject_drift 20、semantic_mismatch 15、text_error 3、flicker 1 |
 | 与人工分一致性 | VLM 综合分 vs `human_score_sum`：Spearman **ρ=0.254**（n=246, p=5.5e-5）；usable 二分类一致率 **0.650**、Cohen's **κ=0.237** |
 | 第三方交叉验证 | 3080Ti 上 Qwen3-VL-4B 对全部原片跑 rubric（**246/246 成功**），与 agent 标注在 246 条交集上：usable 一致率 **0.756**、Cohen's **κ=0.218**；分维度 ρ：prompt_alignment **0.461**（n=243）、temporal_quality 0.218、subject_consistency 0.146、artifact_level **−0.210**（Qwen 该项严重饱和于 5）。详见 `results/reports/p2_teacher_crosscheck.md` |
-| P1 全链路（GPU） | 246 条原片全部跑过 Qwen3-VL-4B rubric + VideoScore-v1.1（4841s）：VLM 成功 **246**、VideoScore 成功 **246**（缺口已补齐；其中 2 条源数据无 prompt，只评画面三维）；VideoScore mean vs `human_score_sum` ρ=**0.785**。产物 `results/reports/p1_scores_all246.json`（入库）与逐条缓存 `p1_cache/`（不入库） |
+| P1 全链路（GPU） | 246 条原片全部跑过 Qwen3-VL-4B rubric + VideoScore-v1.1（4845s）：VLM 成功 **246**、VideoScore 成功 **246**（缺口已补齐；其中 2 条源数据无 prompt，只评画面三维）；VideoScore mean vs `human_score_sum` ρ=**0.785**。产物 `results/reports/p1_scores_all246.json`（入库）与逐条缓存 `p1_cache/`（不入库） |
 | 差异解读（重要） | 67 条 `hs≤10` 但 VLM 判 usable：VideoFeedback 的 `dynamic_degree` 会显著拉低低  运动视频的总分，而这些画面本身干净可用；19 条 `hs>10` 但 VLM 判 fixable/bad：主要是主体漂移/语义错配（人工总分更看整体观感）。两者口径不同，**不视为标注错误**，报告里分别给出两套标签的模型结果 |
 | 变体侧 VLM 特征 | 3080Ti 对 **全部 3936 个候选**（246×16）逐个跑 Qwen3-VL-4B rubric（两路分片并行，约 3.5s/条），经 `scripts/inject_variant_vlm.py` 写回 P2 缓存 → `points.jsonl` 的 VLM 特征覆盖 **3936/3936**（原片 246 + 变体 3690）。产物 `results/reports/p4_variant_vlm_full.json`（n=3936，error=0） |
 | 标签合成规则 | `teacher_quality = round(rubric 综合分)`（正向 3 维均值 × 0.75 + (6−artifact) × 0.25）；原片 `teacher_usable = (verdict == usable)`；变体 `quality = max(1, 原片 quality − penalty)`、`usable = quality ≥ 3`；`teacher_source ∈ {vlm_agent, vlm_agent_ladder}`，无标注回退 `human_sum_ladder` |

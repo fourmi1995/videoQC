@@ -2,7 +2,7 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P0–P5 全链路跑通（2026-12-24 3080Ti 全量复跑）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate），**246 条原片已全部跑过 T3.2 rubric + VideoScore-v1.1**（VLM 成功 **246** / VS 成功 **246**，VideoScore vs 人工总分 ρ=**0.785**）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet）+ **Qwen3-VL-4B 第三方交叉验证**（246 条，usable 一致率 0.756 / κ=0.218）；P3 特征融合 GBDT reward（test AUC **0.812** / 未见生成器 **0.805**，pairwise **0.853 / 0.845**，VLM 特征已补齐到变体侧 3936/3936）+ Platt/isotonic 校准 + 双标签口径对照 + **Track B QLoRA**（Qwen3-VL-4B 4-bit，test AUC 0.596）；P4 Best-of-N（246×16 候选池，compute-optimal N≈4，N=16 reward 真实质量 **3.240**）+ reward hacking 实验 + **VLM-as-reward 负结果**（3936 候选全打分，ρ=0.183，N=16 质量 1.650 低于 random，证明单靠 VLM 打分失效）+ 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告；**P6 图像端 mini GRPO 代码就绪**（简化 GRPO：无需 critic 的组内优势 + PPO 裁剪 + KL 正则，只训 SDXL UNet LoRA；20 例纯逻辑单测通过），待 Track B 释放显存后实跑。剩余：人工抽检 96 条、P6 实跑数据。
+> **当前状态：P0–P6 全链路跑通（2026-12-25 3080Ti 实跑）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate），**246 条原片已全部跑过 T3.2 rubric + VideoScore-v1.1**（VLM 成功 **246** / VS 成功 **246**，VideoScore vs 人工总分 ρ=**0.785**）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet）+ **Qwen3-VL-4B 第三方交叉验证**（246 条，usable 一致率 0.756 / κ=0.218）；P3 特征融合 GBDT reward（test AUC **0.811** / 未见生成器 **0.805**，pairwise **0.853 / 0.845**，VLM 特征已补齐到变体侧 3936/3936）+ Platt/isotonic 校准 + 双标签口径对照 + **Track B QLoRA 两版**（Qwen3-VL-4B 4-bit：v1 test AUC 0.596 仅评原片；**v2 加强版** test 0.787 / **unseen 0.824 反超 GBDT 的 0.805**）；P4 Best-of-N（246×16 候选池，compute-optimal N≈4，N=16 reward 真实质量 **3.240**）+ reward hacking 实验 + **VLM-as-reward 负结果**（3936 候选全打分，ρ=0.183，N=16 质量 1.650 低于 random，证明单靠 VLM 打分失效）+ 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告；**P6 图像端 mini GRPO 已实跑**（SDXL UNet LoRA r=4，200 步 / 43 分钟：reward 0.620→0.637，人眼 6/8 改善但训练用 aesthetic 反降，暴露「reward 自身指错方向」）。剩余：人工 pairwise 金标、VBench 扩样。
 
 ## 30 秒上手
 
@@ -96,7 +96,7 @@ VIDEOQC_VLM_MODEL=/path/to/Qwen3-VL-8B-Instruct python scripts/run_vlm_dev.py --
 # 主评估管线默认关闭；run_p1_report.py --vlm-semantic / videoqc score --vlm / score_video(..., vlm=True) / export VIDEOQC_ENABLE_VLM=1 开启
 
 # 6) 测试（不依赖 GPU；skimage/scipy 缺失时相关用例自动跳过；T2/T3 与 T3.2 单测用 mock 无需模型权重）
-python -m pytest tests/  # 68 tests
+python -m pytest tests/  # 125 collected（124 passed, 1 skipped）
 ```
 
 命令行概览：
@@ -263,8 +263,10 @@ videoqc/
 │   ├── cross_validate_teacher.py      # P2：Qwen3-VL rubric vs agent 标注一致性
 │   ├── train_reward.py                # P3：特征融合 GBDT + 消融 + 校准 -> reward_p3_{vlm,human}.{md,json}
 │   ├── train_vlm_lora.py              # P3 Track B：Qwen3-VL-4B 4-bit QLoRA（pairwise BT loss）
+│   ├── train_image_grpo.py            # P6：SDXL mini GRPO（组内优势 + PPO 裁剪 + KL，只训 UNet LoRA）
+│   ├── eval_grpo_adapter.py           # P6：同 prompt 同 seed 对比 base / adapter + contact sheet
 │   └── run_bon.py                     # P4：Best-of-N N–质量曲线 + 过优化 -> bon_{vlm,human}.* + 图 + docs/bon_rules.md
-├── tests/                # 不依赖 GPU 的单元测试（68 项；T2/T3、T3.2、VideoScore 单测用 mock）
+├── tests/                # 不依赖 GPU 的单元测试（125 项；T2/T3、T3.2、VideoScore 单测用 mock）
 ├── data/                 # raw（gitignore）/ processed/clips.jsonl（manifest 入库）
 └── results/              # reports/（P1 全链路 + reward_p3 + bon + p2_build_summary）+ figures/（BoN 曲线）+ models/（joblib gitignore，json 入 GI）+ leaderboard.md
 ```
@@ -276,10 +278,10 @@ videoqc/
 | P0 | 仓库骨架 + 指标定义 + 10 条人工初判 | ✅ 完成（`docs/reading_notes.md` 已含 9 篇论文笔记（含 Qwen2.5-VL / Qwen3-VL 技术报告）；单篇精读见 `docs/papers/01_VBench.md` … `09_Qwen3-VL.md`） |
 | P1 | 指标层 + CLI + 报告 | 🟢 完成：T1/T4/T6 + T2.1/T3.1（CLIP）+ T3.2（Qwen3-VL-4B 语义检测）+ **VideoScore-v1.1 fallback gate** + **T5.1 OCR CER**（tesseract，仅 prompt 含文字时适用）；**246 条全量已跑通**（`p1_scores_all246.json`，VLM 246/246、VS 246/246）；旧 60 条子集 v0.8 decision accept 32/retry 23/reject 5，binary accuracy 0.800、bad 召回 20/24；12 条争议样本已复核（[`dispute_review_v1.md`](results/reports/dispute_review_v1.md)）；`artifact_level` 确认不可用（已停止推导 `low_quality`）；剩余：阈值按 246 条重校准 |
 | P2 | 偏好数据 + 标注规范 + teacher 标注 | ✅ 完成：原片扩到 **246 条**，**3936 pointwise / 17622 pairwise**（246×16）；**VLM teacher 全覆盖**（本 agent 逐张审阅 contact sheet，246 条 verdict+rubric 标注 → [`p2_vlm_annotation_report.md`](results/reports/p2_vlm_annotation_report.md)）；按 prompt 划分 train 1824/val 608/test 608 + 未见生成器 896；`docs/dataset_card.md §3` |
-| P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ✅ 完成：**246 条原片 + 3936 候选 / 17622 偏好对**，GBDT test AUC **0.812** / unseen **0.805**、pairwise **0.853 / 0.845**、Platt/isotonic + ECE + 阈值；4 组消融 + logreg 对照；**双标签口径对照**（vlm vs human，见 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md) / [`reward_p3_human.md`](results/reports/reward_p3_human.md)）；**Track B**：Qwen3-VL-4B 4-bit QLoRA（pairwise Bradley-Terry），脚本 [`train_vlm_lora.py`](scripts/train_vlm_lora.py) |
+| P3 | Reward 模型（GBDT + QLoRA）+ 校准 | ✅ 完成：**246 条原片 + 3936 候选 / 17622 偏好对**，GBDT test AUC **0.811** / unseen **0.805**、pairwise **0.853 / 0.845**、Platt/isotonic + ECE + 阈值；4 组消融 + logreg 对照；**双标签口径对照**（vlm vs human，见 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md) / [`reward_p3_human.md`](results/reports/reward_p3_human.md)）；**Track B**：Qwen3-VL-4B 4-bit QLoRA 两版（v1 1200 对/1ep 原片 AUC 0.596；v2 7954 对/2ep 全候选 test 0.787 / unseen 0.824），脚本 [`train_vlm_lora.py`](scripts/train_vlm_lora.py) |
 | P4 | Best-of-N + reward hacking 实验 | ✅ 完成：246 clip × 16 候选，N∈{1,2,4,8,16} × 5 策略（random/clip_i/reward/reward_pixel/oracle）；compute-optimal N≈4；弱 reward 过优化拐点；**human 口径下候选池无区分度（反证 VLM 标签必要性）**；规则表 [`docs/bon_rules.md`](docs/bon_rules.md)；报告 [`bon_vlm.md`](results/reports/bon_vlm.md) + 图 |
 | P5 | FastAPI/Gradio + 榜单 + 报告 | 🟡 完成：`serve/app.py`（FastAPI + 标准库兼容，/health、/v1/score、/v1/score/batch）、`gradio_app.py`、[`leaderboard.md`](results/leaderboard.md)、[`docs/report.md`](docs/report.md)；本机无 fastapi/gradio，仅用单测冒烟标准库 HTTP 服务 |
-| P6 | 图像端 mini GRPO（在线 RL） | 🟡 代码就绪：简化 GRPO（组内优势 + PPO 裁剪 + KL 正则，无需 critic），只训 SDXL UNet LoRA；[`train_image_grpo.py`](scripts/train_image_grpo.py)、20 例纯逻辑单测；**待 GPU 实跑**（见 [`retrospective.md`](docs/retrospective.md) §8） |
+| P6 | 图像端 mini GRPO（在线 RL） | ✅ 完成：SDXL base + UNet LoRA r=4，200 步 / 43 分钟 / 8.6GB：reward 0.620→0.637，KL 全程未触发裁剪；同 seed 前后对比 **人眼 6/8 改善**但训练用 aesthetic 反降 0.0152（把拉丝伪影当锐利）；[`train_image_grpo.py`](scripts/train_image_grpo.py) / [`eval_grpo_adapter.py`](scripts/eval_grpo_adapter.py)、25 例纯逻辑单测；见 [`retrospective.md`](docs/retrospective.md) §8 |
 
 ## 数据来源与许可
 

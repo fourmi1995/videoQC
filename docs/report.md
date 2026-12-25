@@ -1,6 +1,6 @@
 # VideoQC 技术报告
 
-> 版本：v1.0（P0–P5 + 扩样 + VLM teacher）　|　日期：2026-12-23　|　代码：`videoqc/`（MIT）　|　数据：VideoFeedback 子集（Apache-2.0）
+> 版本：v1.1（P0–P6 + 扩样 + VLM teacher + Track B v2 + mini GRPO）　|　日期：2026-12-25　|　代码：`videoqc/`（MIT）　|　数据：VideoFeedback 子集（Apache-2.0）
 > 所有数字均可回溯到 `results/` 下 JSON；本报告只做汇总与解读，不引入新数字来源。
 
 ## 1. 一句话结论
@@ -9,7 +9,7 @@ VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏
 
 > 文中所有分数（AUC / pairwise / ρ / κ / ECE / usable_rate / oracle 等）的名称、计算方式与含义，统一见 [`retrospective.md` §0 分数口径](retrospective.md#0-分数口径名字怎么算什么意义)。
 
-**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方交叉验证已完成（Qwen3-VL-4B，246 条，κ=0.218），Track B QLoRA 已完成两版（v1 1200 对/1ep 仅评原片 AUC 0.596；v2 7954 对/2ep 评 1504 条全候选 AUC 0.787 / unseen 0.824，**两版样本不同不可直接相减**）；VBench 只在 dev10（n=10）跑通；Gradio/FastAPI 未实跑截图。
+**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方交叉验证已完成（Qwen3-VL-4B，246 条，κ=0.218），Track B QLoRA 已完成两版（v1 1200 对/1ep 仅评原片 AUC 0.596；v2 7954 对/2ep 评 1504 条全候选 AUC 0.787 / unseen 0.824，**两版样本不同不可直接相减**）；VBench 只在 dev10（n=10）跑通；Gradio/FastAPI 未实跑截图；P6 GRPO 的在线 reward 是「CLIP + 画质启发式」而非 P3 的 GBDT（在线采样拿不到 62 维 P1 特征），eval 仅 8 prompt × 2 seed 单次运行、未做显著性检验，其结论只覆盖「轻量可微 reward 能否驱动生成器」。
 
 ## 2. 背景与问题定义
 
@@ -73,7 +73,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 ## 5. 实验与结果
 
-### 5.1 P1 全量 246 条（3080Ti，`--vlm-semantic --videoscore`，4841s）
+### 5.1 P1 全量 246 条（3080Ti，`--vlm-semantic --videoscore`，4845s）
 
 246 条原片全部跑通 Qwen3-VL-4B rubric（**覆盖 246/246**，其中 2 条源数据无 prompt，只评画面三维）与 VideoScore-v1.1（**246/246**）；VideoScore mean vs human_sum ρ=**0.785**。旧 60 条子集的 decision 分布为 accept 32 / retry 23 / reject 5、bad(hs≤10) 召回 20/24、binary accuracy 0.800（见 `p1_report_full_all60.md`）；全量报告见 `results/reports/p1_scores_all246.json` 与 `p1_report_all246.md`。
 
@@ -178,7 +178,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 - 配置：LoRA r=16、梯度累积 8、其余同 v1；新增断点续训 / 每 300 步快照 / LRU 帧缓存；训练 **8.7h（31171s）**，全候选评估 864s，峰值显存 6.0GB；
 - 评估范围：test 608 + test_unseen 896 = **1504 条候选**（含变体，v1 只评 94 条原片）；
 - 结果：test AUC **0.787** / pairwise **0.814**；test_unseen AUC **0.824** / pairwise **0.794**；`auc_original_only` test 0.529 / unseen 0.736；
-- **与 Track A 同口径对照**：test AUC 0.787 vs 0.812、pairwise 0.814 vs 0.853（GBDT 胜）；**test_unseen AUC 0.824 vs 0.805（QLoRA 反超）**、原片内部 unseen 0.736 vs 0.572（QLoRA 明显更强）；
+- **与 Track A 同口径对照**：test AUC 0.787 vs 0.811、pairwise 0.814 vs 0.853（GBDT 胜）；**test_unseen AUC 0.824 vs 0.805（QLoRA 反超）**、原片内部 unseen 0.736 vs 0.572（QLoRA 明显更强）；
 - 解读：Track B 在**同分布排序**上仍输 GBDT，但在**跨生成器泛化**和**原片内部排序**上更强——因为 GBDT 的 CLIP/VideoScore 特征带生成器分布偏置，换模型就失准，而 QLoRA 直接读帧没有这层偏置。两者互补而非替代：GBDT 做同分布高精度排序（BoN 主策略），QLoRA 做跨生成器兜底判别器。代价是 8.7h 训练 + 推理需 GPU，无法常驻服务；
 - **⚠️ 不可比警示**：v1 的 0.596 与 v2 的 0.787 样本和难度都不同（94 条原片 vs 1504 条含变体候选），不能相减当提升。另注意 v2 的 0.787 有相当部分来自「原片 vs 变体」的粗区分（test 上原片均分 4.336、变体 2.953），原片内部只有 0.529；
 - 产物：`results/reports/reward_p3_lora_full.json`（含逐条打分）。
@@ -206,12 +206,13 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 ### 5.8 P6 mini GRPO（在线 RL，`results/reports/p6_grpo*.json`）
 
 - 配置：SDXL base + UNet LoRA r=4（to_q/k/v/to_out.0），text encoder/VAE 冻结 + gradient checkpointing；**200 步、G=4、512×512、8 步去噪、guidance 5.0**，lr=1e-4，clip_eps=0.2，kl_coef=0.05；reward = `0.5·aesthetic + 0.5·clip_norm`；耗时 **2593s（43 分钟）**，显存 8.6GB；
-- 训练曲线：reward 前半程 **0.6200** → 后半程 **0.6370**（+0.017），最高单步 0.8408；`kl_ref` 均值 **−0.0300**，**200 步一次都没触发 PPO 裁剪**（clip_frac 全 0）；
+- 训练曲线：reward 前半程 **0.6200** → 后半程 **0.6370**（+0.017），单步最高 0.8408（逐步均值最高 0.7873）；`kl_ref` 均值 **−0.0300**（最大 0.0003），**200 步一次都没触发 PPO 裁剪**（clip_frac 全 0）；
 - 前后对比（同 prompt 同 seed，唯一变量是 LoRA 权重，8 prompt × 2 seed）：aesthetic **0.9351 → 0.9199（−0.0152）**，clipscore **0.2518 → 0.2696（+0.0177）**，逐 prompt 提升 **2/8**；
 - **人眼复核 8 张 contact sheet：6/8 明确改善**（伪影大幅减少、主体可辨识度提升），1 条略好，1 条变差——**与 aesthetic 下降方向相反**；
 - **为什么 reward 涨了 aesthetic 却降**：训练 reward 的全部涨幅来自 clipscore（`0.5×(−0.0152) + 0.5×(0.0177/0.35) = +0.0177`，与训练侧 +0.017 精确吻合）。aesthetic 的 `sharpness` 项用 Laplacian 方差，而 base 图的**横向拉丝伪影本身就是高频信号**，被误判为「锐利」，图变干净后反而掉分——与 §4.4「sharpness 会被噪声抬高」同一个坑，只是发生在在线场景；
 - 结论：**不是模型学会作弊，而是 reward 指标本身分不清「伪影」和「锐利」**。P4 证明弱 reward 会被过优化（离线），P6 进一步证明即使配了人眼验证，reward 也可能指错方向 → **在线 RL 必须每次都配人眼复核，不能只看 reward 曲线**；
-- 工程上踩了两个「静默失败」：① fp16 VAE 解码全 NaN → 图片全黑 → 4 张采样图逐像素相同 → 72 步全部空转（修复：`pipe.upcast_vae()`）；② PEFT 格式 adapter 被 diffusers 的 `load_lora_weights` 静默忽略 → 前后对比 delta 恒为 0（修复：`PeftModel.from_pretrained().merge_and_unload()` + 权重变化断言）。两者均已固化为代码断言。
+- 工程上踩了两个「静默失败」：① fp16 VAE 解码全 NaN → 图片全黑 → 4 张采样图逐像素相同 → 72 步全部空转（修复：`pipe.upcast_vae()`）；② PEFT 格式 adapter 被 diffusers 的 `load_lora_weights` 静默忽略 → 前后对比 delta 恒为 0（修复：`PeftModel.from_pretrained().merge_and_unload()` + 权重变化断言）。两者均已固化为代码断言；
+- 产物：`p6_grpo.json`（200 步逐 step history）、`p6_grpo_eval.json`（前后对比逐 prompt 明细）已入库；8 张 contact sheet（约 11MB，`.gitignore` 未入库）在本地 `results/reports/p6_grpo_eval/`，可用上节命令复现。
 
 ## 6. 复现
 
@@ -222,7 +223,7 @@ pip install -e ".[metrics]"          # 本地 CPU 指标（skimage/scipy/ffmpeg�
 python scripts/fetch_videofeedback_subset.py --n 60 --seed 42 --workers 8   # 旧 60 条子集
 python scripts/fetch_videofeedback_subset.py --n 200 --seed 7 --workers 8   # 扩样 186 条 → clips_all.jsonl 共 246 条
 python scripts/run_p1_report.py      # P1 批量报告（像素域；--vlm-semantic/--videoscore 需 GPU）
-# 246 条全量（GPU，支持断点续跑；本仓库已产出 p1_scores_all246.json，耗时 4841s）
+# 246 条全量（GPU，支持断点续跑；本仓库已产出 p1_scores_all246.json，耗时 4845s）
 HF_HUB_OFFLINE=1 VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct \
   ~/videoscore_env/bin/python scripts/run_p1_report.py \
   --manifest data/processed/clips_all.jsonl --out-json results/reports/p1_scores_all246.json \
@@ -245,15 +246,25 @@ python scripts/analyze_vlm_reward.py  # → results/reports/p4_vlm_reward.{md,js
 # P3 Track B（GPU，4-bit QLoRA）
 HF_HUB_OFFLINE=1 VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct \
   ~/videoscore_env/bin/python scripts/train_vlm_lora.py --max-pairs 1200 --epochs 1 --accum 4
+# Track B v2 加强版（7954 对 × 2 epoch，评估全候选）→ results/reports/reward_p3_lora_full.json
+HF_HUB_OFFLINE=1 VIDEOQC_VLM_MODEL=/model/ModelScope/Qwen/Qwen3-VL-4B-Instruct \
+  ~/videoscore_env/bin/python scripts/train_vlm_lora.py --max-pairs 0 --epochs 2 --lora-r 16 --accum 8 \
+  --eval-all-variants --ckpt-every 300 --out-json results/reports/reward_p3_lora_full.json
+# P6 mini GRPO（SDXL + UNet LoRA；200 步 ≈ 43 分钟）与前后对比 eval
+HF_HUB_OFFLINE=1 ~/videoscore_env/bin/python scripts/train_image_grpo.py \
+  --steps 200 --group-size 4 --resolution 512 --num-inference-steps 8 --lora-r 4 --reward combined
+HF_HUB_OFFLINE=1 ~/videoscore_env/bin/python scripts/eval_grpo_adapter.py \
+  --prompts data/processed/grpo_prompts.jsonl --num-prompts 8 --seeds-per-prompt 2 \
+  --out-dir results/reports/p6_grpo_eval
 python -m videoqc.serve.app --http 8080   # P5 HTTP 兼容服务
-python -m pytest tests/ -q           # 68 tests
+python -m pytest tests/ -q           # 125 collected（124 passed, 1 skipped；GPU 相关用例自动跳过）
 ```
 
 ## 7. 局限与下一步
 
 1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同）。已用 3080Ti 上 Qwen3-VL-4B 做第三方交叉验证（246 条，usable 一致率 0.756 / κ=0.218，`prompt_alignment` ρ=0.46），方向一致但尺度不同，因此**不能替代人工金标**，只适合做排序监督；
 2. **抽帧粒度**：每视频 4 帧，会漏掉帧间抖动/闪烁（`flicker` 仅标 1 条）；`text_rendering` 在 200px 拼图上多数不可读；
-3. **仍 pending 的项**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；10% 分层抽检清单 96 条待人工填写；
+3. **仍 pending 的项**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；10% 分层抽检 96 条已由本 agent 复核并出报告（一致率 0.656 / κ=−0.039，见 `p2_human_spotcheck_report.md`），但**仍非独立第二人**；
 4. **全量 3936 个候选已全部补上 VLM 分**（§5.3；早先只有 320 条候选的探索性子集见 §5.7）。变体侧的 `teacher_quality` 是 `原片 − penalty` 的**构造标签**，因此「变体评估」衡量的是「模型能否复原既有设计」，不是「发现新缺陷」；
 5. **变体侧缺 VideoScore 特征**：+vlm/+vs 的部分增益来自「是否为原片」的分布差异，已单独列「原片 AUC」并去掉 width/height 元信息（降质重编码会变分辨率）；
 6. **下一步**：扩到 500+ 条原片；给变体补 VideoScore；把 P6 的在线 reward 从「CLIP + 画质启发式」换成能识别伪影的版本（当前 aesthetic 把条纹伪影误判为锐利，见 §5.8），再把 reward 接入真实生成重试闭环。

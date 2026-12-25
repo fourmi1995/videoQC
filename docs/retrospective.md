@@ -205,7 +205,8 @@
 | 变体侧 VLM rubric | 3936 条（两路并行） | 约 5.5h | 7.2GB |
 | 补齐 6 条缺口 | 6 条 | VLM 2 条 + VS 4 条（首条 143.9s 含加载） | — |
 | Track B LoRA v1 | 1200 对 × 1 epoch | 2252s（38min） | 6.0GB |
-| Track B LoRA 加强版 | 7954 对 × 2 epoch | 见 §6（进行中） | 6.1GB |
+| Track B LoRA 加强版 | 7954 对 × 2 epoch | 训练 31171s（8.7h）+ 全候选评估 864s | 6.0GB |
+| P6 mini GRPO | 200 步 × G=4 × 512² × 8 步去噪 | 2593s（43min）+ 前后对比 eval 36s | 8.6GB（VAE upcast fp32） |
 
 ---
 
@@ -493,7 +494,7 @@ Make sure you have enough GPU RAM to fit the quantized model.
 
 | 指标 | Track B v2（QLoRA） | Track A（GBDT） | 差 |
 |---|---:|---:|---:|
-| test AUC（全候选） | 0.787 | **0.812** | −0.025 |
+| test AUC（全候选） | 0.787 | **0.811** | −0.024 |
 | test pairwise | 0.814 | **0.853** | −0.039 |
 | test_unseen AUC（全候选） | **0.824** | 0.805 | **+0.019** |
 | test_unseen pairwise | 0.794 | **0.845** | −0.051 |
@@ -509,7 +510,7 @@ Make sure you have enough GPU RAM to fit the quantized model.
 
 **1. 训练量提到 13× 后，AUC 能到多少？能否接近 GBDT 的 0.811？**
 
-能接近，但没有超过。同口径下 test 0.787 vs GBDT 0.812（差 0.025），**在 unseen 上还反超**（0.824 vs 0.805）。从 v1 的「远低于随机噪声带」到 v2 的「与 GBDT 同档」，说明训练量确实是 v1 的主要瓶颈——1200 对/1 epoch 严重欠拟合，7954 对/2 epoch 才把这个方法的真实水平显出来。
+能接近，但没有超过。同口径下 test 0.787 vs GBDT 0.811（差 0.024），**在 unseen 上还反超**（0.824 vs 0.805）。从 v1 的「远低于随机噪声带」到 v2 的「与 GBDT 同档」，说明训练量确实是 v1 的主要瓶颈——1200 对/1 epoch 严重欠拟合，7954 对/2 epoch 才把这个方法的真实水平显出来。
 
 **2. 全候选评估（含变体）后，pairwise 一致率与 GBDT 的 0.853 差多少？**
 
@@ -552,7 +553,7 @@ test 差 **0.039**（0.814 vs 0.853），unseen 差 **0.051**（0.794 vs 0.845�
 | 小样本完美指标是幻觉 | dev10 P/R/F1=1.0 → 全量 ρ=0.243 |
 | 手工指标方向必须逐个验证 | sharpness 与画质 ρ=−0.381（反向） |
 | 12GB 卡能跑通全链路 | VLM 4-bit + VideoScore 4-bit + QLoRA 均在 12GB 内完成 |
-| **端到端与特征融合各有主场** | 同分布 GBDT 0.812 > QLoRA 0.787；跨生成器 QLoRA 0.824 > GBDT 0.805 |
+| **端到端与特征融合各有主场** | 同分布 GBDT 0.811 > QLoRA 0.787；跨生成器 QLoRA 0.824 > GBDT 0.805 |
 | **评估范围换了，数字不可比** | Track B v1 只评 94 条原片（0.596），v2 评 1504 条全候选（0.787） |
 | **在线 RL 的 reward 会指错方向** | GRPO 人眼 6/8 改善，但 aesthetic 反降 0.0152（把伪影高频当锐利） |
 | **静默失败比崩溃更危险** | fp16 VAE 全 NaN、PEFT adapter 被忽略，两者都「看起来跑通了」 |

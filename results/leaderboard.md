@@ -1,6 +1,6 @@
 # VideoQC 开源评测模型榜单（Leaderboard）
 
-> 更新：2026-12-23　|　数据：VideoFeedback 子集（原片 246 条，`data/processed/clips_all.jsonl`，Apache-2.0）
+> 更新：2026-12-25　|　数据：VideoFeedback 子集（原片 246 条，`data/processed/clips_all.jsonl`，Apache-2.0）
 > 真值：VideoFeedback 自带 5 维人工评分 1–4 → `human_score_sum`（范围 7–20）；可用判定 = `human_score_sum > 10`
 > **注意各表样本量不同（VideoScore/P1 基线为旧 60 条，P3/P4 为扩样后 246 条），仅作项目内方向对照。** 所有数字可回溯到 `results/reports/*.json`。
 > **口径定义**：`Spearman ρ` / `AUC` / `pairwise 一致率` / `balanced accuracy` / `teacher_quality` / `usable` 等分数的计算方式与含义，见 [`docs/retrospective.md` §0 分数口径](../docs/retrospective.md)。
@@ -46,3 +46,4 @@
    python scripts/analyze_vlm_annotations.py  # VLM 标注一致率
    python scripts/calibration_pack_v1.py  # 榜单里的 VideoScore/P1 基线数字（旧 60 条子集）
    ```
+6. **本榜单不含 P6**：GRPO 是「改生成器」的在线 RL 实验（`p6_grpo*.json`），不是新的打分校准器，因此不进入排序榜；其结论见 [`docs/report.md`](../docs/report.md) §5.8 与 [`docs/retrospective.md`](../docs/retrospective.md) §8.4（人眼 6/8 改善但训练用 aesthetic 反降）。
