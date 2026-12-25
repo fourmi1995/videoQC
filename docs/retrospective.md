@@ -45,7 +45,7 @@
 | **P3** | Reward 模型（GBDT）+ 校准 + 消融 | 单指标不可靠（见 §5.2 的负相关），必须**多源特征融合**；校准是为了让 p_usable 能直接当阈值用 |
 | **P4** | Best-of-N + reward hacking 实验 | 光有 reward 不够，还要回答「用它选 N 个划不划算」「会不会被钻空子」——这是**决策价值**所在 |
 | **P5** | FastAPI / Gradio / 榜单 / 文档 | 工具要能被别人用，否则只是脚本集合 |
-| **P6**（可选） | 接入生成重试 / mini GRPO | 闭环验证：reward 能不能真的指导生成 |
+| **P6**（可选） | 图像端 mini GRPO（在线 RL） | 闭环验证：reward 能不能**反过来改生成器**，而不只是「生成后筛选」。见 §8 |
 
 ### 2.1 关键设计决策：为什么是「手工指标 + GBDT」而不是「端到端 VLM」
 
@@ -405,7 +405,79 @@ Make sure you have enough GPU RAM to fit the quantized model.
 
 ---
 
-## 8. 遗留与下一步
+## 8. P6 延伸：mini GRPO（在线强化学习）
+
+> 这是本项目**唯一的强化学习实验**。前文 P1–P4 都在「评估侧」（训练打分器），
+> P6 才第一次把 reward 用在「生成侧」（更新生成模型参数）。
+
+### 8.1 为什么之前没做、现在为什么要做
+
+P1–P4 做完后，两个前置条件才具备：
+
+1. **有了可靠的 reward**（GBDT test AUC 0.811）；
+2. **知道了 reward 会怎么坏**（P4 的 reward hacking：弱 reward top-1 2.561 → top-15 1.831）。
+
+但 Best-of-N 只是**筛选**——生成 16 个挑 1 个，生成器本身没变。真正的闭环是让 reward 反过来改生成器，也就是 RL。项目规划里 P6-3 一直标为「补 RLHF 理论环节」，现在补上。
+
+### 8.2 方案：简化版 GRPO
+
+选 GRPO 而不是 PPO/DPO 的原因：
+
+| 算法 | 是否适合本项目 |
+|---|---|
+| PPO | 需要 critic（价值网络），12GB 显存放不下「策略 + critic + reward」三件套 |
+| DPO | **离线**算法，只能学已有偏好对，不能探索新样本 |
+| **GRPO** | **无需 critic**——同一 prompt 采样一组 G 张，组内标准化当优势；显存只需策略模型 |
+
+实现（[scripts/train_image_grpo.py](scripts/train_image_grpo.py)）：
+
+1. 同一 prompt 采样 G=4 张图；
+2. 各自算 reward $r_i$，组内标准化得优势 $A_i = (r_i - \bar r)/(\sigma + \epsilon)$；
+3. PPO 裁剪目标 $\min(\rho A, \text{clip}(\rho, 1-\epsilon, 1+\epsilon) A)$，$\rho = \exp(\log\pi_\theta - \log\pi_{old})$；
+4. KL 正则 $\beta \cdot \text{KL}(\pi_\theta \| \pi_{ref})$ 抑制跑偏；
+5. **只训 UNet 的 LoRA（r=4）**，text encoder / VAE 冻结。
+
+### 8.3 一个必须披露的口径简化
+
+**在线 GRPO 用的 reward 不是 P3 的 GBDT**。原因是 GBDT 需要 62 维 P1 特征（含 CLIP embedding、VLM rubric、VideoScore），而在线采样每一步生成的新图**没有 P1 报告**，现算一遍的成本远超训练本身。
+
+因此在线 reward 用两个可即时计算的替代：
+
+- `clipscore`：CLIP 图文相似度（语义对齐）；
+- `aesthetic`：轻量画质启发式（Laplacian 清晰度 + 曝光合理度 − 噪声估计）；
+- `combined`（默认）：两者各 0.5 加权。
+
+**后果**：本实验只能回答「轻量可微 reward 能否驱动生成器」，**不能**直接等同于「P3 reward 的 RL 效果」。这是工程妥协，不是设计缺陷——在 12GB 单卡 + 无 reward server 的条件下，这是唯一可行的路径。
+
+### 8.4 状态
+
+| 项 | 状态 |
+|---|---|
+| 代码 | ✅ 已完成（[train_image_grpo.py](scripts/train_image_grpo.py)） |
+| 纯逻辑单测 | ✅ 20 例通过（`group_advantages` / `kl_penalty` / `ppo_clip_loss` / `aesthetic_reward`） |
+| prompt 池 | ✅ 16 条（从 246 条原片 prompt 抽样，`data/processed/grpo_prompts.jsonl`） |
+| GPU 实跑 | ⏸ **待 Track B LoRA 结束后执行**（当前显存被占 6.1GB，剩 6.1GB 不足以做扩散模型反传） |
+
+**实跑参数**：SDXL base + LoRA r=4、512×512、8 步去噪、G=4、200 步。
+
+**待补（实跑后填写）**：
+
+| 指标 | 值 |
+|---|---|
+| reward 前半程均值 | _待填_ |
+| reward 后半程均值 | _待填_ |
+| KL 均值 | _待填_ |
+| 裁剪比例均值 | _待填_ |
+| 人眼对照（reward 涨了质量涨没涨） | _待填_ |
+
+**要回答的问题**：
+1. reward 能否被稳定优化上去（曲线是否单调上升）？
+2. KL 是否被压住（若 KL 爆炸说明 lr 太大或 KL 系数太小）？
+3. **最关键**：reward 上升的同时，人眼看图质量是否也上升？如果 reward 涨但图变差，那就是**在线场景的 reward hacking**，与 P4 的离线结论形成闭环印证。
+
+---
+
+## 9. 遗留与下一步
 
 | 项 | 状态 | 说明 |
 |---|---|---|
@@ -413,5 +485,5 @@ Make sure you have enough GPU RAM to fit the quantized model.
 | VBench 扩样 | 仅 dev10（n=10） | 需扩到 60+ 才有对比价值 |
 | T5.1 OCR | 已实现，但样本仅 2 条 | 需专门收集含文字的视频子集 |
 | 无 prompt 样本口径 | 已披露未修复 | 2 条静止视频 `temporal_quality=5`，需引入「运动先验」 |
-| P6 闭环 | 未开始 | 接入生成重试 / 图像端 mini GRPO |
+| **P6 mini GRPO** | 代码就绪，**待 GPU 实跑** | 见 §8.4；需等 Track B 释放显存 |
 | 人工 pairwise 金标 | 未做 | 当前 teacher 为单标注者 VLM，κ=0.218 |

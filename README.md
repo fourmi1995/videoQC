@@ -2,7 +2,7 @@
 
 视频生成质量评分与偏好奖励模型工具（本地运行、低 API 成本）。
 
-> **当前状态：P0–P5 全链路跑通（2026-12-24 3080Ti 全量复跑）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate），**246 条原片已全部跑过 T3.2 rubric + VideoScore-v1.1**（VLM 成功 **246** / VS 成功 **246**，VideoScore vs 人工总分 ρ=**0.785**）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet）+ **Qwen3-VL-4B 第三方交叉验证**（246 条，usable 一致率 0.756 / κ=0.218）；P3 特征融合 GBDT reward（test AUC **0.812** / 未见生成器 **0.805**，pairwise **0.853 / 0.845**，VLM 特征已补齐到变体侧 3936/3936）+ Platt/isotonic 校准 + 双标签口径对照 + **Track B QLoRA**（Qwen3-VL-4B 4-bit，test AUC 0.596）；P4 Best-of-N（246×16 候选池，compute-optimal N≈4，N=16 reward 真实质量 **3.240**）+ reward hacking 实验 + **VLM-as-reward 负结果**（3936 候选全打分，ρ=0.183，N=16 质量 1.650 低于 random，证明单靠 VLM 打分失效）+ 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告。剩余：人工抽检 96 条、Gradio/FastAPI 实跑截图、P6 延伸。
+> **当前状态：P0–P5 全链路跑通（2026-12-24 3080Ti 全量复跑）**。P1 指标层（13 维 + Qwen3-VL + VideoScore gate），**246 条原片已全部跑过 T3.2 rubric + VideoScore-v1.1**（VLM 成功 **246** / VS 成功 **246**，VideoScore vs 人工总分 ρ=**0.785**）；P2 原片扩到 **246 条**、**3936 pointwise / 17622 pairwise**，**VLM teacher 全覆盖**（agent 逐张审阅 4 帧 contact sheet）+ **Qwen3-VL-4B 第三方交叉验证**（246 条，usable 一致率 0.756 / κ=0.218）；P3 特征融合 GBDT reward（test AUC **0.812** / 未见生成器 **0.805**，pairwise **0.853 / 0.845**，VLM 特征已补齐到变体侧 3936/3936）+ Platt/isotonic 校准 + 双标签口径对照 + **Track B QLoRA**（Qwen3-VL-4B 4-bit，test AUC 0.596）；P4 Best-of-N（246×16 候选池，compute-optimal N≈4，N=16 reward 真实质量 **3.240**）+ reward hacking 实验 + **VLM-as-reward 负结果**（3936 候选全打分，ρ=0.183，N=16 质量 1.650 低于 random，证明单靠 VLM 打分失效）+ 规则表；P5 HTTP 服务 + Gradio 脚手架 + 榜单 + 技术报告；**P6 图像端 mini GRPO 代码就绪**（简化 GRPO：无需 critic 的组内优势 + PPO 裁剪 + KL 正则，只训 SDXL UNet LoRA；20 例纯逻辑单测通过），待 Track B 释放显存后实跑。剩余：人工抽检 96 条、P6 实跑数据。
 
 ## 30 秒上手
 
@@ -279,6 +279,7 @@ videoqc/
 | P3 | Reward 模型（GBDT + 2B QLoRA）+ 校准 | ✅ 完成：**246 条原片 + 3936 候选 / 17622 偏好对**，GBDT test AUC **0.812** / unseen **0.805**、pairwise **0.853 / 0.845**、Platt/isotonic + ECE + 阈值；4 组消融 + logreg 对照；**双标签口径对照**（vlm vs human，见 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md) / [`reward_p3_human.md`](results/reports/reward_p3_human.md)）；**Track B**：Qwen3-VL-4B 4-bit QLoRA（pairwise Bradley-Terry），脚本 [`train_vlm_lora.py`](scripts/train_vlm_lora.py) |
 | P4 | Best-of-N + reward hacking 实验 | ✅ 完成：246 clip × 16 候选，N∈{1,2,4,8,16} × 5 策略（random/clip_i/reward/reward_pixel/oracle）；compute-optimal N≈4；弱 reward 过优化拐点；**human 口径下候选池无区分度（反证 VLM 标签必要性）**；规则表 [`docs/bon_rules.md`](docs/bon_rules.md)；报告 [`bon_vlm.md`](results/reports/bon_vlm.md) + 图 |
 | P5 | FastAPI/Gradio + 榜单 + 报告 | 🟡 完成：`serve/app.py`（FastAPI + 标准库兼容，/health、/v1/score、/v1/score/batch）、`gradio_app.py`、[`leaderboard.md`](results/leaderboard.md)、[`docs/report.md`](docs/report.md)；本机无 fastapi/gradio，仅用单测冒烟标准库 HTTP 服务 |
+| P6 | 图像端 mini GRPO（在线 RL） | 🟡 代码就绪：简化 GRPO（组内优势 + PPO 裁剪 + KL 正则，无需 critic），只训 SDXL UNet LoRA；[`train_image_grpo.py`](scripts/train_image_grpo.py)、20 例纯逻辑单测；**待 GPU 实跑**（见 [`retrospective.md`](docs/retrospective.md) §8） |
 
 ## 数据来源与许可
 
