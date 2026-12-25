@@ -25,6 +25,13 @@ reward 来源：`videoqc/reward/gbdt.py` 的 P3 GBDT（62 维特征）。
   SDXL UNet fp16 + LoRA r=4 + 梯度检查点 + 512×512 + batch=1（G 张串行前向）
   约 9–10GB；`--resolution 384` 可再降约 1.5GB。
 
+实现要点（两处必须遵守，否则实验无效）：
+  1. log-prob 复用**采样终态 latent**，不把 PIL 图重新过 VAE。SDXL fp16 VAE 编码实测全 NaN；
+  2. 新旧策略必须看**同一批** (noisy_latent, noise, t) 探针。若每次重新抽噪声，
+     PPO 比值就是纯噪声，训练等于随机游走。
+  KL 用参考策略（初始 LoRA 权重）算，并以 exp(Δ)−Δ−1 形式反传；克隆整个 UNet
+  state_dict 会直接 OOM，只克隆可训练 LoRA 参数。
+
 用法（GPU 机器，需 diffusers）：
   HF_HUB_OFFLINE=1 python scripts/train_image_grpo.py \
     --model /model/ModelScope/stabilityai/stable-diffusion-xl-base-1.0 \
@@ -35,6 +42,7 @@ reward 来源：`videoqc/reward/gbdt.py` 的 P3 GBDT（62 维特征）。
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import random
@@ -188,8 +196,11 @@ def main() -> int:
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--clip-eps", type=float, default=0.2)
     ap.add_argument("--kl-coef", type=float, default=0.05)
+    ap.add_argument("--probe-timestep", type=int, default=400,
+                    help="log-prob 探针用的加噪步（固定值，保证新旧策略看同一批样本）")
     ap.add_argument("--reward", default="combined", choices=["aesthetic", "clipscore", "combined"])
-    ap.add_argument("--clip-model", default="/root/.cache/huggingface/models/openai/clip-vit-base-patch32")
+    ap.add_argument("--clip-model", default="openai/clip-vit-base-patch32",
+                    help="HF repo id 或本地目录；远程实测走 hub 缓存")
     ap.add_argument("--out", default="results/models/sdxl_grpo_p6")
     ap.add_argument("--out-json", default="results/reports/p6_grpo.json")
     ap.add_argument("--save-every", type=int, default=50)
@@ -254,8 +265,27 @@ def main() -> int:
     print(f"[grpo] LoRA 可训练参数 {n_train/1e6:.2f}M", flush=True)
     opt = torch.optim.AdamW(trainable, lr=args.lr)
 
-    # 参考策略（KL 用）：初始 LoRA 权重的冻结副本
-    ref_state = {k: v.detach().clone() for k, v in pipe.unet.state_dict().items()}
+    # prompt 嵌入预计算 + 释放 text encoder（在加载 CLIP 之前做，避免显存峰值叠加）
+    prompt_cache: dict[str, tuple[Any, Any, Any, Any]] = {}
+
+    def encode_all_prompts() -> None:
+        with torch.no_grad():
+            for p in prompts:
+                pe, ne, pooled, npooled = pipe.encode_prompt(
+                    p, device=device, num_images_per_prompt=1,
+                    do_classifier_free_guidance=True,
+                    negative_prompt="",
+                )
+                prompt_cache[p] = (pe.detach(), ne.detach(), pooled.detach(), npooled.detach())
+        pipe.text_encoder = None
+        pipe.text_encoder_2 = None
+        pipe.tokenizer = None
+        pipe.tokenizer_2 = None
+        torch.cuda.empty_cache()
+        print(f"[grpo] prompt 嵌入已缓存 {len(prompt_cache)} 条，text encoder 已释放；"
+              f"显存 {torch.cuda.memory_allocated()/2**20:.0f}MiB", flush=True)
+
+    encode_all_prompts()
 
     # CLIP（clipscore reward）
     clip_model = clip_proc = None
@@ -282,93 +312,131 @@ def main() -> int:
             return cs_norm
         return [round(0.5 * a + 0.5 * c, 6) for a, c in zip(aes, cs_norm)]
 
+    # prompt 嵌入缓存：16 条 prompt 反复用，预先算完全部嵌入后即可释放 text encoder
+    # （SDXL 双 text encoder 约 1.6GB，释放后给 UNet 留出显存）
     def sample_group(prompt: str):
-        """同一 prompt 采样 G 张图（固定初始噪声，便于比较）。"""
+        """同一 prompt 采样 G 张图；返回 (终态 latent, PIL 图)。
+
+        直接取 output_type="latent" 的采样终态 latent 供 log-prob 复用。
+        不能把 PIL 图重新喂回 VAE 编码：SDXL fp16 VAE 编码实测输出全 NaN（已在本机验证），
+        而 fp32 编码又要多一份 VAE 显存；复用 latent 既避免 NaN 也省算力。
+        """
+        pe, ne, pooled, npooled = prompt_cache[prompt]
         g = torch.Generator(device=device).manual_seed(random.randint(0, 2**31 - 1))
-        imgs = []
+        latents, images = [], []
         for _ in range(args.group_size):
-            out = pipe(
-                prompt=prompt,
-                num_inference_steps=args.num_inference_steps,
-                guidance_scale=args.guidance,
-                height=args.resolution,
-                width=args.resolution,
-                generator=g,
-                output_type="pil",
-            )
-            imgs.append(out.images[0])
-        return imgs
+            with torch.no_grad():
+                out = pipe(
+                    prompt_embeds=pe,
+                    negative_prompt_embeds=ne,
+                    pooled_prompt_embeds=pooled,
+                    negative_pooled_prompt_embeds=npooled,
+                    num_inference_steps=args.num_inference_steps,
+                    guidance_scale=args.guidance,
+                    height=args.resolution,
+                    width=args.resolution,
+                    generator=g,
+                    output_type="latent",
+                )
+                lat = out.images
+                dec = pipe.vae.decode(
+                    lat.to(pipe.vae.dtype) / pipe.vae.config.scaling_factor, return_dict=False
+                )[0]
+            images.append(pipe.image_processor.postprocess(dec, output_type="pil")[0])
+            latents.append(lat.detach())
+        return latents, images
 
-    def logprob_of(images, prompt: str) -> Any:
-        """近似策略对数概率：对每张图加噪后用 UNet 预测噪声的负 MSE（越大越像当前策略）。"""
-        import numpy as np
-        from PIL import Image
+    def make_probes(latents):
+        """为每张图固定 (noisy_latent, noise, t)。
 
-        lps = []
-        for im in images:
-            arr = torch.from_numpy(np.asarray(im, dtype=np.float32) / 127.5 - 1.0)
-            x = arr.permute(2, 0, 1).unsqueeze(0).to(device, dtype=pipe.unet.dtype)
-            lat = pipe.vae.encode(x).latent_dist.sample() * pipe.vae.config.scaling_factor
+        新旧策略必须看**同一批**三元组，否则 PPO 比值是纯噪声——
+        原实现每次调用都重新 sample latent / 抽 noise，等于在比较两个不同样本。
+        """
+        probes = []
+        for lat in latents:
             noise = torch.randn_like(lat)
-            t = torch.tensor([400], device=device, dtype=torch.long)
-            noisy = pipe.scheduler.add_noise(lat, noise, t)
-            enc = pipe.encode_prompt(prompt, device=device, num_images_per_prompt=1)
-            prompt_embeds, neg_embeds, pooled, neg_pooled = enc[0], enc[1], enc[2], enc[3]
-            pred = pipe.unet(noisy, t, encoder_hidden_states=prompt_embeds,
-                             added_cond_kwargs={"text_embeds": pooled, "time_ids": _time_ids(args, device)}).sample
-            mse = float(((pred.float() - noise.float()) ** 2).mean())
-            lps.append(-mse)
-        return lps
+            t = torch.tensor([args.probe_timestep], device=device, dtype=torch.long)
+            noisy = pipe.scheduler.add_noise(lat.float(), noise.float(), t).to(pipe.unet.dtype)
+            probes.append((noisy, noise.to(pipe.unet.dtype), t))
+        return probes
 
-    def _time_ids(a, dev):
-        import torch as _t
+    def logprob_of(probes, prompt: str, grad: bool):
+        """近似策略对数概率：加噪后用 UNet 预测噪声的负 MSE（越大越像当前策略）。"""
+        prompt_embeds, _, pooled, _ = prompt_cache[prompt]
+        time_ids = torch.tensor(
+            [[args.resolution, args.resolution, 0, 0, args.resolution, args.resolution]],
+            device=device, dtype=prompt_embeds.dtype,
+        )
+        out = []
+        with torch.enable_grad() if grad else torch.no_grad():
+            for noisy, noise, t in probes:
+                pred = pipe.unet(
+                    noisy, t,
+                    encoder_hidden_states=prompt_embeds,
+                    added_cond_kwargs={"text_embeds": pooled, "time_ids": time_ids},
+                ).sample
+                out.append(-((pred.float() - noise.float()) ** 2).mean())
+        return out
 
-        return _t.tensor([[a.resolution, a.resolution, 0, 0, a.resolution, a.resolution]], device=dev)
+    # 参考策略（KL 用）：初始 LoRA 权重。只克隆可训练参数（几 MB），
+    # 不能克隆整个 UNet state_dict（SDXL UNet fp16 约 5GB，直接 OOM）。
+    init_params = [p.detach().clone() for p in trainable]
+
+    @contextlib.contextmanager
+    def ref_policy():
+        """临时把 LoRA 权重换回初始值，用于算参考策略的 log-prob。"""
+        saved = [p.detach().clone() for p in trainable]
+        with torch.no_grad():
+            for p, p0 in zip(trainable, init_params):
+                p.copy_(p0)
+        try:
+            yield
+        finally:
+            with torch.no_grad():
+                for p, s in zip(trainable, saved):
+                    p.copy_(s)
 
     # ---- 训练循环 ----
     history: list[dict] = []
     t0 = time.time()
     for step in range(1, args.steps + 1):
         prompt = prompts[(step - 1) % len(prompts)]
-        imgs = sample_group(prompt)
+        latents, imgs = sample_group(prompt)
         rewards = compute_reward(imgs, prompt)
         advs = group_advantages(rewards)
         if all(abs(a) < 1e-9 for a in advs):
             print(f"[grpo] step{step} 组内 reward 全等，跳过", flush=True)
             continue
 
-        # 旧策略对数概率（当前参数、无梯度）
+        probes = make_probes(latents)
+        # 旧策略 / 参考策略的 log-prob（同一批探针，无梯度）
         with torch.no_grad():
-            lp_old = logprob_of(imgs, prompt)
+            lp_old = [float(v) for v in logprob_of(probes, prompt, grad=False)]
+        with ref_policy():
+            with torch.no_grad():
+                lp_ref = [float(v) for v in logprob_of(probes, prompt, grad=False)]
         # 新策略（带梯度）
-        lp_new_t = []
-        for i, im in enumerate(imgs):
-            import numpy as np
-
-            arr = torch.from_numpy(np.asarray(im, dtype=np.float32) / 127.5 - 1.0)
-            x = arr.permute(2, 0, 1).unsqueeze(0).to(device, dtype=pipe.unet.dtype)
-            lat = pipe.vae.encode(x).latent_dist.sample() * pipe.vae.config.scaling_factor
-            noise = torch.randn_like(lat)
-            t = torch.tensor([400], device=device, dtype=torch.long)
-            noisy = pipe.scheduler.add_noise(lat, noise, t)
-            enc = pipe.encode_prompt(prompt, device=device, num_images_per_prompt=1)
-            prompt_embeds, pooled = enc[0], enc[2]
-            pred = pipe.unet(noisy, t, encoder_hidden_states=prompt_embeds,
-                             added_cond_kwargs={"text_embeds": pooled, "time_ids": _time_ids(args, device)}).sample
-            mse = ((pred.float() - noise.float()) ** 2).mean()
-            lp_new_t.append(-mse)
-
-        # PPO 裁剪 + KL
+        lp_new_t = logprob_of(probes, prompt, grad=True)
         lp_new = [float(v) for v in lp_new_t]
+
+        # 诊断指标（不可反传的 python 数值）
         loss_val, clip_frac = ppo_clip_loss(lp_new, lp_old, advs, args.clip_eps)
-        kl = kl_penalty(lp_new, lp_old)
-        # 用 autograd 构造可反传的 loss：以 lp_new_t 为叶子
-        loss = torch.zeros((), device=device, dtype=torch.float32)
-        for lp, lp_o, adv in zip(lp_new_t, lp_old, advs):
-            ratio = torch.exp(torch.clamp(lp.float() - lp_o, -20, 20))
-            clipped = torch.clamp(ratio, 1 - args.clip_eps, 1 + args.clip_eps)
-            loss = loss + (-torch.min(ratio * adv, clipped * adv)) / len(lp_new_t)
-        loss = loss + args.kl_coef * abs(kl)
+        kl_to_old = kl_penalty(lp_new, lp_old)
+        kl_to_ref = kl_penalty(lp_new, lp_ref)
+
+        # 可反传目标：PPO 裁剪 + KL(π_new || π_ref)
+        adv_t = torch.tensor(advs, device=device, dtype=torch.float32)
+        lp_old_t = torch.tensor(lp_old, device=device, dtype=torch.float32)
+        lp_ref_t = torch.tensor(lp_ref, device=device, dtype=torch.float32)
+        lp_new_cat = torch.stack([v.float() for v in lp_new_t])
+        ratio = torch.exp(torch.clamp(lp_new_cat - lp_old_t, -20, 20))
+        clipped = torch.clamp(ratio, 1 - args.clip_eps, 1 + args.clip_eps)
+        pg_loss = -torch.min(ratio * adv_t, clipped * adv_t).mean()
+        # KL 用「比值型」估计：exp(lp_ref - lp_new) - (lp_ref - lp_new) - 1，恒非负且可反传
+        log_r = lp_ref_t - lp_new_cat
+        kl_t = torch.exp(log_r) - log_r - 1.0
+        loss = pg_loss + args.kl_coef * kl_t.mean()
+
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(trainable, 1.0)
@@ -382,14 +450,15 @@ def main() -> int:
             "reward_max": round(max(rewards), 6),
             "adv_std": round((sum(a * a for a in advs) / len(advs)) ** 0.5, 6),
             "loss": round(loss_val, 6),
-            "kl": round(kl, 6),
+            "kl": round(kl_to_old, 6),
+            "kl_ref": round(kl_to_ref, 6),
             "clip_frac": round(clip_frac, 4),
             "elapsed_s": round(time.time() - t0, 1),
         }
         history.append(rec)
         if step % 10 == 0:
             print(f"[grpo] step{step}/{args.steps} r={rec['reward_mean']:.3f} "
-                  f"loss={rec['loss']:.4f} kl={rec['kl']:.4f} clip={rec['clip_frac']:.2f} "
+                  f"loss={rec['loss']:.4f} kl_ref={rec['kl_ref']:.4f} clip={rec['clip_frac']:.2f} "
                   f"{rec['elapsed_s']:.0f}s", flush=True)
         if args.save_every and step % args.save_every == 0:
             ck = ROOT / args.out / f"step{step}"
@@ -417,6 +486,7 @@ def main() -> int:
             "num_inference_steps": args.num_inference_steps, "guidance": args.guidance,
             "lora_r": args.lora_r, "lr": args.lr, "clip_eps": args.clip_eps,
             "kl_coef": args.kl_coef, "reward": args.reward, "n_prompts": len(prompts),
+            "probe_timestep": args.probe_timestep,
         },
         "n_steps_done": len(history),
         "elapsed_s": round(time.time() - t0, 1),
@@ -426,6 +496,7 @@ def main() -> int:
             "best": max((h["reward_max"] for h in history), default=None),
         },
         "kl_mean": _mean([h["kl"] for h in history]),
+        "kl_ref_mean": _mean([h["kl_ref"] for h in history]),
         "clip_frac_mean": _mean([h["clip_frac"] for h in history]),
         "history": history,
         "notes": [
