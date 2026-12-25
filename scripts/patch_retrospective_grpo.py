@@ -47,9 +47,14 @@ def main() -> int:
     human = "—"
     if e:
         da = (e.get("after_aesthetic_mean") or 0) - (e.get("base_aesthetic_mean") or 0)
+        dc = (e.get("after_clipscore_mean") or 0) - (e.get("base_clipscore_mean") or 0)
         n_better = e.get("n_prompts_aesthetic_improved")
         n_tot = e.get("n_prompts")
-        human = f"aesthetic {da:+.4f}，{n_better}/{n_tot} 条 prompt 提升（需人眼复核 contact sheet）"
+        human = (
+            f"aesthetic {da:+.4f}、clipscore {dc:+.4f}，"
+            f"{n_better}/{n_tot} 条 prompt 提升"
+            f"（需人眼复核 contact sheet，目录 results/reports/p6_grpo_eval/）"
+        )
 
     rows = [
         ("reward 前半程均值", _fmt(first)),

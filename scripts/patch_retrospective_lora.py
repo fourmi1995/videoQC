@@ -77,6 +77,14 @@ def main() -> int:
     )
     eval_line = f"| 评估范围 | test + test_unseen 共 **{new.get('n_scored')} 条候选**（含变体） |"
 
+    elapsed = new.get("elapsed_s") or new.get("train_seconds")
+    gpu = new.get("gpu_mem_mb") or new.get("peak_mem_mb")
+    time_line = (
+        f"| 耗时 / 显存 | {int(elapsed) / 3600:.1f}h / {gpu:.1f}GB |"
+        if elapsed and gpu
+        else "| 耗时 / 显存 | 见 `reward_p3_lora_full.json` 训练日志 |"
+    )
+
     def _delta(a, b) -> str:
         if a is None or b is None:
             return "—"
@@ -112,7 +120,7 @@ def main() -> int:
     seg = re.sub(r"\| 训练量 \|[^\n]*", train_line, seg, count=1)
     seg = re.sub(r"\| 评估范围 \|[^\n]*", eval_line, seg, count=1)
     seg = re.sub(r"\| 进度 \|[^\n]*", "| 进度 | **已完成** |", seg, count=1)
-    seg = re.sub(r"\| 预计耗时 \|[^\n]*", "| 实际耗时 | 见 `reward_p3_lora_full.json` 训练日志 |", seg, count=1)
+    seg = re.sub(r"\| 预计耗时 \|[^\n]*", time_line, seg, count=1)
 
     # 替换待填表格：从「| 指标 |」到表格结束
     tbl_start = seg.find("| 指标 |")
@@ -123,6 +131,37 @@ def main() -> int:
         seg = seg[:tbl_start] + table + seg[tbl_end:]
 
     text = text[:start] + seg + text[end:]
+
+    # 同步 results/leaderboard.md 的 Track B 行
+    lb = ROOT / "results" / "leaderboard.md"
+    if lb.exists():
+        lb_text = lb.read_text(encoding="utf-8")
+        # 「|」是单行表格行内列分隔符（写成 chr 避免与脚本自身行混淆）
+        pipe = chr(124)
+        new_row = (
+            f"{pipe} Qwen3-VL-4B + QLoRA r={cfg.get('lora_r')}（Track B **加强版**） {pipe} "
+            f"小 VLM 偏好微调 {pipe} test+unseen 候选 {new.get('n_scored')} {pipe} 1–5 期望分 {pipe} "
+            f"test AUC **{_fmt(rows['test_auc'][1])}** / unseen **{_fmt(rows['unseen_auc'][1])}**；"
+            f"pairwise {_fmt(rows['test_pw'][1])} / {_fmt(rows['unseen_pw'][1])} {pipe} — {pipe} "
+            f"{cfg.get('max_pairs')} 对 × {cfg.get('epochs')} epoch；"
+            f"[`reward_p3_lora_full.json`](reports/reward_p3_lora_full.json) {pipe}"
+        )
+        lines = lb_text.split("\n")
+        hit = None
+        for i, ln in enumerate(lines):
+            if "Track B" in ln and "加强版" in ln:
+                hit = i
+                break
+        if hit is not None:
+            lines[hit] = new_row
+        else:
+            for i, ln in enumerate(lines):
+                if "Track B" in ln and "QLoRA" in ln:
+                    lines.insert(i + 1, new_row)
+                    break
+        lb.write_text("\n".join(lines), encoding="utf-8")
+        print(f"[patch] 已更新 {lb}")
+
     DOC.write_text(text, encoding="utf-8")
     print(f"[patch] 已更新 {DOC}")
     return 0
