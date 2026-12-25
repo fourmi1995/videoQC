@@ -5,7 +5,7 @@
 
 ## 1. 一句话结论
 
-VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.756 / κ=0.218）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.811** / 未见生成器 **0.805**，pairwise 一致率 **0.853 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.576，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA 两版：v1 test AUC 0.596 仅评原片；v2 加强版 test 0.787 / unseen 0.824，**跨生成器上反超 GBDT 的 0.805**）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表，并在全量 3936 个候选上证明「VLM 单打分当 reward 会失效」（ρ=0.183，N=16 时质量 1.650 低于随机 1.793）；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
+VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.756 / κ=0.218）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.811** / 未见生成器 **0.805**，pairwise 一致率 **0.853 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.576，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA 两版：v1 test AUC 0.596 仅评原片；v2 加强版 test 0.787 / unseen 0.824，**跨生成器上反超 GBDT 的 0.805**）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表，并在全量 3936 个候选上证明「VLM 单打分当 reward 会失效」（ρ=0.183，N=16 时质量 1.650 低于随机 1.793）；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡；P6 跑通图像端 mini GRPO（SDXL + LoRA r=4、200 步），人眼 6/8 改善但训练用的 aesthetic 指标反降，暴露「reward 自身指错方向」这一新型失效。
 
 > 文中所有分数（AUC / pairwise / ρ / κ / ECE / usable_rate / oracle 等）的名称、计算方式与含义，统一见 [`retrospective.md` §0 分数口径](retrospective.md#0-分数口径名字怎么算什么意义)。
 
@@ -203,6 +203,16 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 > 这解释了为什么必须做两件事：① teacher 用 agent 逐帧审阅（会看画面细节与伪影，而非只判语义）；② reward 用多源特征融合（像素域 T1/T4/T6 对降质敏感，VLM/CLIP 补语义）。单靠 VLM 打分做 BoN 会在「画面糊/噪点/卡帧」这类主流失败模式上完全失效。
 
+### 5.8 P6 mini GRPO（在线 RL，`results/reports/p6_grpo*.json`）
+
+- 配置：SDXL base + UNet LoRA r=4（to_q/k/v/to_out.0），text encoder/VAE 冻结 + gradient checkpointing；**200 步、G=4、512×512、8 步去噪、guidance 5.0**，lr=1e-4，clip_eps=0.2，kl_coef=0.05；reward = `0.5·aesthetic + 0.5·clip_norm`；耗时 **2593s（43 分钟）**，显存 8.6GB；
+- 训练曲线：reward 前半程 **0.6200** → 后半程 **0.6370**（+0.017），最高单步 0.8408；`kl_ref` 均值 **−0.0300**，**200 步一次都没触发 PPO 裁剪**（clip_frac 全 0）；
+- 前后对比（同 prompt 同 seed，唯一变量是 LoRA 权重，8 prompt × 2 seed）：aesthetic **0.9351 → 0.9199（−0.0152）**，clipscore **0.2518 → 0.2696（+0.0177）**，逐 prompt 提升 **2/8**；
+- **人眼复核 8 张 contact sheet：6/8 明确改善**（伪影大幅减少、主体可辨识度提升），1 条略好，1 条变差——**与 aesthetic 下降方向相反**；
+- **为什么 reward 涨了 aesthetic 却降**：训练 reward 的全部涨幅来自 clipscore（`0.5×(−0.0152) + 0.5×(0.0177/0.35) = +0.0177`，与训练侧 +0.017 精确吻合）。aesthetic 的 `sharpness` 项用 Laplacian 方差，而 base 图的**横向拉丝伪影本身就是高频信号**，被误判为「锐利」，图变干净后反而掉分——与 §4.4「sharpness 会被噪声抬高」同一个坑，只是发生在在线场景；
+- 结论：**不是模型学会作弊，而是 reward 指标本身分不清「伪影」和「锐利」**。P4 证明弱 reward 会被过优化（离线），P6 进一步证明即使配了人眼验证，reward 也可能指错方向 → **在线 RL 必须每次都配人眼复核，不能只看 reward 曲线**；
+- 工程上踩了两个「静默失败」：① fp16 VAE 解码全 NaN → 图片全黑 → 4 张采样图逐像素相同 → 72 步全部空转（修复：`pipe.upcast_vae()`）；② PEFT 格式 adapter 被 diffusers 的 `load_lora_weights` 静默忽略 → 前后对比 delta 恒为 0（修复：`PeftModel.from_pretrained().merge_and_unload()` + 权重变化断言）。两者均已固化为代码断言。
+
 ## 6. 复现
 
 ```bash
@@ -246,4 +256,4 @@ python -m pytest tests/ -q           # 68 tests
 3. **仍 pending 的项**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；10% 分层抽检清单 96 条待人工填写；
 4. **全量 3936 个候选已全部补上 VLM 分**（§5.3；早先只有 320 条候选的探索性子集见 §5.7）。变体侧的 `teacher_quality` 是 `原片 − penalty` 的**构造标签**，因此「变体评估」衡量的是「模型能否复原既有设计」，不是「发现新缺陷」；
 5. **变体侧缺 VideoScore 特征**：+vlm/+vs 的部分增益来自「是否为原片」的分布差异，已单独列「原片 AUC」并去掉 width/height 元信息（降质重编码会变分辨率）；
-6. **下一步**：扩到 500+ 条原片；给变体补 VideoScore；把 reward 接入真实生成重试闭环（P6）。
+6. **下一步**：扩到 500+ 条原片；给变体补 VideoScore；把 P6 的在线 reward 从「CLIP + 画质启发式」换成能识别伪影的版本（当前 aesthetic 把条纹伪影误判为锐利，见 §5.8），再把 reward 接入真实生成重试闭环。

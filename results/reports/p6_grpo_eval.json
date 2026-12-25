@@ -1,0 +1,292 @@
+{
+  "generated_at": "2026-12-25 07:41:28",
+  "track": "P6-3 GRPO 前后对比",
+  "adapter": "results/models/sdxl_grpo_p6",
+  "config": {
+    "num_prompts": 8,
+    "seeds_per_prompt": 2,
+    "resolution": 512,
+    "num_inference_steps": 8,
+    "guidance": 5.0,
+    "same_seed": true
+  },
+  "base_aesthetic_mean": 0.935067,
+  "after_aesthetic_mean": 0.919874,
+  "base_clipscore_mean": 0.251822,
+  "after_clipscore_mean": 0.269559,
+  "n_prompts_aesthetic_improved": 2,
+  "n_prompts": 8,
+  "elapsed_s": 36.2,
+  "contact_sheet_dir": "results/reports/p6_grpo_eval",
+  "records": [
+    {
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "seeds": [
+        1000,
+        1001
+      ],
+      "base": {
+        "aesthetic_mean": 0.937153,
+        "aesthetic": [
+          0.932142,
+          0.942165
+        ],
+        "clipscore_mean": 0.299237,
+        "clipscore": [
+          0.288505,
+          0.309969
+        ]
+      },
+      "after": {
+        "aesthetic_mean": 0.923292,
+        "aesthetic": [
+          0.94286,
+          0.903723
+        ],
+        "clipscore_mean": 0.282992,
+        "clipscore": [
+          0.277545,
+          0.288439
+        ]
+      },
+      "delta_aesthetic": -0.013861,
+      "delta_clipscore": -0.016245
+    },
+    {
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "seeds": [
+        1100,
+        1101
+      ],
+      "base": {
+        "aesthetic_mean": 0.973185,
+        "aesthetic": [
+          0.984957,
+          0.961412
+        ],
+        "clipscore_mean": 0.179188,
+        "clipscore": [
+          0.164939,
+          0.193436
+        ]
+      },
+      "after": {
+        "aesthetic_mean": 0.967426,
+        "aesthetic": [
+          0.979756,
+          0.955096
+        ],
+        "clipscore_mean": 0.205427,
+        "clipscore": [
+          0.230495,
+          0.180359
+        ]
+      },
+      "delta_aesthetic": -0.005759,
+      "delta_clipscore": 0.026239
+    },
+    {
+      "prompt": "police officers dancing in the street",
+      "seeds": [
+        1200,
+        1201
+      ],
+      "base": {
+        "aesthetic_mean": 0.9102,
+        "aesthetic": [
+          0.967545,
+          0.852854
+        ],
+        "clipscore_mean": 0.230044,
+        "clipscore": [
+          0.198918,
+          0.26117
+        ]
+      },
+      "after": {
+        "aesthetic_mean": 0.922418,
+        "aesthetic": [
+          0.941682,
+          0.903153
+        ],
+        "clipscore_mean": 0.276619,
+        "clipscore": [
+          0.278431,
+          0.274808
+        ]
+      },
+      "delta_aesthetic": 0.012218,
+      "delta_clipscore": 0.046575
+    },
+    {
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "seeds": [
+        1300,
+        1301
+      ],
+      "base": {
+        "aesthetic_mean": 0.957947,
+        "aesthetic": [
+          0.975644,
+          0.940251
+        ],
+        "clipscore_mean": 0.291046,
+        "clipscore": [
+          0.310477,
+          0.271615
+        ]
+      },
+      "after": {
+        "aesthetic_mean": 0.937855,
+        "aesthetic": [
+          0.965888,
+          0.909821
+        ],
+        "clipscore_mean": 0.315184,
+        "clipscore": [
+          0.297845,
+          0.332524
+        ]
+      },
+      "delta_aesthetic": -0.020092,
+      "delta_clipscore": 0.024138
+    },
+    {
+      "prompt": "Before my bed a pool of night.",
+      "seeds": [
+        1400,
+        1401
+      ],
+      "base": {
+        "aesthetic_mean": 0.960181,
+        "aesthetic": [
+          0.959198,
+          0.961164
+        ],
+        "clipscore_mean": 0.204011,
+        "clipscore": [
+          0.215006,
+          0.193015
+        ]
+      },
+      "after": {
+        "aesthetic_mean": 0.945985,
+        "aesthetic": [
+          0.948739,
+          0.943231
+        ],
+        "clipscore_mean": 0.222842,
+        "clipscore": [
+          0.224954,
+          0.22073
+        ]
+      },
+      "delta_aesthetic": -0.014196,
+      "delta_clipscore": 0.018831
+    },
+    {
+      "prompt": "anime stars spreading across the universe timelapse",
+      "seeds": [
+        1500,
+        1501
+      ],
+      "base": {
+        "aesthetic_mean": 0.922956,
+        "aesthetic": [
+          0.951784,
+          0.894128
+        ],
+        "clipscore_mean": 0.249599,
+        "clipscore": [
+          0.283172,
+          0.216025
+        ]
+      },
+      "after": {
+        "aesthetic_mean": 0.930353,
+        "aesthetic": [
+          0.968692,
+          0.892014
+        ],
+        "clipscore_mean": 0.266167,
+        "clipscore": [
+          0.277445,
+          0.254889
+        ]
+      },
+      "delta_aesthetic": 0.007397,
+      "delta_clipscore": 0.016568
+    },
+    {
+      "prompt": "a roller skate in the street",
+      "seeds": [
+        1600,
+        1601
+      ],
+      "base": {
+        "aesthetic_mean": 0.936911,
+        "aesthetic": [
+          0.906186,
+          0.967636
+        ],
+        "clipscore_mean": 0.236183,
+        "clipscore": [
+          0.273322,
+          0.199044
+        ]
+      },
+      "after": {
+        "aesthetic_mean": 0.881104,
+        "aesthetic": [
+          0.88529,
+          0.876919
+        ],
+        "clipscore_mean": 0.248746,
+        "clipscore": [
+          0.300219,
+          0.197274
+        ]
+      },
+      "delta_aesthetic": -0.055807,
+      "delta_clipscore": 0.012563
+    },
+    {
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "seeds": [
+        1700,
+        1701
+      ],
+      "base": {
+        "aesthetic_mean": 0.882005,
+        "aesthetic": [
+          0.861332,
+          0.902679
+        ],
+        "clipscore_mean": 0.325269,
+        "clipscore": [
+          0.338498,
+          0.31204
+        ]
+      },
+      "after": {
+        "aesthetic_mean": 0.850561,
+        "aesthetic": [
+          0.837092,
+          0.86403
+        ],
+        "clipscore_mean": 0.338495,
+        "clipscore": [
+          0.347852,
+          0.329138
+        ]
+      },
+      "delta_aesthetic": -0.031444,
+      "delta_clipscore": 0.013226
+    }
+  ],
+  "notes": [
+    "同 prompt 同 seed，唯一变量是 LoRA 权重，因此差异可归因于 GRPO 训练；",
+    "reward 涨而 aesthetic/clipscore 不涨（甚至下降）即为在线 reward hacking；",
+    "aesthetic 是训练用的同一套启发式，存在「自己考自己」的偏置，因此必须配合 contact sheet 人眼复核，不能只看该数字；"
+  ]
+}

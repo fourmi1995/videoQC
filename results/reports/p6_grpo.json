@@ -1,0 +1,3638 @@
+{
+  "generated_at": "2026-12-25 07:27:06",
+  "track": "P6-3 mini GRPO",
+  "model": "/model/ModelScope/stabilityai/stable-diffusion-xl-base-1.0",
+  "adapter": "results/models/sdxl_grpo_p6",
+  "config": {
+    "steps": 200,
+    "group_size": 4,
+    "resolution": 512,
+    "num_inference_steps": 8,
+    "guidance": 5.0,
+    "lora_r": 4,
+    "lr": 0.0001,
+    "clip_eps": 0.2,
+    "kl_coef": 0.05,
+    "reward": "combined",
+    "n_prompts": 16,
+    "probe_timestep": 400
+  },
+  "n_steps_done": 200,
+  "elapsed_s": 2593.2,
+  "reward_curve": {
+    "first_half_mean": 0.620006,
+    "second_half_mean": 0.63697,
+    "best": 0.840785
+  },
+  "kl_mean": 0.0,
+  "kl_ref_mean": -0.030009,
+  "clip_frac_mean": 0.0,
+  "history": [
+    {
+      "step": 1,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.679152,
+        0.661045,
+        0.727732,
+        0.753431
+      ],
+      "reward_mean": 0.70534,
+      "reward_max": 0.753431,
+      "adv_std": 0.999973,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": 0.0,
+      "clip_frac": 0.0,
+      "elapsed_s": 13.0
+    },
+    {
+      "step": 2,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.46191,
+        0.511467,
+        0.515837,
+        0.524944
+      ],
+      "reward_mean": 0.50354,
+      "reward_max": 0.524944,
+      "adv_std": 0.999959,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": 1.8e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 25.5
+    },
+    {
+      "step": 3,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.606376,
+        0.578196,
+        0.673906,
+        0.620666
+      ],
+      "reward_mean": 0.619786,
+      "reward_max": 0.673906,
+      "adv_std": 0.999971,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": 1.6e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 39.1
+    },
+    {
+      "step": 4,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.656973,
+        0.643281,
+        0.676894,
+        0.699341
+      ],
+      "reward_mean": 0.669122,
+      "reward_max": 0.699341,
+      "adv_std": 0.999953,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -1.5e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 53.2
+    },
+    {
+      "step": 5,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.566665,
+        0.574693,
+        0.530453,
+        0.54948
+      ],
+      "reward_mean": 0.555323,
+      "reward_max": 0.574693,
+      "adv_std": 0.999941,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": 4.9e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 67.3
+    },
+    {
+      "step": 6,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.616464,
+        0.569114,
+        0.609725,
+        0.578597
+      ],
+      "reward_mean": 0.593475,
+      "reward_max": 0.616464,
+      "adv_std": 0.99995,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": 0.000313,
+      "clip_frac": 0.0,
+      "elapsed_s": 79.7
+    },
+    {
+      "step": 7,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.671104,
+        0.525289,
+        0.645766,
+        0.641721
+      ],
+      "reward_mean": 0.62097,
+      "reward_max": 0.671104,
+      "adv_std": 0.999982,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": 3.9e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 92.1
+    },
+    {
+      "step": 8,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.588061,
+        0.56612,
+        0.647045,
+        0.511454
+      ],
+      "reward_mean": 0.57817,
+      "reward_max": 0.647045,
+      "adv_std": 0.999979,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": 6.6e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 105.6
+    },
+    {
+      "step": 9,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.487562,
+        0.545906,
+        0.521151,
+        0.556984
+      ],
+      "reward_mean": 0.527901,
+      "reward_max": 0.556984,
+      "adv_std": 0.999962,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": 2.4e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 118.1
+    },
+    {
+      "step": 10,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.548027,
+        0.648663,
+        0.68949,
+        0.600133
+      ],
+      "reward_mean": 0.621578,
+      "reward_max": 0.68949,
+      "adv_std": 0.999981,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": 0.000114,
+      "clip_frac": 0.0,
+      "elapsed_s": 130.6
+    },
+    {
+      "step": 11,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.581205,
+        0.748542,
+        0.733967,
+        0.636485
+      ],
+      "reward_mean": 0.67505,
+      "reward_max": 0.748542,
+      "adv_std": 0.999986,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -6.7e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 143.5
+    },
+    {
+      "step": 12,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.736678,
+        0.702605,
+        0.673007,
+        0.635491
+      ],
+      "reward_mean": 0.686945,
+      "reward_max": 0.736678,
+      "adv_std": 0.999973,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000274,
+      "clip_frac": 0.0,
+      "elapsed_s": 156.8
+    },
+    {
+      "step": 13,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.555027,
+        0.596323,
+        0.592262,
+        0.592338
+      ],
+      "reward_mean": 0.583987,
+      "reward_max": 0.596323,
+      "adv_std": 0.99994,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.00021,
+      "clip_frac": 0.0,
+      "elapsed_s": 169.6
+    },
+    {
+      "step": 14,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.545936,
+        0.549666,
+        0.55556,
+        0.619141
+      ],
+      "reward_mean": 0.567576,
+      "reward_max": 0.619141,
+      "adv_std": 0.999967,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": 0.000106,
+      "clip_frac": 0.0,
+      "elapsed_s": 182.8
+    },
+    {
+      "step": 15,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.56869,
+        0.625457,
+        0.637141,
+        0.60471
+      ],
+      "reward_mean": 0.609,
+      "reward_max": 0.637141,
+      "adv_std": 0.999962,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -3.2e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 195.5
+    },
+    {
+      "step": 16,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.529718,
+        0.54792,
+        0.557326,
+        0.510156
+      ],
+      "reward_mean": 0.53628,
+      "reward_max": 0.557326,
+      "adv_std": 0.999945,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000514,
+      "clip_frac": 0.0,
+      "elapsed_s": 207.8
+    },
+    {
+      "step": 17,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.692064,
+        0.737162,
+        0.678087,
+        0.630735
+      ],
+      "reward_mean": 0.684512,
+      "reward_max": 0.737162,
+      "adv_std": 0.999974,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -7.1e-05,
+      "clip_frac": 0.0,
+      "elapsed_s": 221.9
+    },
+    {
+      "step": 18,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.451886,
+        0.577315,
+        0.474462,
+        0.634949
+      ],
+      "reward_mean": 0.534653,
+      "reward_max": 0.634949,
+      "adv_std": 0.999987,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000664,
+      "clip_frac": 0.0,
+      "elapsed_s": 235.1
+    },
+    {
+      "step": 19,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.48881,
+        0.545293,
+        0.725303,
+        0.558703
+      ],
+      "reward_mean": 0.579527,
+      "reward_max": 0.725303,
+      "adv_std": 0.999989,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001032,
+      "clip_frac": 0.0,
+      "elapsed_s": 248.0
+    },
+    {
+      "step": 20,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.620166,
+        0.648358,
+        0.687957,
+        0.649065
+      ],
+      "reward_mean": 0.651386,
+      "reward_max": 0.687957,
+      "adv_std": 0.999959,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000747,
+      "clip_frac": 0.0,
+      "elapsed_s": 261.5
+    },
+    {
+      "step": 21,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.577025,
+        0.518113,
+        0.662421,
+        0.541226
+      ],
+      "reward_mean": 0.574696,
+      "reward_max": 0.662421,
+      "adv_std": 0.999982,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000844,
+      "clip_frac": 0.0,
+      "elapsed_s": 274.7
+    },
+    {
+      "step": 22,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.576349,
+        0.65098,
+        0.634974,
+        0.5469
+      ],
+      "reward_mean": 0.602301,
+      "reward_max": 0.65098,
+      "adv_std": 0.999976,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001822,
+      "clip_frac": 0.0,
+      "elapsed_s": 287.4
+    },
+    {
+      "step": 23,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.557807,
+        0.603128,
+        0.557193,
+        0.628759
+      ],
+      "reward_mean": 0.586722,
+      "reward_max": 0.628759,
+      "adv_std": 0.999967,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000716,
+      "clip_frac": 0.0,
+      "elapsed_s": 300.7
+    },
+    {
+      "step": 24,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.58448,
+        0.669604,
+        0.628726,
+        0.569546
+      ],
+      "reward_mean": 0.613089,
+      "reward_max": 0.669604,
+      "adv_std": 0.999975,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.00064,
+      "clip_frac": 0.0,
+      "elapsed_s": 313.6
+    },
+    {
+      "step": 25,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.634881,
+        0.636511,
+        0.560156,
+        0.524597
+      ],
+      "reward_mean": 0.589036,
+      "reward_max": 0.636511,
+      "adv_std": 0.999979,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000411,
+      "clip_frac": 0.0,
+      "elapsed_s": 327.0
+    },
+    {
+      "step": 26,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.621318,
+        0.552794,
+        0.710952,
+        0.532767
+      ],
+      "reward_mean": 0.604458,
+      "reward_max": 0.710952,
+      "adv_std": 0.999986,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000596,
+      "clip_frac": 0.0,
+      "elapsed_s": 340.3
+    },
+    {
+      "step": 27,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.61773,
+        0.563937,
+        0.746076,
+        0.699601
+      ],
+      "reward_mean": 0.656836,
+      "reward_max": 0.746076,
+      "adv_std": 0.999986,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000656,
+      "clip_frac": 0.0,
+      "elapsed_s": 353.4
+    },
+    {
+      "step": 28,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.737395,
+        0.788982,
+        0.683787,
+        0.771496
+      ],
+      "reward_mean": 0.745415,
+      "reward_max": 0.788982,
+      "adv_std": 0.999975,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.002537,
+      "clip_frac": 0.0,
+      "elapsed_s": 366.3
+    },
+    {
+      "step": 29,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.58116,
+        0.574572,
+        0.665014,
+        0.575937
+      ],
+      "reward_mean": 0.599171,
+      "reward_max": 0.665014,
+      "adv_std": 0.999974,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.004169,
+      "clip_frac": 0.0,
+      "elapsed_s": 379.4
+    },
+    {
+      "step": 30,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.59043,
+        0.541129,
+        0.525888,
+        0.540403
+      ],
+      "reward_mean": 0.549462,
+      "reward_max": 0.59043,
+      "adv_std": 0.999959,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001471,
+      "clip_frac": 0.0,
+      "elapsed_s": 393.4
+    },
+    {
+      "step": 31,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.538356,
+        0.477664,
+        0.663831,
+        0.650515
+      ],
+      "reward_mean": 0.582591,
+      "reward_max": 0.663831,
+      "adv_std": 0.999987,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.002466,
+      "clip_frac": 0.0,
+      "elapsed_s": 406.5
+    },
+    {
+      "step": 32,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.502345,
+        0.692057,
+        0.521574,
+        0.69875
+      ],
+      "reward_mean": 0.603681,
+      "reward_max": 0.69875,
+      "adv_std": 0.999989,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000296,
+      "clip_frac": 0.0,
+      "elapsed_s": 419.6
+    },
+    {
+      "step": 33,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.636264,
+        0.706741,
+        0.71171,
+        0.684147
+      ],
+      "reward_mean": 0.684716,
+      "reward_max": 0.71171,
+      "adv_std": 0.999966,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000793,
+      "clip_frac": 0.0,
+      "elapsed_s": 432.7
+    },
+    {
+      "step": 34,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.55538,
+        0.507192,
+        0.487034,
+        0.449739
+      ],
+      "reward_mean": 0.499836,
+      "reward_max": 0.55538,
+      "adv_std": 0.999974,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000685,
+      "clip_frac": 0.0,
+      "elapsed_s": 444.8
+    },
+    {
+      "step": 35,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.612284,
+        0.68339,
+        0.615612,
+        0.62844
+      ],
+      "reward_mean": 0.634931,
+      "reward_max": 0.68339,
+      "adv_std": 0.999965,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.003514,
+      "clip_frac": 0.0,
+      "elapsed_s": 458.1
+    },
+    {
+      "step": 36,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.666351,
+        0.73623,
+        0.711874,
+        0.66617
+      ],
+      "reward_mean": 0.695156,
+      "reward_max": 0.73623,
+      "adv_std": 0.999967,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.002257,
+      "clip_frac": 0.0,
+      "elapsed_s": 470.8
+    },
+    {
+      "step": 37,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.566393,
+        0.597326,
+        0.544024,
+        0.552405
+      ],
+      "reward_mean": 0.565037,
+      "reward_max": 0.597326,
+      "adv_std": 0.999951,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.006757,
+      "clip_frac": 0.0,
+      "elapsed_s": 483.9
+    },
+    {
+      "step": 38,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.583625,
+        0.688125,
+        0.59696,
+        0.55678
+      ],
+      "reward_mean": 0.606372,
+      "reward_max": 0.688125,
+      "adv_std": 0.99998,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001006,
+      "clip_frac": 0.0,
+      "elapsed_s": 497.1
+    },
+    {
+      "step": 39,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.663374,
+        0.610898,
+        0.479894,
+        0.509534
+      ],
+      "reward_mean": 0.565925,
+      "reward_max": 0.663374,
+      "adv_std": 0.999987,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.003557,
+      "clip_frac": 0.0,
+      "elapsed_s": 510.1
+    },
+    {
+      "step": 40,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.725271,
+        0.613062,
+        0.551532,
+        0.657745
+      ],
+      "reward_mean": 0.636903,
+      "reward_max": 0.725271,
+      "adv_std": 0.999984,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001575,
+      "clip_frac": 0.0,
+      "elapsed_s": 522.8
+    },
+    {
+      "step": 41,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.579501,
+        0.57122,
+        0.634141,
+        0.618311
+      ],
+      "reward_mean": 0.600793,
+      "reward_max": 0.634141,
+      "adv_std": 0.999962,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001974,
+      "clip_frac": 0.0,
+      "elapsed_s": 537.0
+    },
+    {
+      "step": 42,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.582906,
+        0.570975,
+        0.65178,
+        0.632671
+      ],
+      "reward_mean": 0.609583,
+      "reward_max": 0.65178,
+      "adv_std": 0.99997,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.002364,
+      "clip_frac": 0.0,
+      "elapsed_s": 549.8
+    },
+    {
+      "step": 43,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.758226,
+        0.641379,
+        0.641193,
+        0.761481
+      ],
+      "reward_mean": 0.70057,
+      "reward_max": 0.761481,
+      "adv_std": 0.999983,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001246,
+      "clip_frac": 0.0,
+      "elapsed_s": 563.1
+    },
+    {
+      "step": 44,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.693457,
+        0.777795,
+        0.684255,
+        0.751161
+      ],
+      "reward_mean": 0.726667,
+      "reward_max": 0.777795,
+      "adv_std": 0.999974,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.010016,
+      "clip_frac": 0.0,
+      "elapsed_s": 576.6
+    },
+    {
+      "step": 45,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.545403,
+        0.559472,
+        0.57393,
+        0.603498
+      ],
+      "reward_mean": 0.570576,
+      "reward_max": 0.603498,
+      "adv_std": 0.999954,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.007462,
+      "clip_frac": 0.0,
+      "elapsed_s": 590.6
+    },
+    {
+      "step": 46,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.627097,
+        0.531266,
+        0.579471,
+        0.629234
+      ],
+      "reward_mean": 0.591767,
+      "reward_max": 0.629234,
+      "adv_std": 0.999975,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.009055,
+      "clip_frac": 0.0,
+      "elapsed_s": 603.2
+    },
+    {
+      "step": 47,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.642139,
+        0.657297,
+        0.567553,
+        0.5865
+      ],
+      "reward_mean": 0.613372,
+      "reward_max": 0.657297,
+      "adv_std": 0.999973,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.0028,
+      "clip_frac": 0.0,
+      "elapsed_s": 616.5
+    },
+    {
+      "step": 48,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.604474,
+        0.570138,
+        0.64306,
+        0.570384
+      ],
+      "reward_mean": 0.597014,
+      "reward_max": 0.64306,
+      "adv_std": 0.999967,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000344,
+      "clip_frac": 0.0,
+      "elapsed_s": 629.3
+    },
+    {
+      "step": 49,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.699851,
+        0.700037,
+        0.506922,
+        0.701403
+      ],
+      "reward_mean": 0.652053,
+      "reward_max": 0.701403,
+      "adv_std": 0.999988,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.008443,
+      "clip_frac": 0.0,
+      "elapsed_s": 642.2
+    },
+    {
+      "step": 50,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.485485,
+        0.558761,
+        0.570721,
+        0.471546
+      ],
+      "reward_mean": 0.521628,
+      "reward_max": 0.570721,
+      "adv_std": 0.999977,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.019148,
+      "clip_frac": 0.0,
+      "elapsed_s": 654.8
+    },
+    {
+      "step": 51,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.565536,
+        0.630344,
+        0.680208,
+        0.557322
+      ],
+      "reward_mean": 0.608353,
+      "reward_max": 0.680208,
+      "adv_std": 0.99998,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.006838,
+      "clip_frac": 0.0,
+      "elapsed_s": 669.4
+    },
+    {
+      "step": 52,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.713251,
+        0.744413,
+        0.657149,
+        0.696742
+      ],
+      "reward_mean": 0.702889,
+      "reward_max": 0.744413,
+      "adv_std": 0.999968,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.00265,
+      "clip_frac": 0.0,
+      "elapsed_s": 682.3
+    },
+    {
+      "step": 53,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.522943,
+        0.507838,
+        0.551894,
+        0.567363
+      ],
+      "reward_mean": 0.537509,
+      "reward_max": 0.567363,
+      "adv_std": 0.999957,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.008396,
+      "clip_frac": 0.0,
+      "elapsed_s": 695.1
+    },
+    {
+      "step": 54,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.554158,
+        0.530629,
+        0.560176,
+        0.614262
+      ],
+      "reward_mean": 0.564806,
+      "reward_max": 0.614262,
+      "adv_std": 0.999967,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.020637,
+      "clip_frac": 0.0,
+      "elapsed_s": 707.6
+    },
+    {
+      "step": 55,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.617859,
+        0.604561,
+        0.634064,
+        0.651425
+      ],
+      "reward_mean": 0.626977,
+      "reward_max": 0.651425,
+      "adv_std": 0.999943,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.008122,
+      "clip_frac": 0.0,
+      "elapsed_s": 721.1
+    },
+    {
+      "step": 56,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.689029,
+        0.69991,
+        0.622231,
+        0.598932
+      ],
+      "reward_mean": 0.652525,
+      "reward_max": 0.69991,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.005832,
+      "clip_frac": 0.0,
+      "elapsed_s": 733.9
+    },
+    {
+      "step": 57,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.495679,
+        0.581458,
+        0.600285,
+        0.480906
+      ],
+      "reward_mean": 0.539582,
+      "reward_max": 0.600285,
+      "adv_std": 0.999981,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.010446,
+      "clip_frac": 0.0,
+      "elapsed_s": 746.5
+    },
+    {
+      "step": 58,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.667702,
+        0.566742,
+        0.672366,
+        0.686905
+      ],
+      "reward_mean": 0.648429,
+      "reward_max": 0.686905,
+      "adv_std": 0.999979,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001847,
+      "clip_frac": 0.0,
+      "elapsed_s": 760.4
+    },
+    {
+      "step": 59,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.772683,
+        0.745052,
+        0.753599,
+        0.675996
+      ],
+      "reward_mean": 0.736833,
+      "reward_max": 0.772683,
+      "adv_std": 0.999973,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.006341,
+      "clip_frac": 0.0,
+      "elapsed_s": 772.9
+    },
+    {
+      "step": 60,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.716266,
+        0.76783,
+        0.7836,
+        0.754382
+      ],
+      "reward_mean": 0.75552,
+      "reward_max": 0.7836,
+      "adv_std": 0.99996,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.021495,
+      "clip_frac": 0.0,
+      "elapsed_s": 785.4
+    },
+    {
+      "step": 61,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.605527,
+        0.579553,
+        0.587179,
+        0.662759
+      ],
+      "reward_mean": 0.608754,
+      "reward_max": 0.662759,
+      "adv_std": 0.999969,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.015862,
+      "clip_frac": 0.0,
+      "elapsed_s": 798.0
+    },
+    {
+      "step": 62,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.597065,
+        0.640695,
+        0.576781,
+        0.645185
+      ],
+      "reward_mean": 0.614931,
+      "reward_max": 0.645185,
+      "adv_std": 0.999965,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.002981,
+      "clip_frac": 0.0,
+      "elapsed_s": 810.7
+    },
+    {
+      "step": 63,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.732515,
+        0.57779,
+        0.650895,
+        0.633292
+      ],
+      "reward_mean": 0.648623,
+      "reward_max": 0.732515,
+      "adv_std": 0.999982,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.003471,
+      "clip_frac": 0.0,
+      "elapsed_s": 823.4
+    },
+    {
+      "step": 64,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.648938,
+        0.520951,
+        0.666763,
+        0.593787
+      ],
+      "reward_mean": 0.60761,
+      "reward_max": 0.666763,
+      "adv_std": 0.999982,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.000977,
+      "clip_frac": 0.0,
+      "elapsed_s": 836.2
+    },
+    {
+      "step": 65,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.719859,
+        0.726309,
+        0.679435,
+        0.644092
+      ],
+      "reward_mean": 0.692424,
+      "reward_max": 0.726309,
+      "adv_std": 0.99997,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.002417,
+      "clip_frac": 0.0,
+      "elapsed_s": 848.7
+    },
+    {
+      "step": 66,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.533924,
+        0.526206,
+        0.528042,
+        0.481168
+      ],
+      "reward_mean": 0.517335,
+      "reward_max": 0.533924,
+      "adv_std": 0.999953,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.005233,
+      "clip_frac": 0.0,
+      "elapsed_s": 861.7
+    },
+    {
+      "step": 67,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.6897,
+        0.728198,
+        0.612561,
+        0.445723
+      ],
+      "reward_mean": 0.619046,
+      "reward_max": 0.728198,
+      "adv_std": 0.999991,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.005863,
+      "clip_frac": 0.0,
+      "elapsed_s": 875.0
+    },
+    {
+      "step": 68,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.711903,
+        0.751786,
+        0.6698,
+        0.760467
+      ],
+      "reward_mean": 0.723489,
+      "reward_max": 0.760467,
+      "adv_std": 0.999972,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.01028,
+      "clip_frac": 0.0,
+      "elapsed_s": 887.9
+    },
+    {
+      "step": 69,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.579646,
+        0.478329,
+        0.593135,
+        0.547534
+      ],
+      "reward_mean": 0.549661,
+      "reward_max": 0.593135,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.006679,
+      "clip_frac": 0.0,
+      "elapsed_s": 900.9
+    },
+    {
+      "step": 70,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.514916,
+        0.591478,
+        0.551349,
+        0.621072
+      ],
+      "reward_mean": 0.569704,
+      "reward_max": 0.621072,
+      "adv_std": 0.999975,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.018146,
+      "clip_frac": 0.0,
+      "elapsed_s": 913.8
+    },
+    {
+      "step": 71,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.6378,
+        0.690965,
+        0.618216,
+        0.598777
+      ],
+      "reward_mean": 0.63644,
+      "reward_max": 0.690965,
+      "adv_std": 0.999971,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.007299,
+      "clip_frac": 0.0,
+      "elapsed_s": 926.7
+    },
+    {
+      "step": 72,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.706457,
+        0.68629,
+        0.547564,
+        0.743679
+      ],
+      "reward_mean": 0.670998,
+      "reward_max": 0.743679,
+      "adv_std": 0.999987,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.004713,
+      "clip_frac": 0.0,
+      "elapsed_s": 940.1
+    },
+    {
+      "step": 73,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.600695,
+        0.586587,
+        0.677018,
+        0.498543
+      ],
+      "reward_mean": 0.590711,
+      "reward_max": 0.677018,
+      "adv_std": 0.999984,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.007158,
+      "clip_frac": 0.0,
+      "elapsed_s": 953.1
+    },
+    {
+      "step": 74,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.721404,
+        0.659194,
+        0.593439,
+        0.691576
+      ],
+      "reward_mean": 0.666403,
+      "reward_max": 0.721404,
+      "adv_std": 0.999979,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.005795,
+      "clip_frac": 0.0,
+      "elapsed_s": 966.6
+    },
+    {
+      "step": 75,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.735064,
+        0.730434,
+        0.619326,
+        0.736223
+      ],
+      "reward_mean": 0.705262,
+      "reward_max": 0.736223,
+      "adv_std": 0.99998,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.009677,
+      "clip_frac": 0.0,
+      "elapsed_s": 979.3
+    },
+    {
+      "step": 76,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.749301,
+        0.710324,
+        0.766676,
+        0.687123
+      ],
+      "reward_mean": 0.728356,
+      "reward_max": 0.766676,
+      "adv_std": 0.999968,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.033215,
+      "clip_frac": 0.0,
+      "elapsed_s": 992.0
+    },
+    {
+      "step": 77,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.574639,
+        0.60896,
+        0.62042,
+        0.587316
+      ],
+      "reward_mean": 0.597834,
+      "reward_max": 0.62042,
+      "adv_std": 0.999944,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.025749,
+      "clip_frac": 0.0,
+      "elapsed_s": 1004.2
+    },
+    {
+      "step": 78,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.584071,
+        0.652596,
+        0.536409,
+        0.623063
+      ],
+      "reward_mean": 0.599035,
+      "reward_max": 0.652596,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.016663,
+      "clip_frac": 0.0,
+      "elapsed_s": 1016.9
+    },
+    {
+      "step": 79,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.660794,
+        0.618802,
+        0.535016,
+        0.613046
+      ],
+      "reward_mean": 0.606915,
+      "reward_max": 0.660794,
+      "adv_std": 0.999978,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.025081,
+      "clip_frac": 0.0,
+      "elapsed_s": 1029.2
+    },
+    {
+      "step": 80,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.600923,
+        0.623144,
+        0.602063,
+        0.64012
+      ],
+      "reward_mean": 0.616563,
+      "reward_max": 0.64012,
+      "adv_std": 0.999938,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.00238,
+      "clip_frac": 0.0,
+      "elapsed_s": 1042.6
+    },
+    {
+      "step": 81,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.684034,
+        0.673763,
+        0.710164,
+        0.728584
+      ],
+      "reward_mean": 0.699136,
+      "reward_max": 0.728584,
+      "adv_std": 0.999954,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.012513,
+      "clip_frac": 0.0,
+      "elapsed_s": 1055.4
+    },
+    {
+      "step": 82,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.521656,
+        0.518123,
+        0.631589,
+        0.492652
+      ],
+      "reward_mean": 0.541005,
+      "reward_max": 0.631589,
+      "adv_std": 0.999981,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.024247,
+      "clip_frac": 0.0,
+      "elapsed_s": 1068.9
+    },
+    {
+      "step": 83,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.524097,
+        0.673983,
+        0.629384,
+        0.623868
+      ],
+      "reward_mean": 0.612833,
+      "reward_max": 0.673983,
+      "adv_std": 0.999982,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.024108,
+      "clip_frac": 0.0,
+      "elapsed_s": 1081.4
+    },
+    {
+      "step": 84,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.695686,
+        0.673841,
+        0.681864,
+        0.705913
+      ],
+      "reward_mean": 0.689326,
+      "reward_max": 0.705913,
+      "adv_std": 0.999919,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.016344,
+      "clip_frac": 0.0,
+      "elapsed_s": 1094.8
+    },
+    {
+      "step": 85,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.477735,
+        0.560617,
+        0.522368,
+        0.520058
+      ],
+      "reward_mean": 0.520195,
+      "reward_max": 0.560617,
+      "adv_std": 0.999966,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.020353,
+      "clip_frac": 0.0,
+      "elapsed_s": 1107.6
+    },
+    {
+      "step": 86,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.622073,
+        0.626477,
+        0.568883,
+        0.638607
+      ],
+      "reward_mean": 0.61401,
+      "reward_max": 0.638607,
+      "adv_std": 0.999963,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.017073,
+      "clip_frac": 0.0,
+      "elapsed_s": 1120.5
+    },
+    {
+      "step": 87,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.57218,
+        0.55817,
+        0.636029,
+        0.556572
+      ],
+      "reward_mean": 0.580738,
+      "reward_max": 0.636029,
+      "adv_std": 0.999969,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.02153,
+      "clip_frac": 0.0,
+      "elapsed_s": 1133.0
+    },
+    {
+      "step": 88,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.784757,
+        0.635795,
+        0.533511,
+        0.644075
+      ],
+      "reward_mean": 0.649535,
+      "reward_max": 0.784757,
+      "adv_std": 0.999989,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.023419,
+      "clip_frac": 0.0,
+      "elapsed_s": 1145.9
+    },
+    {
+      "step": 89,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.582533,
+        0.627544,
+        0.5653,
+        0.618638
+      ],
+      "reward_mean": 0.598504,
+      "reward_max": 0.627544,
+      "adv_std": 0.999961,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.010758,
+      "clip_frac": 0.0,
+      "elapsed_s": 1159.0
+    },
+    {
+      "step": 90,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.681591,
+        0.721022,
+        0.513508,
+        0.658213
+      ],
+      "reward_mean": 0.643583,
+      "reward_max": 0.721022,
+      "adv_std": 0.999987,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.015226,
+      "clip_frac": 0.0,
+      "elapsed_s": 1172.4
+    },
+    {
+      "step": 91,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.778657,
+        0.771172,
+        0.763853,
+        0.651678
+      ],
+      "reward_mean": 0.74134,
+      "reward_max": 0.778657,
+      "adv_std": 0.999981,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.0182,
+      "clip_frac": 0.0,
+      "elapsed_s": 1185.5
+    },
+    {
+      "step": 92,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.735876,
+        0.766816,
+        0.756307,
+        0.729286
+      ],
+      "reward_mean": 0.747071,
+      "reward_max": 0.766816,
+      "adv_std": 0.999934,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.034656,
+      "clip_frac": 0.0,
+      "elapsed_s": 1198.5
+    },
+    {
+      "step": 93,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.545506,
+        0.550531,
+        0.569648,
+        0.599928
+      ],
+      "reward_mean": 0.566403,
+      "reward_max": 0.599928,
+      "adv_std": 0.999953,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.027159,
+      "clip_frac": 0.0,
+      "elapsed_s": 1211.0
+    },
+    {
+      "step": 94,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.496598,
+        0.502201,
+        0.518745,
+        0.605076
+      ],
+      "reward_mean": 0.530655,
+      "reward_max": 0.605076,
+      "adv_std": 0.999977,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.016826,
+      "clip_frac": 0.0,
+      "elapsed_s": 1224.3
+    },
+    {
+      "step": 95,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.587918,
+        0.624551,
+        0.689348,
+        0.701843
+      ],
+      "reward_mean": 0.650915,
+      "reward_max": 0.701843,
+      "adv_std": 0.999979,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.022008,
+      "clip_frac": 0.0,
+      "elapsed_s": 1237.2
+    },
+    {
+      "step": 96,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.61534,
+        0.690381,
+        0.590543,
+        0.554441
+      ],
+      "reward_mean": 0.612676,
+      "reward_max": 0.690381,
+      "adv_std": 0.99998,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.007748,
+      "clip_frac": 0.0,
+      "elapsed_s": 1249.6
+    },
+    {
+      "step": 97,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.717474,
+        0.688949,
+        0.67014,
+        0.738536
+      ],
+      "reward_mean": 0.703775,
+      "reward_max": 0.738536,
+      "adv_std": 0.999962,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.014785,
+      "clip_frac": 0.0,
+      "elapsed_s": 1262.5
+    },
+    {
+      "step": 98,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.524288,
+        0.522986,
+        0.547823,
+        0.551912
+      ],
+      "reward_mean": 0.536752,
+      "reward_max": 0.551912,
+      "adv_std": 0.999924,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.036371,
+      "clip_frac": 0.0,
+      "elapsed_s": 1275.0
+    },
+    {
+      "step": 99,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.675037,
+        0.559608,
+        0.634511,
+        0.693175
+      ],
+      "reward_mean": 0.640583,
+      "reward_max": 0.693175,
+      "adv_std": 0.999981,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.030155,
+      "clip_frac": 0.0,
+      "elapsed_s": 1287.8
+    },
+    {
+      "step": 100,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.733798,
+        0.666596,
+        0.687873,
+        0.685827
+      ],
+      "reward_mean": 0.693523,
+      "reward_max": 0.733798,
+      "adv_std": 0.999959,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.018115,
+      "clip_frac": 0.0,
+      "elapsed_s": 1300.1
+    },
+    {
+      "step": 101,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.531804,
+        0.610279,
+        0.621398,
+        0.535207
+      ],
+      "reward_mean": 0.574672,
+      "reward_max": 0.621398,
+      "adv_std": 0.999976,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.033483,
+      "clip_frac": 0.0,
+      "elapsed_s": 1315.2
+    },
+    {
+      "step": 102,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.628328,
+        0.59586,
+        0.591238,
+        0.602639
+      ],
+      "reward_mean": 0.604516,
+      "reward_max": 0.628328,
+      "adv_std": 0.99993,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.020388,
+      "clip_frac": 0.0,
+      "elapsed_s": 1328.7
+    },
+    {
+      "step": 103,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.606229,
+        0.676216,
+        0.62928,
+        0.642598
+      ],
+      "reward_mean": 0.638581,
+      "reward_max": 0.676216,
+      "adv_std": 0.999961,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.015215,
+      "clip_frac": 0.0,
+      "elapsed_s": 1342.8
+    },
+    {
+      "step": 104,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.717882,
+        0.620211,
+        0.662409,
+        0.490888
+      ],
+      "reward_mean": 0.622847,
+      "reward_max": 0.717882,
+      "adv_std": 0.999988,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.024379,
+      "clip_frac": 0.0,
+      "elapsed_s": 1355.8
+    },
+    {
+      "step": 105,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.566664,
+        0.56619,
+        0.616805,
+        0.481113
+      ],
+      "reward_mean": 0.557693,
+      "reward_max": 0.616805,
+      "adv_std": 0.999979,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.036639,
+      "clip_frac": 0.0,
+      "elapsed_s": 1368.6
+    },
+    {
+      "step": 106,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.728034,
+        0.764843,
+        0.706189,
+        0.660989
+      ],
+      "reward_mean": 0.715014,
+      "reward_max": 0.764843,
+      "adv_std": 0.999973,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.00965,
+      "clip_frac": 0.0,
+      "elapsed_s": 1381.0
+    },
+    {
+      "step": 107,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.738735,
+        0.731917,
+        0.751566,
+        0.747729
+      ],
+      "reward_mean": 0.742487,
+      "reward_max": 0.751566,
+      "adv_std": 0.99987,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.026472,
+      "clip_frac": 0.0,
+      "elapsed_s": 1394.1
+    },
+    {
+      "step": 108,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.689465,
+        0.718653,
+        0.779468,
+        0.710967
+      ],
+      "reward_mean": 0.724638,
+      "reward_max": 0.779468,
+      "adv_std": 0.99997,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.060565,
+      "clip_frac": 0.0,
+      "elapsed_s": 1406.3
+    },
+    {
+      "step": 109,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.603953,
+        0.596356,
+        0.636185,
+        0.60435
+      ],
+      "reward_mean": 0.610211,
+      "reward_max": 0.636185,
+      "adv_std": 0.999935,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.041795,
+      "clip_frac": 0.0,
+      "elapsed_s": 1419.7
+    },
+    {
+      "step": 110,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.605573,
+        0.574174,
+        0.653196,
+        0.671506
+      ],
+      "reward_mean": 0.626112,
+      "reward_max": 0.671506,
+      "adv_std": 0.999974,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.030543,
+      "clip_frac": 0.0,
+      "elapsed_s": 1432.5
+    },
+    {
+      "step": 111,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.678496,
+        0.685579,
+        0.706747,
+        0.62864
+      ],
+      "reward_mean": 0.674866,
+      "reward_max": 0.706747,
+      "adv_std": 0.999965,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.027451,
+      "clip_frac": 0.0,
+      "elapsed_s": 1445.0
+    },
+    {
+      "step": 112,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.674017,
+        0.674898,
+        0.641929,
+        0.619937
+      ],
+      "reward_mean": 0.652695,
+      "reward_max": 0.674898,
+      "adv_std": 0.999957,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.001784,
+      "clip_frac": 0.0,
+      "elapsed_s": 1457.9
+    },
+    {
+      "step": 113,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.755488,
+        0.731921,
+        0.706737,
+        0.695886
+      ],
+      "reward_mean": 0.722508,
+      "reward_max": 0.755488,
+      "adv_std": 0.999957,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.018959,
+      "clip_frac": 0.0,
+      "elapsed_s": 1470.6
+    },
+    {
+      "step": 114,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.514351,
+        0.489344,
+        0.452081,
+        0.526289
+      ],
+      "reward_mean": 0.495516,
+      "reward_max": 0.526289,
+      "adv_std": 0.999965,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.037612,
+      "clip_frac": 0.0,
+      "elapsed_s": 1483.9
+    },
+    {
+      "step": 115,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.65189,
+        0.657958,
+        0.68156,
+        0.635006
+      ],
+      "reward_mean": 0.656604,
+      "reward_max": 0.68156,
+      "adv_std": 0.99994,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.039358,
+      "clip_frac": 0.0,
+      "elapsed_s": 1496.7
+    },
+    {
+      "step": 116,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.729598,
+        0.72331,
+        0.624026,
+        0.735741
+      ],
+      "reward_mean": 0.703169,
+      "reward_max": 0.735741,
+      "adv_std": 0.999978,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.019995,
+      "clip_frac": 0.0,
+      "elapsed_s": 1509.6
+    },
+    {
+      "step": 117,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.534494,
+        0.579511,
+        0.498125,
+        0.633365
+      ],
+      "reward_mean": 0.561374,
+      "reward_max": 0.633365,
+      "adv_std": 0.99998,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.030664,
+      "clip_frac": 0.0,
+      "elapsed_s": 1521.9
+    },
+    {
+      "step": 118,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.566214,
+        0.632814,
+        0.630097,
+        0.599149
+      ],
+      "reward_mean": 0.607069,
+      "reward_max": 0.632814,
+      "adv_std": 0.999963,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.046915,
+      "clip_frac": 0.0,
+      "elapsed_s": 1534.4
+    },
+    {
+      "step": 119,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.666491,
+        0.612348,
+        0.569697,
+        0.609537
+      ],
+      "reward_mean": 0.614518,
+      "reward_max": 0.666491,
+      "adv_std": 0.999971,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.034799,
+      "clip_frac": 0.0,
+      "elapsed_s": 1547.3
+    },
+    {
+      "step": 120,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.591443,
+        0.607389,
+        0.664786,
+        0.650457
+      ],
+      "reward_mean": 0.628519,
+      "reward_max": 0.664786,
+      "adv_std": 0.999967,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.028517,
+      "clip_frac": 0.0,
+      "elapsed_s": 1560.3
+    },
+    {
+      "step": 121,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.631237,
+        0.622002,
+        0.567456,
+        0.596257
+      ],
+      "reward_mean": 0.604238,
+      "reward_max": 0.631237,
+      "adv_std": 0.99996,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.030203,
+      "clip_frac": 0.0,
+      "elapsed_s": 1573.4
+    },
+    {
+      "step": 122,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.578554,
+        0.683794,
+        0.65916,
+        0.689788
+      ],
+      "reward_mean": 0.652824,
+      "reward_max": 0.689788,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.031155,
+      "clip_frac": 0.0,
+      "elapsed_s": 1587.0
+    },
+    {
+      "step": 123,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.693101,
+        0.793075,
+        0.717655,
+        0.725288
+      ],
+      "reward_mean": 0.73228,
+      "reward_max": 0.793075,
+      "adv_std": 0.999973,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.044026,
+      "clip_frac": 0.0,
+      "elapsed_s": 1599.7
+    },
+    {
+      "step": 124,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.738893,
+        0.691933,
+        0.746411,
+        0.746808
+      ],
+      "reward_mean": 0.731011,
+      "reward_max": 0.746808,
+      "adv_std": 0.999956,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.056324,
+      "clip_frac": 0.0,
+      "elapsed_s": 1612.4
+    },
+    {
+      "step": 125,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.54397,
+        0.563995,
+        0.578825,
+        0.658763
+      ],
+      "reward_mean": 0.586388,
+      "reward_max": 0.658763,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.058634,
+      "clip_frac": 0.0,
+      "elapsed_s": 1626.0
+    },
+    {
+      "step": 126,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.618202,
+        0.678617,
+        0.623665,
+        0.587292
+      ],
+      "reward_mean": 0.626944,
+      "reward_max": 0.678617,
+      "adv_std": 0.99997,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.037467,
+      "clip_frac": 0.0,
+      "elapsed_s": 1639.1
+    },
+    {
+      "step": 127,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.657796,
+        0.721065,
+        0.704511,
+        0.669101
+      ],
+      "reward_mean": 0.688118,
+      "reward_max": 0.721065,
+      "adv_std": 0.999961,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.025977,
+      "clip_frac": 0.0,
+      "elapsed_s": 1651.4
+    },
+    {
+      "step": 128,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.645239,
+        0.595105,
+        0.633772,
+        0.591854
+      ],
+      "reward_mean": 0.616492,
+      "reward_max": 0.645239,
+      "adv_std": 0.999957,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.019183,
+      "clip_frac": 0.0,
+      "elapsed_s": 1665.2
+    },
+    {
+      "step": 129,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.677922,
+        0.674505,
+        0.600871,
+        0.667576
+      ],
+      "reward_mean": 0.655219,
+      "reward_max": 0.677922,
+      "adv_std": 0.999968,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.023053,
+      "clip_frac": 0.0,
+      "elapsed_s": 1678.0
+    },
+    {
+      "step": 130,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.522279,
+        0.556445,
+        0.495491,
+        0.55065
+      ],
+      "reward_mean": 0.531216,
+      "reward_max": 0.556445,
+      "adv_std": 0.999959,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.060053,
+      "clip_frac": 0.0,
+      "elapsed_s": 1691.3
+    },
+    {
+      "step": 131,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.689493,
+        0.548935,
+        0.660712,
+        0.668042
+      ],
+      "reward_mean": 0.641795,
+      "reward_max": 0.689493,
+      "adv_std": 0.999982,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.063287,
+      "clip_frac": 0.0,
+      "elapsed_s": 1703.8
+    },
+    {
+      "step": 132,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.6405,
+        0.670867,
+        0.667308,
+        0.735591
+      ],
+      "reward_mean": 0.678566,
+      "reward_max": 0.735591,
+      "adv_std": 0.999971,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.053375,
+      "clip_frac": 0.0,
+      "elapsed_s": 1716.8
+    },
+    {
+      "step": 133,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.499653,
+        0.554962,
+        0.614818,
+        0.560031
+      ],
+      "reward_mean": 0.557366,
+      "reward_max": 0.614818,
+      "adv_std": 0.999975,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.049011,
+      "clip_frac": 0.0,
+      "elapsed_s": 1729.8
+    },
+    {
+      "step": 134,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.650185,
+        0.524102,
+        0.611559,
+        0.592561
+      ],
+      "reward_mean": 0.594602,
+      "reward_max": 0.650185,
+      "adv_std": 0.999978,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.050366,
+      "clip_frac": 0.0,
+      "elapsed_s": 1742.8
+    },
+    {
+      "step": 135,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.574619,
+        0.582469,
+        0.652101,
+        0.729624
+      ],
+      "reward_mean": 0.634703,
+      "reward_max": 0.729624,
+      "adv_std": 0.999984,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.041022,
+      "clip_frac": 0.0,
+      "elapsed_s": 1755.5
+    },
+    {
+      "step": 136,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.663993,
+        0.662996,
+        0.729881,
+        0.604231
+      ],
+      "reward_mean": 0.665275,
+      "reward_max": 0.729881,
+      "adv_std": 0.999978,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.038136,
+      "clip_frac": 0.0,
+      "elapsed_s": 1767.9
+    },
+    {
+      "step": 137,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.576675,
+        0.548093,
+        0.576097,
+        0.618132
+      ],
+      "reward_mean": 0.579749,
+      "reward_max": 0.618132,
+      "adv_std": 0.99996,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.058289,
+      "clip_frac": 0.0,
+      "elapsed_s": 1781.1
+    },
+    {
+      "step": 138,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.681912,
+        0.613085,
+        0.723228,
+        0.720613
+      ],
+      "reward_mean": 0.684709,
+      "reward_max": 0.723228,
+      "adv_std": 0.999978,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.039011,
+      "clip_frac": 0.0,
+      "elapsed_s": 1793.7
+    },
+    {
+      "step": 139,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.783739,
+        0.678445,
+        0.711081,
+        0.64298
+      ],
+      "reward_mean": 0.704061,
+      "reward_max": 0.783739,
+      "adv_std": 0.999981,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.066766,
+      "clip_frac": 0.0,
+      "elapsed_s": 1806.2
+    },
+    {
+      "step": 140,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.840785,
+        0.780482,
+        0.765884,
+        0.762174
+      ],
+      "reward_mean": 0.787331,
+      "reward_max": 0.840785,
+      "adv_std": 0.999968,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.096737,
+      "clip_frac": 0.0,
+      "elapsed_s": 1818.2
+    },
+    {
+      "step": 141,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.667386,
+        0.5485,
+        0.612928,
+        0.590361
+      ],
+      "reward_mean": 0.604794,
+      "reward_max": 0.667386,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.065763,
+      "clip_frac": 0.0,
+      "elapsed_s": 1830.7
+    },
+    {
+      "step": 142,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.776691,
+        0.70296,
+        0.609295,
+        0.54117
+      ],
+      "reward_mean": 0.657529,
+      "reward_max": 0.776691,
+      "adv_std": 0.999989,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.03804,
+      "clip_frac": 0.0,
+      "elapsed_s": 1845.2
+    },
+    {
+      "step": 143,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.643082,
+        0.653999,
+        0.565037,
+        0.748076
+      ],
+      "reward_mean": 0.652548,
+      "reward_max": 0.748076,
+      "adv_std": 0.999985,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.048129,
+      "clip_frac": 0.0,
+      "elapsed_s": 1858.6
+    },
+    {
+      "step": 144,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.63961,
+        0.56068,
+        0.625415,
+        0.589821
+      ],
+      "reward_mean": 0.603881,
+      "reward_max": 0.63961,
+      "adv_std": 0.999968,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.034044,
+      "clip_frac": 0.0,
+      "elapsed_s": 1871.2
+    },
+    {
+      "step": 145,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.668984,
+        0.7671,
+        0.670631,
+        0.655888
+      ],
+      "reward_mean": 0.690651,
+      "reward_max": 0.7671,
+      "adv_std": 0.999978,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.035027,
+      "clip_frac": 0.0,
+      "elapsed_s": 1883.8
+    },
+    {
+      "step": 146,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.548073,
+        0.525493,
+        0.490949,
+        0.524551
+      ],
+      "reward_mean": 0.522266,
+      "reward_max": 0.548073,
+      "adv_std": 0.999951,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.067301,
+      "clip_frac": 0.0,
+      "elapsed_s": 1896.3
+    },
+    {
+      "step": 147,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.663976,
+        0.603675,
+        0.624708,
+        0.608088
+      ],
+      "reward_mean": 0.625112,
+      "reward_max": 0.663976,
+      "adv_std": 0.999958,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.090553,
+      "clip_frac": 0.0,
+      "elapsed_s": 1908.8
+    },
+    {
+      "step": 148,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.730251,
+        0.650055,
+        0.623999,
+        0.629555
+      ],
+      "reward_mean": 0.658465,
+      "reward_max": 0.730251,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.074931,
+      "clip_frac": 0.0,
+      "elapsed_s": 1921.7
+    },
+    {
+      "step": 149,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.560003,
+        0.52654,
+        0.537987,
+        0.514776
+      ],
+      "reward_mean": 0.534826,
+      "reward_max": 0.560003,
+      "adv_std": 0.99994,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.058275,
+      "clip_frac": 0.0,
+      "elapsed_s": 1934.7
+    },
+    {
+      "step": 150,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.591425,
+        0.61967,
+        0.625365,
+        0.587639
+      ],
+      "reward_mean": 0.606025,
+      "reward_max": 0.625365,
+      "adv_std": 0.99994,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.098846,
+      "clip_frac": 0.0,
+      "elapsed_s": 1947.5
+    },
+    {
+      "step": 151,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.571474,
+        0.590141,
+        0.722314,
+        0.656927
+      ],
+      "reward_mean": 0.635214,
+      "reward_max": 0.722314,
+      "adv_std": 0.999983,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.044178,
+      "clip_frac": 0.0,
+      "elapsed_s": 1961.9
+    },
+    {
+      "step": 152,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.694919,
+        0.631213,
+        0.673656,
+        0.644858
+      ],
+      "reward_mean": 0.661161,
+      "reward_max": 0.694919,
+      "adv_std": 0.99996,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.051764,
+      "clip_frac": 0.0,
+      "elapsed_s": 1974.8
+    },
+    {
+      "step": 153,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.675697,
+        0.552873,
+        0.610245,
+        0.597874
+      ],
+      "reward_mean": 0.609172,
+      "reward_max": 0.675697,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.060482,
+      "clip_frac": 0.0,
+      "elapsed_s": 1987.7
+    },
+    {
+      "step": 154,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.625253,
+        0.717252,
+        0.619664,
+        0.62403
+      ],
+      "reward_mean": 0.64655,
+      "reward_max": 0.717252,
+      "adv_std": 0.999976,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.038368,
+      "clip_frac": 0.0,
+      "elapsed_s": 2000.5
+    },
+    {
+      "step": 155,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.567515,
+        0.722371,
+        0.789543,
+        0.710251
+      ],
+      "reward_mean": 0.69742,
+      "reward_max": 0.789543,
+      "adv_std": 0.999988,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.05449,
+      "clip_frac": 0.0,
+      "elapsed_s": 2012.7
+    },
+    {
+      "step": 156,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.788782,
+        0.703679,
+        0.788223,
+        0.766855
+      ],
+      "reward_mean": 0.761885,
+      "reward_max": 0.788782,
+      "adv_std": 0.999971,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.07684,
+      "clip_frac": 0.0,
+      "elapsed_s": 2026.3
+    },
+    {
+      "step": 157,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.635795,
+        0.606958,
+        0.522655,
+        0.574534
+      ],
+      "reward_mean": 0.584985,
+      "reward_max": 0.635795,
+      "adv_std": 0.999976,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.074998,
+      "clip_frac": 0.0,
+      "elapsed_s": 2039.4
+    },
+    {
+      "step": 158,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.65063,
+        0.698027,
+        0.548749,
+        0.594928
+      ],
+      "reward_mean": 0.623084,
+      "reward_max": 0.698027,
+      "adv_std": 0.999982,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.02778,
+      "clip_frac": 0.0,
+      "elapsed_s": 2052.4
+    },
+    {
+      "step": 159,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.685625,
+        0.559128,
+        0.650781,
+        0.705702
+      ],
+      "reward_mean": 0.650309,
+      "reward_max": 0.705702,
+      "adv_std": 0.999982,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.050402,
+      "clip_frac": 0.0,
+      "elapsed_s": 2064.8
+    },
+    {
+      "step": 160,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.588756,
+        0.613442,
+        0.629158,
+        0.599159
+      ],
+      "reward_mean": 0.607629,
+      "reward_max": 0.629158,
+      "adv_std": 0.999934,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.0294,
+      "clip_frac": 0.0,
+      "elapsed_s": 2077.5
+    },
+    {
+      "step": 161,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.684497,
+        0.704354,
+        0.764887,
+        0.643031
+      ],
+      "reward_mean": 0.699192,
+      "reward_max": 0.764887,
+      "adv_std": 0.999977,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.038431,
+      "clip_frac": 0.0,
+      "elapsed_s": 2089.8
+    },
+    {
+      "step": 162,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.513955,
+        0.563591,
+        0.669838,
+        0.534082
+      ],
+      "reward_mean": 0.570366,
+      "reward_max": 0.669838,
+      "adv_std": 0.999983,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.048966,
+      "clip_frac": 0.0,
+      "elapsed_s": 2102.4
+    },
+    {
+      "step": 163,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.529382,
+        0.633599,
+        0.67912,
+        0.565157
+      ],
+      "reward_mean": 0.601815,
+      "reward_max": 0.67912,
+      "adv_std": 0.999983,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.057923,
+      "clip_frac": 0.0,
+      "elapsed_s": 2115.1
+    },
+    {
+      "step": 164,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.637469,
+        0.70297,
+        0.671984,
+        0.70883
+      ],
+      "reward_mean": 0.680313,
+      "reward_max": 0.70883,
+      "adv_std": 0.999965,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.042878,
+      "clip_frac": 0.0,
+      "elapsed_s": 2128.5
+    },
+    {
+      "step": 165,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.641411,
+        0.61544,
+        0.566384,
+        0.62012
+      ],
+      "reward_mean": 0.610839,
+      "reward_max": 0.641411,
+      "adv_std": 0.999964,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.035613,
+      "clip_frac": 0.0,
+      "elapsed_s": 2141.2
+    },
+    {
+      "step": 166,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.446848,
+        0.600158,
+        0.56395,
+        0.58432
+      ],
+      "reward_mean": 0.548819,
+      "reward_max": 0.600158,
+      "adv_std": 0.999983,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.073072,
+      "clip_frac": 0.0,
+      "elapsed_s": 2154.7
+    },
+    {
+      "step": 167,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.710866,
+        0.676124,
+        0.588018,
+        0.68697
+      ],
+      "reward_mean": 0.665494,
+      "reward_max": 0.710866,
+      "adv_std": 0.999978,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.063557,
+      "clip_frac": 0.0,
+      "elapsed_s": 2167.9
+    },
+    {
+      "step": 168,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.670439,
+        0.656851,
+        0.615243,
+        0.734932
+      ],
+      "reward_mean": 0.669366,
+      "reward_max": 0.734932,
+      "adv_std": 0.999977,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.048457,
+      "clip_frac": 0.0,
+      "elapsed_s": 2180.5
+    },
+    {
+      "step": 169,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.495654,
+        0.62171,
+        0.614805,
+        0.63874
+      ],
+      "reward_mean": 0.592727,
+      "reward_max": 0.63874,
+      "adv_std": 0.999982,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.06176,
+      "clip_frac": 0.0,
+      "elapsed_s": 2193.7
+    },
+    {
+      "step": 170,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.725829,
+        0.708814,
+        0.681289,
+        0.667228
+      ],
+      "reward_mean": 0.69579,
+      "reward_max": 0.725829,
+      "adv_std": 0.999956,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.034693,
+      "clip_frac": 0.0,
+      "elapsed_s": 2206.0
+    },
+    {
+      "step": 171,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.605911,
+        0.663127,
+        0.756245,
+        0.757432
+      ],
+      "reward_mean": 0.695679,
+      "reward_max": 0.757432,
+      "adv_std": 0.999984,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.07925,
+      "clip_frac": 0.0,
+      "elapsed_s": 2219.1
+    },
+    {
+      "step": 172,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.786851,
+        0.658334,
+        0.778046,
+        0.696497
+      ],
+      "reward_mean": 0.729932,
+      "reward_max": 0.786851,
+      "adv_std": 0.999982,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.079567,
+      "clip_frac": 0.0,
+      "elapsed_s": 2231.6
+    },
+    {
+      "step": 173,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.618837,
+        0.550106,
+        0.603304,
+        0.589889
+      ],
+      "reward_mean": 0.590534,
+      "reward_max": 0.618837,
+      "adv_std": 0.999961,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.073185,
+      "clip_frac": 0.0,
+      "elapsed_s": 2244.2
+    },
+    {
+      "step": 174,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.534388,
+        0.675587,
+        0.508631,
+        0.604248
+      ],
+      "reward_mean": 0.580713,
+      "reward_max": 0.675587,
+      "adv_std": 0.999985,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.063438,
+      "clip_frac": 0.0,
+      "elapsed_s": 2256.9
+    },
+    {
+      "step": 175,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.675655,
+        0.636633,
+        0.604159,
+        0.70247
+      ],
+      "reward_mean": 0.654729,
+      "reward_max": 0.70247,
+      "adv_std": 0.999973,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.033218,
+      "clip_frac": 0.0,
+      "elapsed_s": 2269.4
+    },
+    {
+      "step": 176,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.567713,
+        0.593054,
+        0.633486,
+        0.638591
+      ],
+      "reward_mean": 0.608211,
+      "reward_max": 0.638591,
+      "adv_std": 0.999966,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.069456,
+      "clip_frac": 0.0,
+      "elapsed_s": 2282.0
+    },
+    {
+      "step": 177,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.773168,
+        0.719831,
+        0.683027,
+        0.766855
+      ],
+      "reward_mean": 0.73572,
+      "reward_max": 0.773168,
+      "adv_std": 0.999973,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.055694,
+      "clip_frac": 0.0,
+      "elapsed_s": 2295.1
+    },
+    {
+      "step": 178,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.564539,
+        0.549145,
+        0.492326,
+        0.599312
+      ],
+      "reward_mean": 0.55133,
+      "reward_max": 0.599312,
+      "adv_std": 0.999974,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.059857,
+      "clip_frac": 0.0,
+      "elapsed_s": 2307.8
+    },
+    {
+      "step": 179,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.652023,
+        0.628864,
+        0.708299,
+        0.65027
+      ],
+      "reward_mean": 0.659864,
+      "reward_max": 0.708299,
+      "adv_std": 0.999966,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.064591,
+      "clip_frac": 0.0,
+      "elapsed_s": 2321.1
+    },
+    {
+      "step": 180,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.719133,
+        0.70026,
+        0.642104,
+        0.652887
+      ],
+      "reward_mean": 0.678596,
+      "reward_max": 0.719133,
+      "adv_std": 0.999969,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.074484,
+      "clip_frac": 0.0,
+      "elapsed_s": 2334.0
+    },
+    {
+      "step": 181,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.557631,
+        0.570262,
+        0.527854,
+        0.520981
+      ],
+      "reward_mean": 0.544182,
+      "reward_max": 0.570262,
+      "adv_std": 0.999951,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.098412,
+      "clip_frac": 0.0,
+      "elapsed_s": 2347.3
+    },
+    {
+      "step": 182,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.614873,
+        0.661683,
+        0.665155,
+        0.61376
+      ],
+      "reward_mean": 0.638868,
+      "reward_max": 0.665155,
+      "adv_std": 0.999959,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.05097,
+      "clip_frac": 0.0,
+      "elapsed_s": 2359.7
+    },
+    {
+      "step": 183,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.593989,
+        0.432749,
+        0.680725,
+        0.61858
+      ],
+      "reward_mean": 0.581511,
+      "reward_max": 0.680725,
+      "adv_std": 0.999989,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.056633,
+      "clip_frac": 0.0,
+      "elapsed_s": 2372.2
+    },
+    {
+      "step": 184,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.668217,
+        0.578106,
+        0.665353,
+        0.668357
+      ],
+      "reward_mean": 0.645008,
+      "reward_max": 0.668357,
+      "adv_std": 0.999974,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.02998,
+      "clip_frac": 0.0,
+      "elapsed_s": 2384.9
+    },
+    {
+      "step": 185,
+      "prompt": "A cute little bird flew to the window sill of a house",
+      "rewards": [
+        0.631018,
+        0.66688,
+        0.611896,
+        0.603493
+      ],
+      "reward_mean": 0.628322,
+      "reward_max": 0.66688,
+      "adv_std": 0.999959,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.09963,
+      "clip_frac": 0.0,
+      "elapsed_s": 2397.7
+    },
+    {
+      "step": 186,
+      "prompt": "The DOTA2 hero Alchemist is holding a shining Radiance in his hand.",
+      "rewards": [
+        0.744402,
+        0.7178,
+        0.633041,
+        0.72367
+      ],
+      "reward_mean": 0.704728,
+      "reward_max": 0.744402,
+      "adv_std": 0.999976,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.011264,
+      "clip_frac": 0.0,
+      "elapsed_s": 2410.3
+    },
+    {
+      "step": 187,
+      "prompt": "attractive waitress pouring an endless cup of coffee in a 50s diner",
+      "rewards": [
+        0.69774,
+        0.706594,
+        0.575082,
+        0.743649
+      ],
+      "reward_mean": 0.680766,
+      "reward_max": 0.743649,
+      "adv_std": 0.999984,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.059026,
+      "clip_frac": 0.0,
+      "elapsed_s": 2422.7
+    },
+    {
+      "step": 188,
+      "prompt": "13 glasses with different colored drinks in a bar with neon lights Modern futuristic comic style",
+      "rewards": [
+        0.681929,
+        0.747247,
+        0.73572,
+        0.782794
+      ],
+      "reward_mean": 0.736923,
+      "reward_max": 0.782794,
+      "adv_std": 0.999972,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.085346,
+      "clip_frac": 0.0,
+      "elapsed_s": 2435.4
+    },
+    {
+      "step": 189,
+      "prompt": "show crypto market in tanking and add sound track.",
+      "rewards": [
+        0.560377,
+        0.552997,
+        0.614913,
+        0.590755
+      ],
+      "reward_mean": 0.579761,
+      "reward_max": 0.614913,
+      "adv_std": 0.99996,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.091217,
+      "clip_frac": 0.0,
+      "elapsed_s": 2447.8
+    },
+    {
+      "step": 190,
+      "prompt": "Archeologists discover a generic plastic chair in the desert, excavating and dusting it with great care.",
+      "rewards": [
+        0.604508,
+        0.556213,
+        0.646432,
+        0.604337
+      ],
+      "reward_mean": 0.602873,
+      "reward_max": 0.646432,
+      "adv_std": 0.999969,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.081583,
+      "clip_frac": 0.0,
+      "elapsed_s": 2460.8
+    },
+    {
+      "step": 191,
+      "prompt": "a robot holding baby Jesus at the nativity",
+      "rewards": [
+        0.694859,
+        0.671504,
+        0.729401,
+        0.709046
+      ],
+      "reward_mean": 0.701202,
+      "reward_max": 0.729401,
+      "adv_std": 0.999953,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.05061,
+      "clip_frac": 0.0,
+      "elapsed_s": 2473.7
+    },
+    {
+      "step": 192,
+      "prompt": "old footage from soldier attacking a wolf, cinematic",
+      "rewards": [
+        0.589329,
+        0.568498,
+        0.659053,
+        0.56349
+      ],
+      "reward_mean": 0.595093,
+      "reward_max": 0.659053,
+      "adv_std": 0.999974,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.076152,
+      "clip_frac": 0.0,
+      "elapsed_s": 2487.0
+    },
+    {
+      "step": 193,
+      "prompt": "a cartoon mushroom being picked by a wizard",
+      "rewards": [
+        0.721078,
+        0.673028,
+        0.774795,
+        0.712198
+      ],
+      "reward_mean": 0.720275,
+      "reward_max": 0.774795,
+      "adv_std": 0.999972,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.037218,
+      "clip_frac": 0.0,
+      "elapsed_s": 2500.0
+    },
+    {
+      "step": 194,
+      "prompt": "Ukrainian military defends itself against Russian occupiers",
+      "rewards": [
+        0.483578,
+        0.605307,
+        0.486658,
+        0.530756
+      ],
+      "reward_mean": 0.526575,
+      "reward_max": 0.605307,
+      "adv_std": 0.99998,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.082431,
+      "clip_frac": 0.0,
+      "elapsed_s": 2513.0
+    },
+    {
+      "step": 195,
+      "prompt": "police officers dancing in the street",
+      "rewards": [
+        0.650173,
+        0.657427,
+        0.554159,
+        0.693678
+      ],
+      "reward_mean": 0.638859,
+      "reward_max": 0.693678,
+      "adv_std": 0.999981,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.068023,
+      "clip_frac": 0.0,
+      "elapsed_s": 2526.0
+    },
+    {
+      "step": 196,
+      "prompt": "golden skeletons rapping into a fisheye camera",
+      "rewards": [
+        0.739691,
+        0.63303,
+        0.685469,
+        0.734377
+      ],
+      "reward_mean": 0.698142,
+      "reward_max": 0.739691,
+      "adv_std": 0.999977,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.072451,
+      "clip_frac": 0.0,
+      "elapsed_s": 2538.7
+    },
+    {
+      "step": 197,
+      "prompt": "Before my bed a pool of night.",
+      "rewards": [
+        0.528397,
+        0.544834,
+        0.549704,
+        0.587609
+      ],
+      "reward_mean": 0.552636,
+      "reward_max": 0.587609,
+      "adv_std": 0.999954,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.11951,
+      "clip_frac": 0.0,
+      "elapsed_s": 2551.3
+    },
+    {
+      "step": 198,
+      "prompt": "anime stars spreading across the universe timelapse",
+      "rewards": [
+        0.602133,
+        0.608745,
+        0.621398,
+        0.472111
+      ],
+      "reward_mean": 0.576097,
+      "reward_max": 0.621398,
+      "adv_std": 0.999983,
+      "loss": 0.0,
+      "kl": 0.0,
+      "kl_ref": -0.088262,
+      "clip_frac": 0.0,
+      "elapsed_s": 2564.4
+    },
+    {
+      "step": 199,
+      "prompt": "a roller skate in the street",
+      "rewards": [
+        0.625358,
+        0.603465,
+        0.587465,
+        0.422546
+      ],
+      "reward_mean": 0.559708,
+      "reward_max": 0.625358,
+      "adv_std": 0.999988,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.080846,
+      "clip_frac": 0.0,
+      "elapsed_s": 2577.5
+    },
+    {
+      "step": 200,
+      "prompt": "a pregnant woman talking to a handset at the end of a long cord tie with a fetus in her womb",
+      "rewards": [
+        0.63783,
+        0.726813,
+        0.572435,
+        0.644764
+      ],
+      "reward_mean": 0.64546,
+      "reward_max": 0.726813,
+      "adv_std": 0.999982,
+      "loss": -0.0,
+      "kl": 0.0,
+      "kl_ref": -0.040892,
+      "clip_frac": 0.0,
+      "elapsed_s": 2590.1
+    }
+  ],
+  "notes": [
+    "在线 reward 用 CLIP 图文相似度 + 轻量画质启发式，与离线 GBDT（62 维 P1 特征）不是同一模型；",
+    "对数概率用「加噪后 UNet 预测噪声的负 MSE」近似，是工程简化，非严格 diffusion log-prob；",
+    "因此本实验只能说明「轻量可微 reward 能否驱动生成器」，不能等同于 P3 reward 的 RL 效果；",
+    "若 reward 单调上升但人眼质量下降，即为在线场景的 reward hacking，应与 P4 结论对照。"
+  ]
+}

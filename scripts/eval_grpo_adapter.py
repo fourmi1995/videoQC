@@ -140,9 +140,28 @@ def main() -> int:
         base_imgs.append([gen(prompt, s) for s in seeds])
 
     print(f"[eval] base 出图完成，加载 adapter {adapter_dir}", flush=True)
-    pipe.load_lora_weights(str(adapter_dir))
-    if hasattr(pipe, "fuse_lora"):
-        pipe.fuse_lora()
+
+    # ⚠️ 训练侧用 peft.get_peft_model 保存，adapter 的 key 是 PEFT 格式
+    # （`base_model.model.<unet 路径>.lora_A.weight`）。diffusers 的
+    # pipe.load_lora_weights 只认 diffusers 格式（`unet.` 前缀），遇到 PEFT 格式
+    # 只会打印 "No LoRA keys associated to UNet2DConditionModel found" 然后**静默不加载**，
+    # 结果是 base 与 after 出图逐像素相同、delta 恒为 0（实测踩过）。
+    # 因此这里用与训练一致的 PeftModel.from_pretrained 加载，再 merge 回 base 权重。
+    from peft import PeftModel
+
+    _w_before = pipe.unet.conv_in.weight.detach().float().abs().sum().item()
+    _probe_mod = pipe.unet.down_blocks[1].attentions[0].transformer_blocks[0].attn1.to_k
+    _k_before = _probe_mod.weight.detach().float().clone()
+    pipe.unet = PeftModel.from_pretrained(pipe.unet, str(adapter_dir))
+    pipe.unet = pipe.unet.merge_and_unload()
+    _k_after = pipe.unet.down_blocks[1].attentions[0].transformer_blocks[0].attn1.to_k.weight.detach().float()
+    _changed = float((_k_after - _k_before).abs().sum())
+    print(f"[eval] adapter 已加载并 merge，to_k 权重变化量={_changed:.4f}", flush=True)
+    if _changed <= 0:
+        raise RuntimeError(
+            "adapter 加载后权重没有变化——load_lora_weights 对 PEFT 格式会静默失效，"
+            "必须用 PeftModel.from_pretrained 或先转换 key 前缀。"
+        )
     torch.cuda.empty_cache()
 
     for pi, prompt in enumerate(prompts):

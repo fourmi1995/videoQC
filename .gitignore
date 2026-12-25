@@ -139,4 +139,8 @@ data/processed/sheets2/
 !results/reports/p4_vlm_reward.md
 !results/reports/p4_vlm_reward.json
 !results/reports/p4_variant_vlm_full.json
+!results/reports/reward_p3_lora.json
+!results/reports/reward_p3_lora_full.json
+!results/reports/p6_grpo.json
+!results/reports/p6_grpo_eval.json
 data/processed/spotcheck_sheets/
