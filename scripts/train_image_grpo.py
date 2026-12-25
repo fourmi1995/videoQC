@@ -165,15 +165,32 @@ def aesthetic_reward(images: Sequence[Any]) -> list[float]:
     return out
 
 
+def _as_tensor(out):
+    """兼容 transformers 4.x / 5.x：get_*_features 可能返回 Tensor 或 ModelOutput。
+
+    5.x 起返回 BaseModelOutputWithPooling（需取 .pooler_output 或 .last_hidden_state）；
+    4.x 直接返回 Tensor。
+    """
+    if hasattr(out, "norm"):  # 已经是 Tensor
+        return out
+    for attr in ("pooler_output", "image_embeds", "text_embeds", "last_hidden_state"):
+        val = getattr(out, attr, None)
+        if val is not None:
+            return val if val.dim() == 2 else val[:, 0]
+    raise TypeError(f"无法从 {type(out).__name__} 取出 embedding")
+
+
 def _clipscore_reward(images, prompt: str, clip_model, clip_proc, device) -> list[float]:
     """CLIP 图文相似度（越高越贴合 prompt）。"""
     import torch
 
     with torch.no_grad():
         inputs = clip_proc(text=[prompt], images=list(images), return_tensors="pt", padding=True).to(device)
-        img_emb = clip_model.get_image_features(pixel_values=inputs["pixel_values"])
-        txt_emb = clip_model.get_text_features(
-            input_ids=inputs["input_ids"], attention_mask=inputs.get("attention_mask")
+        img_emb = _as_tensor(clip_model.get_image_features(pixel_values=inputs["pixel_values"]))
+        txt_emb = _as_tensor(
+            clip_model.get_text_features(
+                input_ids=inputs["input_ids"], attention_mask=inputs.get("attention_mask")
+            )
         )
         img_emb = img_emb / img_emb.norm(dim=-1, keepdim=True)
         txt_emb = txt_emb / txt_emb.norm(dim=-1, keepdim=True)
@@ -253,6 +270,13 @@ def main() -> int:
     pipe.text_encoder_2.requires_grad_(False)
     pipe.unet.enable_gradient_checkpointing()
 
+    # SDXL 的 fp16 VAE 解码会输出全 NaN（实测：dec 全 nan → PIL 图全黑）。
+    # 后果极隐蔽：4 张采样图逐像素相同 → aesthetic/CLIP reward 全等 →
+    # group_advantages 全 0 → 每一步都被「组内 reward 全等，跳过」吞掉，训练完全空转。
+    # 必须 upcast 到 fp32 再 decode（显存 +约 1GB，12GB 卡可承受）。
+    pipe.upcast_vae()
+    print(f"[grpo] VAE 已 upcast 到 fp32（避免 fp16 decode 全 NaN）", flush=True)
+
     from peft import LoraConfig, get_peft_model
 
     unet = get_peft_model(
@@ -321,8 +345,10 @@ def main() -> int:
         """同一 prompt 采样 G 张图；返回 (终态 latent, PIL 图)。
 
         直接取 output_type="latent" 的采样终态 latent 供 log-prob 复用。
-        不能把 PIL 图重新喂回 VAE 编码：SDXL fp16 VAE 编码实测输出全 NaN（已在本机验证），
+        不能把 PIL 图重新喂回 VAE 编码：SDXL fp16 VAE 编码实测输出全 NaN，
         而 fp32 编码又要多一份 VAE 显存；复用 latent 既避免 NaN 也省算力。
+        解码前必须确认 VAE 已 upcast 到 fp32（见 main 里的 pipe.upcast_vae()），
+        否则 decode 出 NaN、图片全黑、reward 全等，训练会静默空转。
         """
         pe, ne, pooled, npooled = prompt_cache[prompt]
         g = torch.Generator(device=device).manual_seed(random.randint(0, 2**31 - 1))
@@ -345,6 +371,11 @@ def main() -> int:
                 dec = pipe.vae.decode(
                     lat.to(pipe.vae.dtype) / pipe.vae.config.scaling_factor, return_dict=False
                 )[0]
+            if torch.isnan(dec).any():
+                raise RuntimeError(
+                    "VAE decode 输出 NaN（图片会全黑 → reward 全等 → 训练静默空转）。"
+                    "检查是否调用了 pipe.upcast_vae()，以及 pipe.vae.dtype 是否为 fp32。"
+                )
             images.append(pipe.image_processor.postprocess(dec, output_type="pil")[0])
             latents.append(lat.detach())
         return latents, images
@@ -402,13 +433,22 @@ def main() -> int:
     # ---- 训练循环 ----
     history: list[dict] = []
     t0 = time.time()
+    n_skipped = 0
     for step in range(1, args.steps + 1):
         prompt = prompts[(step - 1) % len(prompts)]
         latents, imgs = sample_group(prompt)
         rewards = compute_reward(imgs, prompt)
         advs = group_advantages(rewards)
         if all(abs(a) < 1e-9 for a in advs):
-            print(f"[grpo] step{step} 组内 reward 全等，跳过", flush=True)
+            n_skipped += 1
+            print(f"[grpo] step{step} 组内 reward 全等，跳过（累计 {n_skipped}/{step}）", flush=True)
+            # 连续大量全等 = reward 链路坏了（曾因 fp16 VAE 解码全 NaN 导致图片全黑，
+            # 4 张图逐像素相同 → reward 恒等 → 72 步全部空转）。宁可报错也不要静默跑完。
+            if n_skipped >= 20 and n_skipped == step:
+                raise RuntimeError(
+                    f"连续 {n_skipped} 步组内 reward 全等：reward 链路异常"
+                    "（采样图是否全黑？VAE 是否 fp32？CLIP 是否返回有效 embedding？）"
+                )
             continue
 
         probes = make_probes(latents)

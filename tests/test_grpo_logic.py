@@ -6,6 +6,7 @@ import math
 import unittest
 
 from scripts.train_image_grpo import (
+    _as_tensor,
     aesthetic_reward,
     group_advantages,
     kl_penalty,
@@ -122,6 +123,57 @@ class TestAestheticReward(unittest.TestCase):
         checker = self._img(128, "checker")
         out = aesthetic_reward([flat, checker])
         self.assertGreater(out[1], out[0])
+
+
+class TestAsTensor(unittest.TestCase):
+    """CLIP embedding 提取要同时兼容 transformers 4.x（Tensor）与 5.x（ModelOutput）。
+
+    远程环境是 5.27.1，get_image_features 返回 BaseModelOutputWithPooling，
+    直接 .norm() 会 AttributeError——这是实跑第 1 步就崩的原因。
+    """
+
+    class _FakeOutput:
+        def __init__(self, **kw) -> None:
+            self.__dict__.update(kw)
+
+    class _FakeTensor:
+        """最小 Tensor 替身：只提供 norm / dim / __getitem__。"""
+
+        def __init__(self, shape, tag="t") -> None:
+            self.shape = shape
+            self.tag = tag
+
+        def dim(self) -> int:
+            return len(self.shape)
+
+        def __getitem__(self, idx):
+            return self
+
+        def norm(self, *a, **kw):
+            return self
+
+    def test_passthrough_tensor_4x(self) -> None:
+        t = self._FakeTensor((4, 512))
+        self.assertIs(_as_tensor(t), t)
+
+    def test_extract_pooler_output_5x(self) -> None:
+        t = self._FakeTensor((4, 512))
+        out = self._FakeOutput(pooler_output=t, last_hidden_state=self._FakeTensor((4, 8, 512)))
+        self.assertIs(_as_tensor(out), t)
+
+    def test_extract_image_embeds_when_no_pooler(self) -> None:
+        t = self._FakeTensor((4, 512))
+        out = self._FakeOutput(image_embeds=t)
+        self.assertIs(_as_tensor(out), t)
+
+    def test_fallback_to_last_hidden_state_takes_cls_token(self) -> None:
+        t = self._FakeTensor((4, 8, 512))
+        out = self._FakeOutput(last_hidden_state=t)
+        self.assertIs(_as_tensor(out), t)  # 3 维时取 [:, 0]
+
+    def test_raises_on_unknown_output(self) -> None:
+        with self.assertRaises(TypeError):
+            _as_tensor(self._FakeOutput(foo=1))
 
 
 if __name__ == "__main__":
