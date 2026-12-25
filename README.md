@@ -22,7 +22,7 @@ curl -s localhost:8080/health | python -m json.tool
 python scripts/train_reward.py && python scripts/run_bon.py
 ```
 
-> 已有产出直接看：P3 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md)、P4 [`bon_vlm.md`](results/reports/bon_vlm.md)、VLM 标注 [`p2_vlm_annotation_report.md`](results/reports/p2_vlm_annotation_report.md)、榜单 [`results/leaderboard.md`](results/leaderboard.md)、技术报告 [`docs/report.md`](docs/report.md)、规则表 [`docs/bon_rules.md`](docs/bon_rules.md)、数据卡 [`docs/dataset_card.md`](docs/dataset_card.md)。
+> 已有产出直接看：**项目复盘 [`docs/retrospective.md`](docs/retrospective.md)**（目标/任务/数据量/踩坑/实验解读）、P3 [`reward_p3_vlm.md`](results/reports/reward_p3_vlm.md)、P4 [`bon_vlm.md`](results/reports/bon_vlm.md)、VLM 标注 [`p2_vlm_annotation_report.md`](results/reports/p2_vlm_annotation_report.md)、榜单 [`results/leaderboard.md`](results/leaderboard.md)、技术报告 [`docs/report.md`](docs/report.md)、规则表 [`docs/bon_rules.md`](docs/bon_rules.md)、数据卡 [`docs/dataset_card.md`](docs/dataset_card.md)。
 
 ---
 
@@ -246,7 +246,7 @@ videoqc/
 │   ├── bon/              # select.py 多策略选择（P4）
 │   └── serve/            # app.py FastAPI/标准库兼容服务 + gradio_app.py（P5）
 ├── configs/metrics.yaml  # 区间 / 阈值 / 启发式权重 / 抽帧与光流配置
-├── docs/                 # metric_definitions.md / metric_glossary.md / reading_notes.md / annotation_guide.md / dataset_card.md / report.md / bon_rules.md
+├── docs/                 # retrospective.md / metric_definitions.md / metric_glossary.md / reading_notes.md / annotation_guide.md / dataset_card.md / report.md / bon_rules.md
 │   └── papers/           # 单篇论文精读 01_VBench.md … 09_Qwen3-VL.md（每篇：背景 / 方法 / 结果数据 / 意义与局限 / 对 VideoQC 的启发）
 ├── scripts/
 │   ├── fetch_videofeedback_subset.py  # P1 数据小样本：远程 ZIP 按需读取 + manifest
