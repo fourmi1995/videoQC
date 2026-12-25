@@ -5,11 +5,11 @@
 
 ## 1. 一句话结论
 
-VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.756 / κ=0.218）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.811** / 未见生成器 **0.805**，pairwise 一致率 **0.853 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.576，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA，test AUC 0.596）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表，并在全量 3936 个候选上证明「VLM 单打分当 reward 会失效」（ρ=0.183，N=16 时质量 1.650 低于随机 1.793）；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
+VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.756 / κ=0.218）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.811** / 未见生成器 **0.805**，pairwise 一致率 **0.853 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.576，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA 两版：v1 test AUC 0.596 仅评原片；v2 加强版 test 0.787 / unseen 0.824，**跨生成器上反超 GBDT 的 0.805**）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表，并在全量 3936 个候选上证明「VLM 单打分当 reward 会失效」（ρ=0.183，N=16 时质量 1.650 低于随机 1.793）；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
 
 > 文中所有分数（AUC / pairwise / ρ / κ / ECE / usable_rate / oracle 等）的名称、计算方式与含义，统一见 [`retrospective.md` §0 分数口径](retrospective.md#0-分数口径名字怎么算什么意义)。
 
-**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方交叉验证已完成（Qwen3-VL-4B，246 条，κ=0.218），Track B QLoRA 已完成（1 epoch / 1200 对，训练量不足）；VBench 只在 dev10（n=10）跑通；Gradio/FastAPI 未实跑截图。
+**边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方交叉验证已完成（Qwen3-VL-4B，246 条，κ=0.218），Track B QLoRA 已完成两版（v1 1200 对/1ep 仅评原片 AUC 0.596；v2 7954 对/2ep 评 1504 条全候选 AUC 0.787 / unseen 0.824，**两版样本不同不可直接相减**）；VBench 只在 dev10（n=10）跑通；Gradio/FastAPI 未实跑截图。
 
 ## 2. 背景与问题定义
 
@@ -164,12 +164,24 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 - 解读：`prompt_alignment` 上二者中等正相关（0.46），说明「像不像 prompt」这一类判断可复现；`subject_consistency` / `temporal_quality` 弱正相关，`artifact_level` 甚至负相关（Qwen 侧该项严重饱和于 5，agent 会按实际伪影给 2–4），与 P1 dev10 观察一致；
 - 结论：agent 标注与第三方 VLM 在**主维度方向一致但尺度不同**，κ 偏低源于口径差异（严格/宽松）而非随机错误；P3/P4 主标签仍用 agent 标注，Qwen 结果作为交叉验证与 `+vlm` 特征来源。
 
-### 5.6 P3 Track B（Qwen3-VL-4B 4-bit QLoRA，`results/reports/reward_p3_lora.json`）
+### 5.6 P3 Track B（Qwen3-VL-4B 4-bit QLoRA，`reward_p3_lora*.json`）
+
+**v1 基线（1200 对 × 1 epoch，仅评原片）**
 
 - 配置：nf4 4-bit + LoRA r=8（q/k/v/o_proj）+ gradient checkpointing，pairwise Bradley-Terry loss（`-log σ(s_win − s_lose)`，s 为「1–5 分数 token 的期望值」），1200 训练对 × 1 epoch、梯度累积 4、lr=1e-4、每候选 8 帧；3080Ti 12GB 峰值显存 **6.0GB**，训练 2252s（约 38 分钟）；
 - 评估（test/test_unseen 原片 94 条，**不参与训练**）：test AUC **0.596**（n=38）、test_unseen AUC **0.610**（n=56）；
-- 解读：显著弱于 Track A（0.811），但**高于随机**，说明「4-bit QLoRA 小 VLM 直接学偏好」这条路在 12GB 卡上跑得通，只是 1200 对/1 epoch 的训练量远不足（常规需数万对 + 2–3 epoch）；Track B 的价值在于**不依赖任何手工指标**、端到端读帧 + prompt，可作为 Track A 在指标失效场景下的补充；
+- 解读：显著弱于 Track A（0.811），但**高于随机**，说明「4-bit QLoRA 小 VLM 直接学偏好」这条路在 12GB 卡上跑得通，只是 1200 对/1 epoch 的训练量远不足；
 - 产物：adapter `results/models/vlm_lora_p3/`（本机不存，远程训练生成）、指标 `results/reports/reward_p3_lora.json`。
+
+**v2 加强版（7954 对 × 2 epoch，评全部候选）**
+
+- 配置：LoRA r=16、梯度累积 8、其余同 v1；新增断点续训 / 每 300 步快照 / LRU 帧缓存；训练 **8.7h（31171s）**，全候选评估 864s，峰值显存 6.0GB；
+- 评估范围：test 608 + test_unseen 896 = **1504 条候选**（含变体，v1 只评 94 条原片）；
+- 结果：test AUC **0.787** / pairwise **0.814**；test_unseen AUC **0.824** / pairwise **0.794**；`auc_original_only` test 0.529 / unseen 0.736；
+- **与 Track A 同口径对照**：test AUC 0.787 vs 0.812、pairwise 0.814 vs 0.853（GBDT 胜）；**test_unseen AUC 0.824 vs 0.805（QLoRA 反超）**、原片内部 unseen 0.736 vs 0.572（QLoRA 明显更强）；
+- 解读：Track B 在**同分布排序**上仍输 GBDT，但在**跨生成器泛化**和**原片内部排序**上更强——因为 GBDT 的 CLIP/VideoScore 特征带生成器分布偏置，换模型就失准，而 QLoRA 直接读帧没有这层偏置。两者互补而非替代：GBDT 做同分布高精度排序（BoN 主策略），QLoRA 做跨生成器兜底判别器。代价是 8.7h 训练 + 推理需 GPU，无法常驻服务；
+- **⚠️ 不可比警示**：v1 的 0.596 与 v2 的 0.787 样本和难度都不同（94 条原片 vs 1504 条含变体候选），不能相减当提升。另注意 v2 的 0.787 有相当部分来自「原片 vs 变体」的粗区分（test 上原片均分 4.336、变体 2.953），原片内部只有 0.529；
+- 产物：`results/reports/reward_p3_lora_full.json`（含逐条打分）。
 
 ### 5.7 P4 补充（早期 320 条子集，已被 §5.3 取代）：VLM-as-reward
 

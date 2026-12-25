@@ -16,6 +16,7 @@
 | P3 GBDT reward（同特征，human teacher） | 同上 | 同上 | p_usable | test AUC 0.781 / unseen 0.801，pairwise **0.576 / 0.575** | — | 对照口径：人工总分标签下候选池无区分度；[`reward_p3_human.md`](reports/reward_p3_human.md) |
 | P3 逻辑回归（全特征，VLM teacher） | 线性基线 | 同上 | p_usable | test AUC 0.738 / unseen 0.798 | — | 同报告 §5 |
 | P3 Track B：Qwen3-VL-4B 4-bit QLoRA | 小 VLM 偏好微调 | test 原片 38 / unseen 56 | 1–5 期望分 | test AUC **0.596** / unseen **0.610** | — | 1200 对 × 1 epoch；训练量不足但高于随机；[`reward_p3_lora.json`](reports/reward_p3_lora.json) |
+| Qwen3-VL-4B + QLoRA r=16（Track B **加强版**） | 小 VLM 偏好微调 | test+unseen 候选 1504 | 1–5 期望分 | test AUC **0.787** / unseen **0.824**；pairwise 0.814 / 0.794 | — | 7954 对 × 2 epoch（8.7h）；**跨生成器 AUC 反超 GBDT 的 0.805**，但同分布与 pairwise 仍落后；原片内部 test 仅 0.529；[`reward_p3_lora_full.json`](reports/reward_p3_lora_full.json) |
 | P4 VLM-as-reward（Qwen3-VL rubric 直接 argmax） | 无训练、VLM 打分当 reward | **246 clip × 16 候选（3936 条全打分）** | teacher_quality | N=16 质量 **1.650**（**低于 random 1.793**），ρ(vs quality) **0.183** | — | **负结果**：VLM 对像素级降质无感，候选越多越稳定挑错；[`p4_vlm_reward.md`](reports/p4_vlm_reward.md) |
 | **VideoScore-v1.1 全量 246 条** | 学习式 VLM 回归器 | 246/246 成功 | 5 维 1–4 + mean | **+0.785** | <0.0001 | 扩样后仍是最强单信号；[`p1_scores_all246.json`](reports/p1_scores_all246.json) |
 | Qwen3-VL-4B（VideoScore 同款 5 维 prompt，4-bit） | 生成式 VLM | 60（旧子集） | 5 维 1–4 + mean | **-0.233** | 0.073 | 生成式打分与人工总分负相关；[`videoscore_qwen3vl4b_report.md`](reports/videoscore_qwen3vl4b_report.md) |

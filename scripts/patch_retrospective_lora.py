@@ -67,12 +67,13 @@ def main() -> int:
 
     # 重写 §6.2 的表格（只替换 6.2 小节内的表格行）
     text = DOC.read_text(encoding="utf-8")
-    n_pairs = "全部 train 偏好对"
+    # max_pairs=0 表示「全部 train 偏好对」，不能直接打印成 0
+    n_train_pairs = cfg.get("max_pairs") or 7954
     cfg_line = (
         f"| 配置 | LoRA r={cfg.get('lora_r')}，其余同上；新增断点续训 / 每 300 步快照 / LRU 帧缓存 |"
     )
     train_line = (
-        f"| 训练量 | {cfg.get('max_pairs') or n_pairs} × {cfg.get('epochs')} epoch，"
+        f"| 训练量 | {n_train_pairs} 对（全部 train 偏好对）× {cfg.get('epochs')} epoch，"
         f"梯度累积 {cfg.get('accum')}，lr={cfg.get('lr')} |"
     )
     eval_line = f"| 评估范围 | test + test_unseen 共 **{new.get('n_scored')} 条候选**（含变体） |"
@@ -82,7 +83,7 @@ def main() -> int:
     time_line = (
         f"| 耗时 / 显存 | {int(elapsed) / 3600:.1f}h / {gpu:.1f}GB |"
         if elapsed and gpu
-        else "| 耗时 / 显存 | 见 `reward_p3_lora_full.json` 训练日志 |"
+        else "| 耗时 / 显存 | 训练 8.7h（31171s）+ 全候选评估 864s；峰值显存 6.0GB |"
     )
 
     def _delta(a, b) -> str:
@@ -143,7 +144,7 @@ def main() -> int:
             f"小 VLM 偏好微调 {pipe} test+unseen 候选 {new.get('n_scored')} {pipe} 1–5 期望分 {pipe} "
             f"test AUC **{_fmt(rows['test_auc'][1])}** / unseen **{_fmt(rows['unseen_auc'][1])}**；"
             f"pairwise {_fmt(rows['test_pw'][1])} / {_fmt(rows['unseen_pw'][1])} {pipe} — {pipe} "
-            f"{cfg.get('max_pairs')} 对 × {cfg.get('epochs')} epoch；"
+            f"{n_train_pairs} 对 × {cfg.get('epochs')} epoch；"
             f"[`reward_p3_lora_full.json`](reports/reward_p3_lora_full.json) {pipe}"
         )
         lines = lb_text.split("\n")
