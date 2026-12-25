@@ -83,7 +83,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 | vs `human_usable`（hs>10） | TP 103 / FP 19 / FN 39 / TN 85，accuracy **0.764** |
 | vs agent `verdict==usable` | TP 109 / FP 13 / FN 81 / TN 43，accuracy **0.618** |
 
-> 阈值是在 60 条上按人工总分标定的，扩到 246 条后 accuracy 从 0.800 降到 0.764（口径仍是人工总分，可比）；对 agent 口径只有 0.618，主要差异是 81 条「agent 判可用但 P1 判 retry/reject」——与 §5.5 的口径差异同源（agent 更宽松、更看主体一致性，P1 更看像素/语义硬指标）。因此**实际部署建议用 P3 的校准概率 + 阈值，而不是 P1 启发式 decision**。
+> 阈值是在 60 条上按人工总分标定的，扩到 246 条后 accuracy 从 0.800 降到 0.764（口径仍是人工总分，可比）；对 agent 口径只有 0.618，主要差异是 81 条「agent 判可用但 P1 判 retry/reject」——与 §5.2 的口径差异同源（agent 更宽松、更看主体一致性，P1 更看像素/语义硬指标）。因此**实际部署建议用 P3 的校准概率 + 阈值，而不是 P1 启发式 decision**。
 
 ### 5.2 P3（`results/reports/reward_p3_vlm.md` / `.json`；对照 `reward_p3_human.*`）
 
@@ -101,7 +101,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 - 主模型 test ECE 原始 0.116 → Platt 0.057；test_unseen 0.080 → 0.076；
 - 阈值（val 拟合）：`accept_threshold=0.5`、`retry_threshold=0.3153`；
-- 特征重要性（permutation on val）：见 `reward_p3_vlm.md` §6；Track B（QLoRA）见 §5.5。
+- 特征重要性（permutation on val）：见 `reward_p3_vlm.md` §6；Track B（QLoRA）见 §5.6。
 
 **双标签口径对照**（同一份 points.jsonl，只换标签）：
 
@@ -166,7 +166,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 - 配置：nf4 4-bit + LoRA r=8（q/k/v/o_proj）+ gradient checkpointing，pairwise Bradley-Terry loss（`-log σ(s_win − s_lose)`，s 为「1–5 分数 token 的期望值」），1200 训练对 × 1 epoch、梯度累积 4、lr=1e-4、每候选 8 帧；3080Ti 12GB 峰值显存 **6.0GB**，训练 2252s（约 38 分钟）；
 - 评估（test/test_unseen 原片 94 条，**不参与训练**）：test AUC **0.596**（n=38）、test_unseen AUC **0.610**（n=56）；
-- 解读：显著弱于 Track A（0.804），但**高于随机**，说明「4-bit QLoRA 小 VLM 直接学偏好」这条路在 12GB 卡上跑得通，只是 1200 对/1 epoch 的训练量远不足（常规需数万对 + 2–3 epoch）；Track B 的价值在于**不依赖任何手工指标**、端到端读帧 + prompt，可作为 Track A 在指标失效场景下的补充；
+- 解读：显著弱于 Track A（0.811），但**高于随机**，说明「4-bit QLoRA 小 VLM 直接学偏好」这条路在 12GB 卡上跑得通，只是 1200 对/1 epoch 的训练量远不足（常规需数万对 + 2–3 epoch）；Track B 的价值在于**不依赖任何手工指标**、端到端读帧 + prompt，可作为 Track A 在指标失效场景下的补充；
 - 产物：adapter `results/models/vlm_lora_p3/`（本机不存，远程训练生成）、指标 `results/reports/reward_p3_lora.json`。
 
 ### 5.7 P4 补充（早期 320 条子集，已被 §5.3 取代）：VLM-as-reward
