@@ -32,6 +32,8 @@ VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏
 
 VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）、usable 二分类一致率 **0.650**、**κ=0.237** —— 两者口径不同（人工总分含 `dynamic_degree` 等整体观感项，VLM 严格看画面可用性与 prompt 对齐），因此 P3/P4 同时报告两套口径。详表见 `docs/dataset_card.md` §3 与 `results/reports/p2_vlm_annotation_report.md`。
 
+> **划分比例与数据字段**：246 个 clip 中，见过的 7 个生成器共 190 个按 prompt 随机切 **60/20/20**（train 114 / val 38 / test 38），未见的 4 个生成器共 56 个全部进 `test_unseen`；候选数严格 = clip × 16。`points.jsonl` / `prefs.jsonl` 的字段表与真实样例、以及每个实验的完整超参见 [`retrospective.md` §9](retrospective.md#9-实验设置数据格式与划分)。
+
 ## 4. 方法
 
 ### 4.1 P1 指标层 （`videoqc/metrics/` + `videoqc/judge/`）

@@ -12,6 +12,7 @@
 > 本文出现的分数很多，名称相近但含义完全不同。本节统一说明**每个分数怎么来的、怎么算的、代表什么、不能代表什么**。
 > 实现位置都标注了，可直接对照代码。目录：
 > §0.1 标签侧（`teacher_quality` 等）· §0.2 评估指标（AUC / pairwise / ρ / κ / ECE）· §0.3 Best-of-N（oracle / usable_rate / 边际增益）· §0.4 降质 penalty · §0.5 P1 指标编号（T1.1–T6.1）· §0.6 split 样本量 · §0.7 边界与注意
+> **想知道「每个实验怎么设的、数据长什么样、train/val/test 怎么切」→ 直接看 [§9 实验设置、数据格式与划分](#9-实验设置数据格式与划分)。**
 
 ### 0.1 标签侧（被预测的「真值」）
 
@@ -103,6 +104,8 @@
 | test_unseen | 896 | **56** | 840 | 4 个**训练时没见过的生成器**（fastsvd / hotshot / zs_576w / anidiff）上的测试集 |
 
 **读法**：`AUC 0.811 (n=608)` 用的是全部 608 条候选；`auc_original_only 0.446 (n=38)` 只用其中的 38 条原片——两个数字的样本差 16 倍，不能互相对齐。表里的 `n` 都是**候选数**，不是 clip 数（246 个 clip 被拆到不同 split）。
+
+> 划分规则、60/20/20 的由来、以及「为什么 pairwise 数不是 C(16,2)」的细节见 [§9.1](#91-训练--验证--测试划分)。
 
 ### 0.7 边界与注意（读数字前必须知道）
 
@@ -609,7 +612,147 @@ P1–P4 做完后，两个前置条件才具备：
 
 ---
 
-## 9. 遗留与下一步
+## 9. 实验设置、数据格式与划分
+
+> 本节回答复现时最常问的三件事：**每个实验怎么设的**（§9.3）、**喂进去的数据长什么样**（§9.2）、**train/val/test 怎么切**（§9.1）。
+> 所有超参取自代码默认值与实际启动命令；所有数字取自 `data/processed/*.jsonl` 与 `results/reports/*.json` 实况。
+
+### 9.1 训练 / 验证 / 测试划分
+
+**划分单位是 prompt，不是候选**（[`splits.json`](../data/processed/splits.json)，`by=prompt`，`seed=42`）：1 个 clip = 1 个 prompt，同一 clip 的 16 个候选（1 原片 + 15 变体）共享父 clip 的 prompt，因此**必然同 split**——这是杜绝 prompt 泄漏的硬约束（`wrong_prompt` 变体的错配 prompt 也只在同 split 内取，脚本已校验跨 split 泄漏 = 0）。
+
+246 个 clip 先按「生成器是否见过」切成两堆，再对见过的做随机切分：
+
+| 堆 | 生成器 | clip 数 | 切法 |
+|---|---|---:|---|
+| 见过 | pika / t2vz / vc2 / ms / lavie_base / lvdm / sora | 190 | 按 prompt 随机 **60 / 20 / 20** → train 114 / val 38 / test 38 |
+| 没见过 | fastsvd / hotshot / zs_576w / anidiff | 56 | **全部**进 test_unseen（不参与任何训练/调参） |
+
+| split | clip 数 | 占 clip | 原片 | 变体 | 候选数 | 占候选 | pairwise 数 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| train | 114 | 46.3% | 114 | 1710 | 1824 | 46.3% | 7954 |
+| val | 38 | 15.4% | 38 | 570 | 608 | 15.4% | 2754 |
+| test | 38 | 15.4% | 38 | 570 | 608 | 15.4% | 2750 |
+| test_unseen | 56 | 22.8% | 56 | 840 | 896 | 22.8% | 4164 |
+| **合计** | **246** | 100% | **246** | **3690** | **3936** | 100% | **17622** |
+
+**为什么是 60/20/20 + 独立 unseen**：val 只用来**拟合校准器（Platt/isotonic）和阈值**，不参与拟合模型；test 报同分布指标；test_unseen 报跨生成器泛化。三者职责不重叠，避免「用 test 调阈值」的隐性泄漏。
+
+**三处容易读错的地方**：
+1. **候选数严格 = clip × 16**，但 **pairwise 数不是** `C(16,2)=120`/clip。实况是 **17622 = 3690 original_vs_variant（246×15，每个原片与每个变体都成对）+ 13932 variant_variant**，平均 71.6 对/clip。变体-变体只在 `teacher_quality` **不同**时才成对（[`build_dataset.py#L287`](../videoqc/data/build_dataset.py#L287)），而 penalty 阶梯（§0.4）会让大量变体同分，同分对直接丢弃。
+2. **有 45 对 `margin=0`**：全部是 `original_vs_variant`，来自 3 个原片 `teacher_quality=1` 的 clip——原片已是最低档，`max(1, 1 − penalty)` 仍是 1，无法再扣分。这 45 对的 `winner` 字段无意义（两侧同分），训练时 Bradley-Terry 损失对这类对不提供梯度，**属于可忽略的噪声**，但读 `margin` 字段时要知道它可以是 0。
+3. **原片只占 6.25%**（246/3936），且**变体侧没有任何人工分**（`human_score_sum` 是继承父 clip 的，见 §0.7）。这决定了 human 口径下变体之间几乎没有区分度（§5.3 pairwise 仅 0.576）。
+
+### 9.2 数据格式
+
+四个文件都在 `data/processed/`，格式统一为 **JSONL，第一行是 `_note` + `_meta` 说明行**（读的时候要跳过；`load_jsonl` 已按「有 `_note` 且无 `cand_id`/`pair_id`」过滤）。
+
+#### 9.2.1 `points.jsonl`（pointwise，3936 行 + 1 行说明头）
+
+一行 = 一个候选（原片或变体）。核心字段：
+
+| 字段 | 说明 |
+|---|---|
+| `cand_id` / `clip_id` | 候选 id（`<clip_id>__<variant>`）/ 父 clip id |
+| `variant` / `degrade_kind` / `penalty` | 变体名（原片为 `original`）/ 降质类型 / 降质档位（§0.4） |
+| `prompt` / `source_model` / `split` | 生成 prompt / 生成器 / 所属划分 |
+| `human_score_sum` / `human_usable` / `parent_quality` | 数据集自带人工总分（7–20）/ `>10` / 5 档映射（§0.1） |
+| `labels` | **训练标签**：`teacher_quality` / `teacher_usable` / `teacher_penalty` / `teacher_source` / `vlm_verdict` / `vlm_rubric_composite` |
+| `p1_dims` | P1 的 13 维指标原始结构（`raw` / `normalized` / `flag`），**Track A 的 62 维特征就是从这里抽的** |
+| `vlm` / `videoscore_mean` | T3.2 rubric 四项 + VideoScore 5 维均值 |
+| `report` | 该候选的完整 P1 报告（指标 + decision + flags） |
+
+真实样例（截断）：
+
+```json
+{"cand_id": "vf_test_0000037__original", "clip_id": "vf_test_0000037", "variant": "original",
+ "degrade_kind": "original", "penalty": 0, "prompt": "George W. Bush speaking to Walter White, ...",
+ "source_model": "pika", "split": "train", "human_score_sum": 12, "human_usable": 1,
+ "parent_quality": 4,
+ "labels": {"parent_quality": 4, "teacher_quality": 4, "teacher_usable": 1, "teacher_penalty": 0,
+            "teacher_source": "vlm_agent", "vlm_verdict": "usable", "vlm_rubric_composite": 4.0},
+ "p1_dims": {...}, "vlm": {...}, "videoscore_mean": 2.31, "report": {...}}
+```
+
+#### 9.2.2 `prefs.jsonl`（pairwise，17622 行 + 1 行说明头）
+
+一行 = 一对偏好。`a/b` 展示顺序随机（去位置捷径），`winner ∈ {"a","b"}` 指向 `teacher_quality` 更高者：
+
+| 字段 | 说明 |
+|---|---|
+| `pair_id` / `clip_id` / `split` | 对 id / 父 clip / 划分（与 points 一致） |
+| `cand_a` / `cand_b` / `variant_a` / `variant_b` | 两侧候选与变体名 |
+| `winner` / `winner_cand` / `loser_cand` | 胜者侧（`a`/`b`）/ 胜者 cand_id / 败者 cand_id |
+| `pair_kind` | `original_vs_variant` 或 `variant_variant` |
+| `margin` | 两侧 `teacher_quality` 之差；绝大多数 ≥1，**但有 45 对为 0**（原片已是 1 分、无法再扣，见 §9.1） |
+| `teacher` | 该对的标签口径（`vlm_agent` / `human_sum_ladder`） |
+
+```json
+{"pair_id": "vf_test_0000037__p0000", "clip_id": "vf_test_0000037", "split": "train",
+ "cand_a": "vf_test_0000037__frozen_030", "cand_b": "vf_test_0000037__original",
+ "variant_a": "frozen_030", "variant_b": "original",
+ "winner": "b", "winner_cand": "vf_test_0000037__original", "loser_cand": "vf_test_0000037__frozen_030",
+ "pair_kind": "original_vs_variant", "margin": 1}
+```
+
+#### 9.2.3 `vlm_annotations.jsonl`（246 行 + 1 行说明头）
+
+原片的人工级标注（本 agent 逐张审阅 4 帧 contact sheet 产出），是 `teacher_quality` 的源头。**246 行，全覆盖**：
+
+```json
+{"_note": "VideoQC VLM 标注员（本 agent 直接审阅抽帧 contact sheet）产出的人工级标注；...",
+ "_schema": {"verdict": "usable | fixable | bad",
+             "rubric_scores": "prompt_alignment/subject_consistency/temporal_quality/text_rendering/artifact_level(1-5, artifact 反向; 无文字 text_rendering=null)",
+             "confidence": "0-1"}}
+{"clip_id": "vf_test_8003500", "idx": 0, "verdict": "bad",
+ "primary_labels": ["low_quality", "semantic_mismatch"], "secondary_labels": ["subject_drift"],
+ "rubric_scores": {"prompt_alignment": 2, "subject_consistency": 2, "temporal_quality": 3,
+                   "text_rendering": null, "artifact_level": 4},
+ "confidence": 0.75, "annotator": "vlm_agent_frames4", "sheet": "sheet_000_007.png",
+ "note": "男孩在桌前，桌面/椅子结构错乱成彩..."}
+```
+
+注意 `text_rendering` 可以是 `null`（画面无文字时），`artifact_level` 是**反向项**（越大越差），所以合成时用 `6 − artifact_level`（§0.1）。`sheet` 字段回指 contact sheet 文件名，便于人工复查原图。
+
+#### 9.2.4 `grpo_prompts.jsonl`（16 行，无说明头）
+
+```json
+{"prompt": "a cartoon mushroom being picked by a wizard"}
+```
+
+从 246 条原片 prompt 抽样得到，供 P6 在线采样循环使用。
+
+#### 9.2.5 两个模型各自实际吃进去的「输入形状」
+
+- **Track A（GBDT）**：不吃原始 jsonl 字段，而是把 `p1_dims` / `report` / `vlm` / `videoscore_mean` 抽成 **62 维定长向量**（37 pixel + 13 clip + 6 vlm + 6 vs，见 §0.5 与 `videoqc/reward/features.py`）；VideoScore 仅原片有，变体按**训练集中位数**填充。
+- **Track B（QLoRA）**：一个训练样本 = **一对** `(winner 的 8 帧, loser 的 8 帧, prompt)`。每侧走 Qwen3-VL chat 模板（system「你是严格的视频生成质量评审员」+ user「按时间顺序给出 {n} 帧 + 目标 prompt + 只输出 1–5 整数分」），取 `'1'..'5'` 五个 token 的 logits → softmax → 期望分 `s`，损失 `-log σ(s_w − s_l)`（[`train_vlm_lora.py#L204`](../scripts/train_vlm_lora.py#L204)）。**注意：不是生成文本再解析，而是直接读 5 个数字 token 的分布**，因此可分、可反传。
+
+### 9.3 各实验的设置
+
+| 实验 | 脚本 | 输入 | 关键设置 | 产出 |
+|---|---|---|---|---|
+| **P1 指标批跑** | [`run_p1_report.py`](../scripts/run_p1_report.py) | `clips_all.jsonl`（246 条原片） | 指标抽帧 16 帧；T1/T4/T6 像素域 + T3.2 Qwen3-VL-4B rubric（**8 帧 × 1 采样**、evidence-first）+ VideoScore-v1.1 4-bit（48 帧）+ T5.1 OCR（tesseract psm=6、2× 放大）；实测 4845s | `p1_scores_all246.json` |
+| **P3 Track A（GBDT）** | [`train_reward.py`](../scripts/train_reward.py) | `points.jsonl` 62 维特征（train 1824 条拟合） | HistGradientBoosting：300 iters / depth 3 / lr 0.05 / `class_weight=balanced`；4 组消融（pixel→+clip→+vlm→+vs）+ logreg 对照；校准 Platt/isotonic **在 val 上拟合**，阈值 `best_threshold(val)` | `reward_gbdt_p3_vlm.joblib` + `reward_p3_vlm.{json,md}` |
+| **P3 Track B（QLoRA v1）** | [`train_vlm_lora.py`](../scripts/train_vlm_lora.py) | `prefs.jsonl` 的 train 对 | Qwen3-VL-4B nf4 + LoRA r=8（q/k/v/o_proj，alpha=16）+ gradient checkpointing；**1200 对 × 1 epoch**，accum 4，lr 1e-4，8 帧；2252s / 6.0GB | `reward_p3_lora.json`（test AUC 0.596） |
+| **P3 Track B（QLoRA v2 加强版）** | 同上 | 同上（全量 train 对） | LoRA **r=16**，**7954 对 × 2 epoch = 15908 对**，accum **8**，lr 1e-4，8 帧，每 300 步快照，帧缓存 400；`--eval-all-variants`（评 test + unseen 全部候选） | `reward_p3_lora_full.json` |
+| **P4 Best-of-N** | [`run_bon.py`](../scripts/run_bon.py) | 246 clip × 16 候选池 | N ∈ {1,2,4,8,16}，每 N **80 次无放回抽样**，seed 42；5 策略 random / clip_i / reward / reward_pixel / oracle | `bon_vlm.{json,md}` |
+| **P4 VLM-as-reward** | [`score_variants_vlm.py`](../scripts/score_variants_vlm.py) → [`analyze_vlm_reward.py`](../scripts/analyze_vlm_reward.py) | **全部 3936 候选**（4 个 split 全覆盖） | Qwen3-VL 打分：8 帧，`n_samples=1`，2 分片并行（s0 2368 / s1 2428，0 报错）；分析阶段按 `rubric_composite` argmax 选优 | `p4_variant_vlm_full.json` + `p4_vlm_reward.{json,md}` |
+| **P6 mini GRPO** | [`train_image_grpo.py`](../scripts/train_image_grpo.py) → [`eval_grpo_adapter.py`](../scripts/eval_grpo_adapter.py) | `grpo_prompts.jsonl`（16 条 prompt 循环） | SDXL base + **UNet LoRA r=4**（to_q/k/v/to_out.0），text encoder/VAE 冻结 + gradient checkpointing；**200 步，G=4，512×512，8 步去噪，guidance 5.0**，lr 1e-4，clip_eps 0.2，kl_coef 0.05，probe_timestep 400，reward=`combined`（0.5 CLIP + 0.5 画质启发式），每 50 步快照；eval 用 8 prompt × 2 seed × 2 版本（base / adapter）出 contact sheet | `p6_grpo.json` + `p6_grpo_eval.json` + `p6_grpo_eval/*.png` |
+
+**三个必须一起记住的「设置即结论边界」**：
+
+1. **Track A 的 62 维里有 6 维只覆盖原片**（VideoScore 246/3936），变体靠中位数填充——所以「某特征只在部分样本存在」的消融必须补齐后再比（§4.2 踩过这个坑）。
+2. **Track B 的评估范围 v1 与 v2 不同**：v1 只评 94 条原片（test 38 / unseen 56），v2 评全部候选（含变体）。两者 AUC 的样本与难度不同，**不能直接相减当提升**，要看同一范围的口径（§6.2 会分别标注）。
+3. **P6 的 reward 不是 P3 的 GBDT**（§8.3）：在线采样拿不到 62 维 P1 特征，只能用 CLIP + 画质启发式。所以 P6 只回答「轻量可微 reward 能否驱动生成器」，不能等同于「P3 reward 的 RL 效果」。
+
+**两处「文档写的 ≠ 实际跑的」**（都以实跑 JSON 为准）：
+
+1. `run_p1_report.py --vlm-semantic` 的 help 文本写「12 帧 + 3 采样」，但实际生效的是 `configs/metrics.yaml` 的 `vlm_judge: n_samples=1 / max_frames=8`。核对 `p1_scores_all246.json` 的 `details`：**246/246 条都是 `frames_used=8`、`n_samples=1`**（仅 2 条内部重试成 3 次采样）。help 文本是旧默认值，未随 yaml 更新。
+2. `pipeline_note` 里写「Qwen3-VL-8B」，但 `vlm_semantic.model` 实际指向 **Qwen3-VL-4B-Instruct**。这也是旧文案。
+
+---
+
+## 10. 遗留与下一步
 
 | 项 | 状态 | 说明 |
 |---|---|---|
