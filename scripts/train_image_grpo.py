@@ -277,12 +277,15 @@ def main() -> int:
                     negative_prompt="",
                 )
                 prompt_cache[p] = (pe.detach(), ne.detach(), pooled.detach(), npooled.detach())
-        pipe.text_encoder = None
-        pipe.text_encoder_2 = None
-        pipe.tokenizer = None
-        pipe.tokenizer_2 = None
+        # 把 text encoder 挪到 CPU（不是置 None）：GPU 显存照样释放约 1.6GB，
+        # 但 pipeline 的 check_inputs / encode_prompt 仍能正常访问这些属性，
+        # 避免「属性为 None」触发的边界异常。
+        for attr in ("text_encoder", "text_encoder_2"):
+            te = getattr(pipe, attr, None)
+            if te is not None:
+                te.to("cpu")
         torch.cuda.empty_cache()
-        print(f"[grpo] prompt 嵌入已缓存 {len(prompt_cache)} 条，text encoder 已释放；"
+        print(f"[grpo] prompt 嵌入已缓存 {len(prompt_cache)} 条，text encoder 已移至 CPU；"
               f"显存 {torch.cuda.memory_allocated()/2**20:.0f}MiB", flush=True)
 
     encode_all_prompts()
