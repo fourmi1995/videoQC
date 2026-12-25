@@ -3,6 +3,114 @@
 > 日期：2026-12-25　|　代码：`videoqc/`（MIT）　|　数据：VideoFeedback 子集（Apache-2.0）
 > 本文是**过程性复盘**，回答「为什么这么做、踩了什么坑、结果说明什么」；纯结论性汇总见 [`report.md`](report.md)。
 > 所有数字可回溯到 `results/reports/*.json`。
+> **读数字前请先看 [§0 分数口径](#0-分数口径名字怎么算什么意义)**——每个分数（AUC / pairwise / ρ / κ / ECE / usable_rate / oracle / teacher_quality…）的名称、计算方式、含义与「不能代表什么」都在那里统一定义。
+
+---
+
+## 0. 分数口径：名字、怎么算、什么意义
+
+> 本文出现的分数很多，名称相近但含义完全不同。本节统一说明**每个分数怎么来的、怎么算的、代表什么、不能代表什么**。
+> 实现位置都标注了，可直接对照代码。目录：
+> §0.1 标签侧（`teacher_quality` 等）· §0.2 评估指标（AUC / pairwise / ρ / κ / ECE）· §0.3 Best-of-N（oracle / usable_rate / 边际增益）· §0.4 降质 penalty · §0.5 P1 指标编号（T1.1–T6.1）· §0.6 split 样本量 · §0.7 边界与注意
+
+### 0.1 标签侧（被预测的「真值」）
+
+| 名称 | 取值 | 怎么算 | 意义 / 不能代表什么 |
+|---|---|---|---|
+| `human_score_sum` | 7–20 | 数据集自带，5 维 × 1–4 分（`visual_quality` / `temporal_consistency` / `dynamic_degree` / `text_to_video_alignment` / `factual_consistency`）直接相加 | **外部真值，但只是「整体观感」**。不是可用性判定：一条 14 分的片子仍可能主体崩坏。仅用于相关性验证和 human 口径对照 |
+| `human_usable` | 0/1 | `human_score_sum > 10`（阈值来自 `calibration_pack_v1` 最优二分类点） | 人工可用性二值标签。**仅原片有**；变体是继承原片的值（见 §0.7 边界） |
+| `parent_quality_5` | 1–5 | `human_score_sum` 分段映射（≥17→5、≥14→4、≥11→3、≥9→2、否则 1），[`build_dataset.py#L63`](../videoqc/data/build_dataset.py#L63) | 把人工总分粗压成 5 档，用于 human 口径的 `teacher_quality` |
+| `rubric_composite` | 1–5 连续 | `mean(prompt_alignment, subject_consistency, temporal_quality) × 0.75 + (6 − artifact_level) × 0.25`，[`build_dataset.py#L104`](../videoqc/data/build_dataset.py#L104) | Qwen3-VL 或 agent 的 rubric 四项合成。**artifact_level 是反向项**（越大越差），所以用 `6 − x` 转正 |
+| `vlm_quality_5` | 1–5 整数 | `round(rubric_composite)`，clamp 到 1–5 | 原片的 `teacher_quality` 直接取它 |
+| **`teacher_quality`** | **1–5 整数** | 原片：`round(rubric_composite)`（agent 标注）；**变体：`max(1, 原片 − penalty)`**，penalty 见 §0.4 | **P3/P4 的主标签，但它是「构造出来的弱标签」，不是独立观测**。变体那部分等于把「降质严重度」写死成标签——所以评估变体时，指标衡量的是「模型能否复原既有设计」，不是「能否发现新缺陷」 |
+| `teacher_usable` | 0/1 | 原片：`verdict == "usable"`；变体：`teacher_quality >= 3` | P3 二分类目标（`p_usable` 就是预测它） |
+| `teacher_penalty` | 0–5 | 建库时写死，见 §0.4 | 降质阶梯。**它同时是「变体标签的生成参数」**，这一点必须在读结果时记住 |
+| `verdict` | usable / … | agent 逐张看 contact sheet 给出 | teacher 的原始判定，比 `teacher_quality` 更宽松 |
+
+### 0.2 排序 / 判别指标（评估用）
+
+| 名称 | 怎么算 | 意义 | 读的时候注意 |
+|---|---|---|---|
+| **AUC**（`auc`） | 二分类 ROC-AUC：`P(正样本得分 > 负样本得分)`，[`train_reward.py#L117`](../scripts/train_reward.py#L117) | 随机抽一个正样本和一个负样本，模型把正样本排前面的概率。0.5 = 瞎猜，1.0 = 完美 | 主标签不平衡（`teacher_usable` 正例 **25.5%**，其中原片 77.2% / 变体 22.0%），**AUC 有相当一部分来自「原片 vs 变体」这种粗区分**——所以要看 `auc_original_only` 才知原片内部排序能力 |
+| **`auc_original_only`** | 同上，但只在 `variant == "original"` 子集上算（n=38/56） | 只在原片内部比较，看模型能否分辨「好原片 vs 差原片」 | **样本极小（38/56），波动大**，只能当方向参考 |
+| **pairwise 一致率**（`pairwise.acc`） | 同 clip 内两两比较：预测分高者是否等于 `teacher_quality` 高者（平局跳过），[`train_reward.py#L125`](../scripts/train_reward.py#L125) | 衡量**排序**能力。比 AUC 更贴近真实用途（从 N 个候选里挑最好的） | 变体对之间的「真值」是 penalty 阶梯，所以 pairwise 高只能说明「模型排得动降质」，不能推出「模型懂审美」 |
+| **Spearman ρ** | 两个变量的**秩**相关系数 | 单调关系强度，对离群值不敏感。ρ=0 表示无单调关系 | 只测单调、不测线性；`ρ=0.183` 虽显著（p 极小）但**数值上几乎无排序力** |
+| **argmax 的并列问题** | 打分只有 17 个取值（1–5 按 0.25 步进）时，池内最高分经常并列；`max()` 取第一个 = 随机破平 | §5.5 的 `vlm` 策略就是 argmax，所以它的结果含破平随机性 | 报数时应给「并列取平均的期望值」或「随机破平的区间」，不能把一次抽样的值当精确测量（§5.5 已按此修正） |
+| **Cohen's κ** | 两名标注者一致率扣除随机一致 | 分类一致性。0 = 随机，1 = 完全一致 | κ 低不一定是「错」，可能是**尺度不同**（严格 vs 宽松口径），见 §5.2 |
+| **ECE**（`ece`） | 等频 10 箱，`Σ (n_i/n)·|mean_prob_i − mean_label_i|`，[`calibrate.py#L36`](../videoqc/reward/calibrate.py#L36) | 校准误差：模型说 0.7 的样本里，实际有多少是正例 | 与 AUC 正交：AUC 管排序，ECE 管**概率能不能直接当阈值用** |
+| **Brier** | `mean((p − y)²)` | 概率预测的均方误差，同时惩罚排序错和过度自信 | 越小越好；0.25 是常量 0.5 预测的基线 |
+
+### 0.3 Best-of-N 相关（P4 / §5.4 / §5.5）
+
+| 名称 | 怎么选 | 报告的是 | 意义 |
+|---|---|---|---|
+| `random` | 从抽出的 N 个里随机取 1 个 | 选中候选的 `teacher_quality` 均值（下标 N 下同） | **下界 / 基线**。N=16 时理论上等于全池均值（实测全池 3936 条均值 = **1.779**；表里的 1.793 / 1.789 是 246 次抽样的估计值，抽样噪声约 ±0.065） |
+| `clip_i` | 按 T3.1 CLIP 图文相似度取最大 | 同上 | 「只看语义对齐」的弱基线 |
+| `reward` | 按 P3 全特征 GBDT 的 `p_usable` 取最大 | 同上 | 主策略 |
+| `reward_pixel` | 按**只用 37 维像素特征**训练的 GBDT 取最大 | 同上 | **弱 reward 对照**，用来复现 reward hacking |
+| `oracle` | 按 `teacher_quality` 取最大（真实标签） | 同上 | **理论上界**，不参与实际选择。`reward / oracle` 即「拿到 oracle 的百分之几」 |
+| **`usable_rate`** | 选中候选的 `teacher_usable` 均值 | 选中候选可用的比例 | 「选出来的东西能不能交付」 |
+| **N 曲线 / compute-optimal N** | N ∈ {1,2,4,8,16}，每点 80 次无放回抽样（N=16 为全池） | 每个 N 下各策略的 `mean_quality` | 边际增益递减 → N=4 是甜点；**N 越大越靠 reward 的质量**，选错策略（如 `vlm`）时 N 越大反而越差 |
+| **边际增益**（§5.4 的 +0.399 / +0.195 / +0.096 / +0.036） | `Δmean_quality / ΔN`，即**每多生成一个候选**换来的质量 | 全特征 reward：1→2 总增 0.399（÷1）、2→4 总增 0.390（÷2=0.195）、4→8 总增 0.385（÷4=0.096）、8→16 总增 0.292（÷8=0.036） | 总增益几乎不变（≈0.39），但**分母翻倍**，所以单位算力收益单调递减 → 这就是 N≈4 的依据 |
+| **top-k 曲线**（§5.4 的 top-1 2.561 → top-15 1.831） | 把全池 16 个候选按 reward 排序，取前 k 个的**平均** `teacher_quality` | 不是「选前 k 个当结果」，而是「reward 的排序在 top-k 范围内还有多少可信度」 | 曲线掉得越快 = reward 只有 top-1 可信。pixel-only 从 2.561 掉到 1.831，全特征从 3.240 掉到 1.779——**注意两者终点相同（都是全池均值），差别在起点** |
+
+### 0.4 降质变体与 penalty（label 的生成参数）
+
+`penalty` 在建库时写死（[`build_dataset.py#L34`](../videoqc/data/build_dataset.py#L34)），决定变体 `teacher_quality = max(1, 原片 − penalty)`：
+
+| 变体 | penalty | 变体 | penalty |
+|---|---:|---|---:|
+| `low_res_050` | 1 | `shuffle_adj` | 3 |
+| `low_res_025` | 2 | `shuffle_rnd1` | 3 |
+| `low_res_015` | 3 | `frozen_030` | 1 |
+| `noise_10` | 1 | `frozen_050` | 2 |
+| `noise_20` | 4 | `frozen_070` | 3 |
+| `noise_30` | 4 | `truncate_075` | 1 |
+| `noise_40` | 5 | `truncate_050` | 2 |
+| `wrong_prompt` | 5 | | |
+
+**同一 penalty 是否等价？** 不等价：`low_res_015`、`shuffle_adj`、`frozen_070` 都是 3，但破坏方式完全不同（糊 / 乱序 / 冻帧）。这一点在 §5.5 很关键——如果 VLM 对这四种都给近乎一样的分，说明它分辨不出「像素级降质」。
+
+### 0.5 P1 指标编号（13 维）
+
+上表之外的「T1.1 / T4.1 / T6.1」等编号，是 P1 指标层的 13 个可解释维度（实现在 `videoqc/metrics/`）：
+
+| 编号 | 名称 | 怎么算 | 方向 |
+|---|---|---|---|
+| T1.1 | `frame_ssim` | 相邻帧 RGB SSIM 均值（data_range=255） | 越高越稳（0–1） |
+| T1.2 | `flow_warp_error` | TV-L1 光流把前一帧 warp 到后一帧的平均像素误差 | 越低越稳（0–1） |
+| T1.3 | `temporal_jitter` | 相邻帧平均绝对像素差（0–255） | 越低越稳 |
+| T1.4 | `flicker` | 帧均 luma 的绝对差均值（0–255） | 越低越稳 |
+| T2.1 | `frame_frame_similarity` | 相邻帧 CLIP 余弦（mean/min/std） | 越高越一致 |
+| T2.2 | 参考图相似度 | 抽帧与参考图的 CLIP 余弦；无参考图 → `not_applicable` | 越高越一致 |
+| T3.1 | `clip_i` | 抽帧与 prompt 的 CLIP 余弦均值（−1..1） | 越高越对齐 |
+| T3.2 | VLM rubric | Qwen3-VL 逐帧给 `prompt_alignment` / `subject_consistency` / `temporal_quality` / `artifact_level`（1–5） | 前三越高越好；`artifact_level` 反向 |
+| T4.1 | `sharpness` | 灰度 Laplacian 方差的帧均值 | 越高越「锐」——**但噪声也会抬高它**（§4.4） |
+| T4.2 | `frozen_ratio` | 相邻帧平均绝对像素差 < 阈值的帧对占比 | 越低越好 |
+| T4.3 | `exposure` | `mean_luma` / `dark_ratio` / `bright_ratio` | 看是否过暗/过曝 |
+| T5.1 | OCR CER | tesseract 识别抽帧文字 vs prompt 期望文字的字符错误率（`conf<55` 视为未检出） | 越低越好；仅当 prompt 抽出文字时适用 |
+| T6.1 | `flow_magnitude` | 光流模长统计 + 静态帧占比 | 描述运动量，不是质量分 |
+
+**注意**：编号里的「T」是「Task/指标项」序号，**不是任务编号**（§2 的 P0–P6 才是阶段编号）。
+
+### 0.6 split 名称（每个数字的样本是谁）
+
+| split | 候选总数 | 其中原片 | 其中变体 | 是什么 |
+|---|---:|---:|---:|---|
+| train | 1824 | 114 | 1710 | 训练集（按 prompt 划分） |
+| val | 608 | 38 | 570 | 调参 / 拟合校准器用 |
+| test | 608 | **38** | 570 | 同分布测试集 |
+| test_unseen | 896 | **56** | 840 | 4 个**训练时没见过的生成器**（fastsvd / hotshot / zs_576w / anidiff）上的测试集 |
+
+**读法**：`AUC 0.811 (n=608)` 用的是全部 608 条候选；`auc_original_only 0.446 (n=38)` 只用其中的 38 条原片——两个数字的样本差 16 倍，不能互相对齐。表里的 `n` 都是**候选数**，不是 clip 数（246 个 clip 被拆到不同 split）。
+
+### 0.7 边界与注意（读数字前必须知道）
+
+1. **`teacher_quality` 是构造标签**：原片来自 agent 的 VLM rubric，变体来自「原片 − penalty 阶梯」。它**不是**人工 pairwise 金标，也不是独立测量。
+2. **变体上没有任何人工分**：`points.jsonl` 里 3936 条全带 `human_score_sum`，但变体的值是**继承原片**的（`noise_40` 和它的 original 同为 12）。所以 human 口径下变体之间的 pairwise 只有 0.576——不是模型差，是标签被抹平了（§5.3）。
+3. **AUC 与 pairwise 不可混读**：AUC 是二分类阈值无关的，pairwise 是同 clip 内的比较。两者可以一个高一个低（见 §5.3 的 human 口径）。
+4. **`oracle` 不是「正确答案」**：它是 `teacher_quality` 的 argmax，和主标签同源，所以 oracle 与 reward 的差距只说明「相对这套标签的上界」。
+5. **VLM 分（`rubric_composite`）与 `teacher_quality` 同源**：所以 §5.5 里 `VLM-as-reward` 的 ρ=0.183 是「自己 vs 自己」的对比——它衡量的是「rubric 综合分能不能恢复出按 penalty 阶梯打出来的标签」，不是「VLM 能不能看出画质」；另外 `rubric_composite` 只有 17 个取值，argmax 有并列问题（见 §0.2 与 §5.5）。
 
 ---
 
@@ -51,7 +159,7 @@
 
 这是全项目最核心的一个选择，事后被两组实验**双向验证**：
 
-- **VLM 直接当 reward 会失效**（§5.5）：Qwen3-VL rubric 分与真实质量 ρ 只有 **0.183**，N=16 时选出的质量 **1.650 低于随机 1.793**——它把噪点画面（noise_40）打了 3.414 分，比原片 3.394 还高；
+- **VLM 直接当 reward 会失效**（§5.5）：Qwen3-VL rubric 分与真实质量 ρ 只有 **0.183**，N=16 时选出的质量 **1.650**（并列取平均的期望 1.631）低于随机 **1.779**——它把噪点画面（noise_40）打了 3.414 分，比原片 3.394 还高；
 - **纯像素指标也会被钻空子**（§5.4）：只用 pixel 特征的弱 reward 会把「冻结、低分辨率、高 SSIM」的坏片排前面，top-1 质量 2.561 → top-15 掉到 1.831。
 
 所以必须**融合**：像素域管「糊/噪/卡帧」，CLIP 和 VLM 管「语义/主体」。GBDT 干的就是这个融合，test AUC 0.811 vs 单信号最强 0.785。
@@ -299,7 +407,31 @@ Make sure you have enough GPU RAM to fit the quantized model.
 | 8 | 1.779 | 1.703 | 2.939 | 3.183 |
 | 16 | 1.793 | **1.650** | 3.240 | 3.683 |
 
+> 表里的 `random` 列与 §0.2 的「全池 3936 条均值 1.779」差在抽样噪声（±0.065 量级）；`vlm` 列含破平随机性（见下文）。引用时以「结论方向」为准，不要拿小数位互相对齐。
+
 **候选越多，VLM 越稳定地挑错**。根因：VLM 对**像素级降质几乎无感**——`noise_40` 的 VLM 均分 3.414 甚至**高于原片 3.394**，而它的真实质量只有 1.0。
+
+**这三个数字各自怎么来的**（避免误读）：
+
+- **ρ = 0.183**：Spearman 秩相关，x = `rubric_composite`（Qwen3-VL 逐候选打分，§0.1），y = `teacher_quality`，n = **3936 个候选**（246 clip × 16）。p ≈ 5e-31，但 ρ 的**数值**就说明问题：几乎没有单调关系。
+- **「真实质量」= `teacher_quality`，不是人工金标**：原片是 `round(agent rubric 综合分)`，变体是 `max(1, 原片 − penalty)` 的**构造标签**（§0.4）。所以这个实验测的是「rubric 综合分能否复原这份构造标签」，不是「VLM 能否判断画质」。
+- **1.650 / 1.793**：Best-of-N 模拟。每个 clip 16 候选抽 N=16 个（即全池），`vlm` 策略取 `rubric_composite` 最大者、`random` 策略随机取 1 个，各自统计选中候选的 `teacher_quality` 均值，在 246 个 clip 上平均。
+- **1.650 是「随机破平」的一次实现，不是精确值**：`rubric_composite` 只有 17 个可能取值（1–5 按 0.25 步进），**246 个池里有 144 个的最高分是并列的**（18 个池甚至有 15 个候选同分）。`max()` 遇到并列取第一个，等于随机破平。复核：
+  - 并列取平均的期望值 = **1.6306**（vs 全池均值 1.7790，配对差 −0.148，t = −3.52，显著）；
+  - 随机破平 200 次的 5%–95% 区间 = **[1.573, 1.695]**，报告里的 1.6504 落在区间内；
+  - 只看「最高分唯一」的 102 个池：argmax 均值 1.529 vs 全池 1.713。
+  所以「VLM 选出来的比随机差」这个结论**稳健**，但具体到小数位应理解为「约 1.63 ± 0.06」，不要引用 1.650 当作精确测量。
+
+**一个必须披露的细节**：ρ=0.183 几乎全靠 `wrong_prompt` 一个变体撑着。去掉它后 ρ = **0.132**（n=3690）；只看 15 个变体是 0.183；只看原片是 0.342（n=246）。各变体的 VLM 均分几乎不动（3.31–3.41），只有 `wrong_prompt` 掉到 **2.538**——因为那是 prompt 语义不匹配，属于 VLM 能看出来的层面。像素级降质（糊/噪/卡帧/跳帧）在 rubric 分上完全看不出来。
+
+| 变体 | VLM 综合分均值 | `teacher_quality` 均值 |
+|---|---:|---:|
+| `original` | 3.394 | 3.683 |
+| `noise_40` | **3.414** | 1.000 |
+| `noise_30` | 3.384 | 1.000 |
+| `shuffle_adj` | 3.361 | 1.110 |
+| `low_res_015` | 3.349 | 1.110 |
+| `wrong_prompt` | **2.538** | 1.000 |
 
 **意义**：这是一个「反向证明」——**说明为什么必须做两件事**：① teacher 用 agent 逐帧审阅（会看伪影，不只判语义）；② reward 用多源特征融合（像素域对降质敏感，VLM 补语义）。单靠 VLM 打分做 BoN 会在「糊/噪/卡帧」这些**主流失败模式上完全失效**。
 

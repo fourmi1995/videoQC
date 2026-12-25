@@ -5,7 +5,9 @@
 
 ## 1. 一句话结论
 
-VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.754 / κ=0.216）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.804** / 未见生成器 **0.803**，pairwise 一致率 **0.852 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.585，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA，test AUC 0.596）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表，并用 320 条变体候选证明「VLM 单打分当 reward 会失效」（ρ=0.044）；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
+VideoQC 是一个**全本地、零 API 成本**的视频生成质量评分与偏好奖励工具：P1 用 13 个手工/模型指标（像素域 + CLIP + Qwen3-VL rubric + VideoScore）把视频拆成可解释的多维分数，并在 **246 条原片**上跑通全链路；P2 把原片扩到 **246 条**并用降质变体合成 **3936 条 pointwise / 17622 条 pairwise** 偏好数据，且由 **agent 直接充当 VLM 标注员**完成 246 条全覆盖 teacher 标注（另用 Qwen3-VL-4B 做第三方交叉验证，一致率 0.756 / κ=0.218）；P3 用特征融合 GBDT 学到 p_usable（test AUC **0.811** / 未见生成器 **0.805**，pairwise 一致率 **0.853 / 0.845**），给出 vlm/human 双标签口径对照（后者 pairwise 仅 0.576，反证 VLM 标签的必要性），并跑通 Track B（Qwen3-VL-4B 4-bit QLoRA，test AUC 0.596）；P4 用 246×16 候选池做 Best-of-N 与过优化实验，给出 compute-optimal N≈4 与「何时重试/何时升级」规则表，并在全量 3936 个候选上证明「VLM 单打分当 reward 会失效」（ρ=0.183，N=16 时质量 1.650 低于随机 1.793）；P5 提供 FastAPI/标准库 HTTP 服务、Gradio 脚手架、开源模型榜单与数据卡。
+
+> 文中所有分数（AUC / pairwise / ρ / κ / ECE / usable_rate / oracle 等）的名称、计算方式与含义，统一见 [`retrospective.md` §0 分数口径](retrospective.md#0-分数口径名字怎么算什么意义)。
 
 **边界**：P3 主标签来自 **本 agent 充当 VLM 标注员**产出的 teacher（246 条全覆盖，`data/processed/vlm_annotations.jsonl`），是单标注者标注，**不是人工 pairwise 金标**；第三方交叉验证已完成（Qwen3-VL-4B，246 条，κ=0.218），Track B QLoRA 已完成（1 epoch / 1200 对，训练量不足）；VBench 只在 dev10（n=10）跑通；Gradio/FastAPI 未实跑截图。
 
@@ -89,13 +91,13 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 | 特征组 | #feat | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise |
 |---|---:|---:|---:|---:|---:|
-| pixel | 37 | 0.752 | 0.773 | 0.720 | 0.759 |
-| pixel+clip | 50 | 0.787 | 0.823 | 0.780 | 0.813 |
+| pixel | 37 | 0.752 | 0.773 | 0.720 | 0.758 |
+| pixel+clip | 50 | 0.787 | 0.823 | 0.780 | 0.812 |
 | pixel+clip+vlm | 56 | 0.787 | 0.824 | 0.780 | 0.817 |
-| pixel+clip+vlm+vs | 62 | **0.812** | **0.853** | **0.805** | **0.845** |
+| pixel+clip+vlm+vs | 62 | **0.811** | **0.853** | **0.805** | **0.845** |
 | logreg（全特征） | 62 | 0.738 | — | 0.798 | — |
 
-> **口径修正（重要）**：变体侧补齐 VLM 特征后，`+vlm` 不再有提升（0.787 vs 0.787），此前 0.799 的提升来自「有 VLM 特征 ⇔ 是原片」的分布捷径——变体没有 VLM 分时，模型可以直接用「该特征是否缺失」识别原片。补齐后该捷径消失，`+vs` 仍带来 test AUC 0.787→0.812、pairwise 0.824→0.853 的真实增益（VideoScore 是独立的学习式回归器，与原片/变体的 VLM rubric 口径互补）。
+> **口径修正（重要）**：变体侧补齐 VLM 特征后，`+vlm` 不再有提升（0.787 vs 0.787），此前 0.799 的提升来自「有 VLM 特征 ⇔ 是原片」的分布捷径——变体没有 VLM 分时，模型可以直接用「该特征是否缺失」识别原片。补齐后该捷径消失，`+vs` 仍带来 test AUC 0.787→0.811、pairwise 0.824→0.853 的真实增益（VideoScore 是独立的学习式回归器，与原片/变体的 VLM rubric 口径互补）。
 
 - 主模型 test ECE 原始 0.116 → Platt 0.057；test_unseen 0.080 → 0.076；
 - 阈值（val 拟合）：`accept_threshold=0.5`、`retry_threshold=0.3153`；
@@ -105,7 +107,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 | 口径 | test AUC | test pairwise | test_unseen AUC | test_unseen pairwise | test ECE(raw→Platt) |
 |---|---:|---:|---:|---:|---|
-| vlm（主） | 0.812 | 0.853 | 0.805 | 0.845 | 0.116 → 0.057 |
+| vlm（主） | 0.811 | 0.853 | 0.805 | 0.845 | 0.116 → 0.057 |
 | human（对照） | 0.781 | 0.576 | 0.801 | 0.575 | 见 `reward_p3_human.md` |
 
 > pointwise AUC 两口径接近（≈0.78–0.81），但 **pairwise 一致率差 0.28（0.853 vs 0.576）**：人工总分口径下同 clip 的 16 个候选几乎同档，排序信号被抹平；VLM 口径能区分「画面可用 vs 主体崩坏」，是更合适的 teacher。human 口径下 `+vlm` 与 `+vs` 增益极小（0.7765 → 0.7807），进一步说明标签口径而非特征是瓶颈。
@@ -138,6 +140,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 
 - 相关性：VLM rubric 综合分 vs `teacher_quality` ρ=**0.183**，GBDT reward ρ=**0.626**，VLM vs GBDT ρ=0.200（n=3936）；
 - VLM 直接 argmax 在 N=16 时真实质量 **1.650，低于 random 1.793**——候选越多，它越稳定地挑到错的那个；原因是 VLM 对像素级降质几乎无感（`noise_40` 的 VLM 均分 3.414 甚至高于原片 3.394，而其真实质量只有 1.0）；
+  - 注：1.650 是「并列取第一个」的一次实现。`rubric_composite` 只有 17 个取值，246 个池里 144 个最高分并列；并列取平均的期望值是 **1.631**（配对差 −0.148，t=−3.52），随机破平 200 次的 90% 区间 [1.573, 1.695]。结论稳健，但请把 1.650 理解为约 1.63±0.06，不要当精确值；
 - 结论：**VLM 打分不能直接当 reward**，但作为 GBDT 的特征有价值（`+vs` 组带来 0.025 AUC）；这也说明「训练一个把多信号融合起来的轻量模型」是必要的。
 
 ### 5.4 P5
@@ -166,9 +169,11 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 - 解读：显著弱于 Track A（0.804），但**高于随机**，说明「4-bit QLoRA 小 VLM 直接学偏好」这条路在 12GB 卡上跑得通，只是 1200 对/1 epoch 的训练量远不足（常规需数万对 + 2–3 epoch）；Track B 的价值在于**不依赖任何手工指标**、端到端读帧 + prompt，可作为 Track A 在指标失效场景下的补充；
 - 产物：adapter `results/models/vlm_lora_p3/`（本机不存，远程训练生成）、指标 `results/reports/reward_p3_lora.json`。
 
-### 5.7 P4 补充实验：VLM-as-reward（`results/reports/p4_vlm_reward.md`）
+### 5.7 P4 补充（早期 320 条子集，已被 §5.3 取代）：VLM-as-reward
 
-为回答「不训练模型、直接拿 VLM 打分当 reward 行不行」，在 test/test_unseen 各取 10 个 clip、对全部 16 个候选逐个跑 Qwen3-VL rubric（320 条，GPU 3474s）：
+> 本小节记录的是**早期 320 条候选子集**的探索性结果（test/test_unseen 各 10 clip，GPU 3474s），**已被 §5.3 的全量 3936 候选结果取代**。保留它是为了记录「先小样本验证、再全量复现」的过程——两个规模上结论一致（VLM 直接当 reward 不如随机），但数值不同，引用时请用 §5.3 的全量数字。
+
+早期子集（20 clip × 16 候选 = 320 条）结果：
 
 | 分数 | Spearman ρ（vs `teacher_quality`） | p |
 |---|---:|---:|
@@ -180,7 +185,7 @@ VLM 标注与数据集人工分的一致性：Spearman **ρ=0.254**（n=246）�
 | 4 | 1.881 | 1.856 | **2.747** | 3.038 |
 | 16 | 1.450 | 1.450 | **3.350** | 4.000 |
 
-**关键负结果**：Qwen3-VL 对**像素级降质几乎无感**——所有变体的 VLM 综合分都挤在 3.44–3.76（`low_res_015` 甚至 3.76、`frozen_070` 3.61），只有 `wrong_prompt`（语义错配）掉到 2.40；而真实质量从 1.0（noise_20/30/40）跨到 4.0（original）。VLM 直接选择在 N=8/16 时**不如随机**。
+**关键负结果（与全量一致）**：Qwen3-VL 对**像素级降质几乎无感**——该子集上所有变体的 VLM 综合分都挤在 3.44–3.76（`low_res_015` 甚至 3.76、`frozen_070` 3.61），只有 `wrong_prompt`（语义错配）掉到 2.40；而 `teacher_quality` 从 1.0（noise_20/30/40）跨到 4.0（original）。VLM 直接选择在 N=8/16 时**不如随机**。
 
 > 这解释了为什么必须做两件事：① teacher 用 agent 逐帧审阅（会看画面细节与伪影，而非只判语义）；② reward 用多源特征融合（像素域 T1/T4/T6 对降质敏感，VLM/CLIP 补语义）。单靠 VLM 打分做 BoN 会在「画面糊/噪点/卡帧」这类主流失败模式上完全失效。
 
@@ -225,6 +230,6 @@ python -m pytest tests/ -q           # 68 tests
 1. **teacher 是单标注者**：VLM 标签由本 agent 逐张审阅 4 帧 contact sheet 产出，无第二标注者交叉验证；与数据集人工分一致性仅 κ=0.237（口径不同）。已用 3080Ti 上 Qwen3-VL-4B 做第三方交叉验证（246 条，usable 一致率 0.756 / κ=0.218，`prompt_alignment` ρ=0.46），方向一致但尺度不同，因此**不能替代人工金标**，只适合做排序监督；
 2. **抽帧粒度**：每视频 4 帧，会漏掉帧间抖动/闪烁（`flicker` 仅标 1 条）；`text_rendering` 在 200px 拼图上多数不可读；
 3. **仍 pending 的项**：Gradio/FastAPI 实跑截图（本机未装 `fastapi/uvicorn/gradio`）；10% 分层抽检清单 96 条待人工填写；
-4. **变体侧只有 20 个 clip 补了 VLM 分**（§5.7，320 条候选），全量 3690 个变体未跑（约 11 小时 GPU）；该子集上已足以证明「VLM 单打分不能替代特征融合」；
+4. **全量 3936 个候选已全部补上 VLM 分**（§5.3；早先只有 320 条候选的探索性子集见 §5.7）。变体侧的 `teacher_quality` 是 `原片 − penalty` 的**构造标签**，因此「变体评估」衡量的是「模型能否复原既有设计」，不是「发现新缺陷」；
 5. **变体侧缺 VideoScore 特征**：+vlm/+vs 的部分增益来自「是否为原片」的分布差异，已单独列「原片 AUC」并去掉 width/height 元信息（降质重编码会变分辨率）；
 6. **下一步**：扩到 500+ 条原片；给变体补 VideoScore；把 reward 接入真实生成重试闭环（P6）。

@@ -3,6 +3,7 @@
 > 更新：2026-12-23　|　数据：VideoFeedback 子集（原片 246 条，`data/processed/clips_all.jsonl`，Apache-2.0）
 > 真值：VideoFeedback 自带 5 维人工评分 1–4 → `human_score_sum`（范围 7–20）；可用判定 = `human_score_sum > 10`
 > **注意各表样本量不同（VideoScore/P1 基线为旧 60 条，P3/P4 为扩样后 246 条），仅作项目内方向对照。** 所有数字可回溯到 `results/reports/*.json`。
+> **口径定义**：`Spearman ρ` / `AUC` / `pairwise 一致率` / `balanced accuracy` / `teacher_quality` / `usable` 等分数的计算方式与含义，见 [`docs/retrospective.md` §0 分数口径](../docs/retrospective.md)。
 
 ## 1. 主榜：整体质量排序能力（Spearman ρ vs human_score_sum）
 
@@ -11,7 +12,7 @@
 | **VideoScore-v1.1**（TIGER-Lab, Mantis-Idefics2 3B 回归头，4-bit） | 学习式 VLM 回归器 | 60（旧子集） | 5 维 1–4 + mean | **+0.815** | <0.0001 | 最强单信号；[`calibration_pack_v1.md`](reports/calibration_pack_v1.md) / [`videoscore_all60.json`](../videoscore_all60.json) |
 | P1 像素域组合（GBDT 预测 VideoScore mean） | 手工指标 + 树模型 | 59（旧子集） | 0–1 | +0.581 | — | 70/30 split test 集；[`gbdt_p1_vs_videoscore.md`](reports/gbdt_p1_vs_videoscore.md) |
 | P1 单一最强指标 T1.2_flow_warp_error | 手工指标 | 59（旧子集） | 原始值 | +0.612 | — | 同上 |
-| **P3 GBDT reward（全特征，VLM teacher）** | 手工指标 + CLIP + VLM + VS → 树模型 | 原片 246 + 变体 3690；test 原片 n=38 / unseen n=56 | p_usable | test AUC **0.812** / unseen **0.805**，pairwise **0.853 / 0.845** | — | teacher = agent VLM 标注（246 条全覆盖）；VLM 特征已补齐到变体侧 3936/3936；[`reward_p3_vlm.md`](reports/reward_p3_vlm.md) |
+| **P3 GBDT reward（全特征，VLM teacher）** | 手工指标 + CLIP + VLM + VS → 树模型 | 原片 246 + 变体 3690；test 原片 n=38 / unseen n=56 | p_usable | test AUC **0.811** / unseen **0.805**，pairwise **0.853 / 0.845** | — | teacher = agent VLM 标注（246 条全覆盖）；VLM 特征已补齐到变体侧 3936/3936；[`reward_p3_vlm.md`](reports/reward_p3_vlm.md) |
 | P3 GBDT reward（同特征，human teacher） | 同上 | 同上 | p_usable | test AUC 0.781 / unseen 0.801，pairwise **0.576 / 0.575** | — | 对照口径：人工总分标签下候选池无区分度；[`reward_p3_human.md`](reports/reward_p3_human.md) |
 | P3 逻辑回归（全特征，VLM teacher） | 线性基线 | 同上 | p_usable | test AUC 0.738 / unseen 0.798 | — | 同报告 §5 |
 | P3 Track B：Qwen3-VL-4B 4-bit QLoRA | 小 VLM 偏好微调 | test 原片 38 / unseen 56 | 1–5 期望分 | test AUC **0.596** / unseen **0.610** | — | 1200 对 × 1 epoch；训练量不足但高于随机；[`reward_p3_lora.json`](reports/reward_p3_lora.json) |
